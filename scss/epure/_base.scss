@@ -65,6 +65,13 @@ h6,
     letter-spacing: -.01em;
 }
 
+// Quotations: Moodle writes them in a fixed grey made for a white page (#495057), at 2.2:1 on the dark surfaces;
+// the muted ink of the theme instead, at 4.5:1 and more in light and dark.
+blockquote {
+    color: var(--epure-ink-muted);
+    border-left-color: var(--epure-ink-muted);
+}
+
 // Links keep an accessible colour and show their underline on hover.
 a:hover,
 a:focus {

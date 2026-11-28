@@ -139,6 +139,7 @@ The same list is shown on the vocabulary page and in the Identity tab of the the
 
 What changes for an existing site, version by version (every change is in [CHANGES.md](CHANGES.md)):
 
+- **1.58.1**: no new setting. Quotations readable in dark mode.
 - **1.58.0**: no new setting; upgrade the site. « Mark as done » in the cards of the previous and next activities. Moodle 5.3 and 6.0: their bar of the previous and next activities takes the place of the cards; ready for Moodle 6.0, the navigation bar of the phones stays under it.
 - **1.57.0**: a new setting with IOMAD, « The custom CSS of the companies » (Courses tab), ticked by default. The custom CSS of the entities and of the IOMAD companies can no longer send the content of the page to another site (@import and the addresses of other sites taken out).
 - **1.56.0**: no new setting; upgrade the site. Section tabs: « Continue » leads where the learner left off (Section tabs 1.4), and on phones the navigation bar offers the previous and next section. The title of a link no longer repeats the hidden texts of the link.

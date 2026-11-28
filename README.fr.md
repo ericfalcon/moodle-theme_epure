@@ -139,6 +139,7 @@ La même liste s'affiche sur la page du vocabulaire et dans l'onglet Identité d
 
 Ce qui change pour un site existant, version par version (tous les changements sont dans [CHANGES.md](CHANGES.md), en anglais) :
 
+- **1.58.1** : aucun nouveau réglage. Les citations lisibles en mode sombre.
 - **1.58.0** : aucun nouveau réglage ; mettez le site à jour. « Marquer comme fait » dans les cartes des activités précédente et suivante. Moodle 5.3 et 6.0 : leur barre des activités précédente et suivante prend la place des cartes ; prêt pour Moodle 6.0, la barre de navigation des téléphones reste en dessous.
 - **1.57.0** : un nouveau réglage avec IOMAD, « Le CSS personnalisé des entreprises » (onglet Cours), coché par défaut. Le CSS personnalisé des entités et des entreprises IOMAD ne peut plus envoyer le contenu de la page vers un autre site (@import et adresses d'autres sites retirés).
 - **1.56.0** : aucun nouveau réglage ; mettez le site à jour. Section tabs : « Continuer » mène là où l'apprenant s'était arrêté (Section tabs 1.4), et sur téléphone la barre de navigation propose la section précédente et la suivante. Le titre d'un lien ne reprend plus ses textes masqués.
