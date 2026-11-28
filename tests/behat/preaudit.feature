@@ -21,11 +21,14 @@ Feature: Pre-audit of accessibility of the Épure theme
     And the following "activities" exist:
       | activity | course | name            | idnumber  | completion |
       | page     | SAFE   | Welcome         | page1     | 1          |
-      | forum    | SAFE   | Questions       | forum1    | 0          |
       | quiz     | SAFE   | Final test      | quiz1     | 1          |
       | book     | SAFE   | Instructions    | book1     | 1          |
       | lesson   | SAFE   | First aid       | lesson1   | 1          |
       | glossary | SAFE   | Words of safety | glossary1 | 0          |
+    # A quotation in the description of the forum: Moodle writes it in a grey made for a white page.
+    And the following "activities" exist:
+      | activity | course | name      | idnumber | completion | intro                                                                 |
+      | forum    | SAFE   | Questions | forum1   | 0          | <p>Ask here.</p><blockquote><p>No question is silly.</p></blockquote> |
     And the following "activities" exist:
       | activity | course | name            | idnumber | duedate        | assignsubmission_onlinetext_enabled |
       | assign   | SAFE   | Risk assessment | assign1  | ##3 days ago## | 1                                   |

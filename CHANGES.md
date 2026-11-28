@@ -1,5 +1,12 @@
 # Changes
 
+## 1.58.1 — quotations readable in dark mode
+
+- The quotations of the texts (blockquote: course page, sections, labels, descriptions, forums…) were written in the fixed grey of Moodle, made for a white page (#495057), at 2.2:1 on the dark surfaces: they take the muted ink of the theme, 8.5:1 in dark mode, unchanged in light mode, yellow in yellow on black. The pages and the books kept their own quotations, already readable.
+- Supported: Moodle 4.5 to 5.3 ($plugin->supported = [405, 503]), as the Moodle Plugins directory accepts only the versions released; 6.0 again once it is out. Épure stays tested every week on its development version.
+- No new setting.
+- Tests: Behat (a quotation in the description of a forum, in the pre-audit of every display).
+
 ## 1.58.0 — « Mark as done » in the cards of the activities; ready for Moodle 6.0
 
 - « Mark as done » in the cards of the previous and next activities, at the bottom of the page of an activity with manual completion: where the learner is once the activity is done. It is Moodle's own button (core_course/completion_manual), and the one under the title of the activity is then not shown. The box under the title is then hidden when it held nothing else (no dates, no description). An automatic completion keeps its conditions under the title.
