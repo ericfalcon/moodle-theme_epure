@@ -105,7 +105,7 @@ With IOMAD, the companies are the entities: the entities of categories are not o
 
 ### Compatibility
 
-- Moodle 4.5 to 5.3, IOMAD 4.5 to 5.2, PHP 8.1 to 8.4, PostgreSQL and MariaDB: all tested in continuous integration (PHPUnit, Behat, code checks). Moodle 6.0: its development version is tested too, every week, and on a site. From Moodle 5.3, Moodle's bar of the previous and next activities is used on the pages of the activities.
+- Moodle 4.5 to 5.3, IOMAD 4.5 to 5.2, PHP 8.1 to 8.4, PostgreSQL and MariaDB: all tested in continuous integration (PHPUnit, Behat, code checks). Moodle 6.0: its development version is tested too, every week, and on a site. From Moodle 5.3, Moodle's bar of the previous and next activities is used on the pages of the activities. Course formats, activities and other plugins checked with Épure, and what it repairs for each: [docs/Plugins-compatibles.md](docs/Plugins-compatibles.md) (in French).
 - Optional: tool_certificate and mod_coursecertificate for certificates.
 - Privacy: user preferences, the « My summary » documents issued and the points of accessibility confirmed by the teachers, exported and deleted with the privacy API (and when a user is deleted); the points of accessibility confirmed in a course are backed up and restored with it. No external service is called; the fonts are bundled (SIL Open Font License). One cookie: `theme_epure_a11y`, the display preferences « Aa » of a visitor not logged in (a year, in their browser only, nothing on the server); set only when the visitor chooses a preference, it is a cookie of a service the user asked for, exempt from consent (as the CNIL counts it), to name in the cookie notice of the site.
 

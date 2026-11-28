@@ -60,20 +60,7 @@ Moodle ne sait pas revenir à une version antérieure d'un plugin : remettre l'a
 
 ## Plugins tiers
 
-| Plugin | Version | Moodle | Statut |
-|---|---|---|---|
-| Course certificate (`mod_coursecertificate`) | branches du fork du mainteneur | 4.5 à 5.2, IOMAD 4.5 à 5.2 | Testé par l'intégration continue à chaque modification, avec le modèle de certificat d'Épure. |
-| Tiles (`format_tiles`) | 5.0.0.23 | 5.0 | Couleurs corrigées en mode sombre (1.0.1), vérifié à la main. |
-| Edwiser Course Formats (`format_remuiformat`) | 4.1.22 | 4.5 | Couleurs corrigées en mode sombre (1.0.1), vérifié à la main, dispositions carte et liste. |
-| Trail (`format_trail`) | 5.0.0.0 | 4.5 | Couleurs corrigées en mode sombre (1.0.1), vérifié à la main. |
-| Components for Learning (`tiny_c4l`) | 3.3.2 | 5.0 | Couleurs corrigées en mode sombre (1.0.1), vérifié à la main. |
-| Grid (`format_grid`) | — | 4.5 | Vérifié à la main en clair et en sombre : aucune correction nécessaire. |
-| Collapsed Topics (`format_topcoll`) | — | 4.5 | Vérifié à la main en clair et en sombre : aucune correction nécessaire. |
-| OneTopic (`format_onetopic`) | — | 4.5 | Vérifié à la main en clair et en sombre : aucune correction nécessaire. |
-| Boost dark (`local_boost_dark`) | 1.4.8 | 5.0 | Son bouton « Light mode » ne garde que son icône sur téléphone, pour laisser à l'écran l'interrupteur du mode édition (1.5.1). Il fait double emploi avec le mode sombre d'Épure (panneau « Aa » et réglages), qui calcule ses contrastes : préférez celui d'Épure. |
-| Moodle Adminer (`local_adminer`) | — | 5.0 | Son lien de l'en-tête quitte l'en-tête sur téléphone (1.5.1) ; l'outil reste dans Administration du site › Serveur. |
-
-Les formats de Moodle (Thématique, Hebdomadaire, Activité unique, Social), avec les sous-sections, sont testés par l'intégration continue. Un plugin qui impose ses propres couleurs (fonds blancs, textes gris) peut devenir illisible en mode sombre : vérifiez-le en sombre avant de l'ouvrir aux utilisateurs, et signalez-le pour qu'Épure le prenne en charge.
+Les formats de cours, modules d'activité et autres plugins vérifiés avec Épure, et ce que le thème corrige pour chacun : [Plugins compatibles](Plugins-compatibles.md). Un plugin qui impose ses propres couleurs (fonds blancs, textes gris) peut devenir illisible en mode sombre : vérifiez-le en clair et en sombre avant de l'ouvrir aux utilisateurs.
 
 ## Performance
 
