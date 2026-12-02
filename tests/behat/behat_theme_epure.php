@@ -239,6 +239,7 @@ class behat_theme_epure extends behat_base {
                 if ($scheme === 'yellow' && ($axe = $this->axe_violations(false, ['color-contrast-enhanced'], $samples)) !== null) {
                     $failures[] = "{$row['path']} ({$label}, 7:1): " . $axe;
                 }
+                $this->with_deprecation_marks();
                 if ($width < 1000 && ($row['except'] ?? '') !== 'wide table') {
                     $script = 'return document.scrollingElement.scrollWidth - window.innerWidth;';
                     $across = $this->getSession()->evaluateScript($script);
@@ -350,6 +351,7 @@ class behat_theme_epure extends behat_base {
         $this->wait_for_pending_js();
         $this->without_deprecation_marks();
         $axe = $this->axe_failure();
+        $this->with_deprecation_marks();
         if ($axe !== null) {
             throw new ExpectationException($axe . $this->pink_painter($axe), $this->getSession());
         }
@@ -495,12 +497,18 @@ class behat_theme_epure extends behat_base {
 
     /**
      * The page as on a site: on the sites of Behat, Moodle 5.x paints the classes of Bootstrap 4 it deprecates (.sr-only,
-     * .ml-1, .font-italic, used by plugins) in pink (deprecated.scss), which axe reads as their background. The mark is
-     * a help for developers, never shown on a site. The classes of the page are kept (Behat needs them).
+     * .ml-1, .font-italic, used by plugins) in pink (deprecated.scss), which axe reads as their background; Moodle 6.0
+     * marks the badges of Bootstrap 4 too (.badge-success…), whose own colours the mark replaces. The mark is a help for
+     * developers, never shown on a site: its rules apply under body.behat-site only, and this class is taken off the
+     * page while it is checked (a new page has it again). A mark that remains (the pink of 5.x elsewhere) is made
+     * transparent, as before.
      */
     protected function without_deprecation_marks(): void {
-        // The marked elements only (the dotted outline and the pink of deprecated.scss): their background as on a site.
         $this->getSession()->executeScript(<<<'JS'
+            if (document.body.classList.contains('behat-site')) {
+                document.body.classList.remove('behat-site');
+                document.body.dataset.epureBehatSite = '1';
+            }
             document.querySelectorAll('body *').forEach((element) => {
                 const style = getComputedStyle(element);
                 if (style.outlineStyle === 'dotted' && style.outlineWidth === '3px'
@@ -508,6 +516,19 @@ class behat_theme_epure extends behat_base {
                     element.style.setProperty('background-color', 'transparent', 'important');
                 }
             });
+        JS);
+    }
+
+    /**
+     * The class of the sites of Behat given back to the page after its check: the steps that follow rely on what it
+     * does (the navigation bar and the sticky footer not fixed over the page).
+     */
+    protected function with_deprecation_marks(): void {
+        $this->getSession()->executeScript(<<<'JS'
+            if (document.body.dataset.epureBehatSite) {
+                document.body.classList.add('behat-site');
+                delete document.body.dataset.epureBehatSite;
+            }
         JS);
     }
 
