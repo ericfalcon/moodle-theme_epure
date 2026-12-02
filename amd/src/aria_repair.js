@@ -823,14 +823,18 @@ const pluginRepairs = (texts) => {
     document.querySelectorAll('[role="tree"] li:not([role]), [role="group"] > li:not([role])')
         .forEach((item) => item.setAttribute('role', 'treeitem'));
     // A field of a form without a name (the filter of Organizer): its placeholder, else the text written just before it
-    // in the same element (RGAA 11.1).
+    // in the same element, as a text or in the element just before it (« Selected slots », the actions of the slots of
+    // Organizer) (RGAA 11.1).
     document.querySelectorAll(':is(input:not([type="hidden"]), select):not([aria-label]):not([aria-labelledby]):not([title])')
         .forEach((field) => {
             if (field.labels?.length) {
                 return;
             }
+            const sibling = field.previousElementSibling;
             const before = Array.from(field.parentElement?.childNodes || []).filter((node) => node.nodeType === 3)
-                .map((node) => node.textContent.trim()).filter(Boolean).join(' ');
+                .map((node) => node.textContent.trim()).filter(Boolean).join(' ')
+                || (sibling?.matches('span, strong, b, em, div:not(:has(*))') && !sibling.querySelector('a, button, input, select')
+                    ? sibling.textContent.trim().slice(0, 80) : '');
             if (field.placeholder || before) {
                 field.setAttribute('aria-label', field.placeholder || before);
             }

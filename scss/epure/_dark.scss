@@ -33,6 +33,35 @@
     --bs-border-color: var(--epure-border);
     color: var(--epure-ink);
     background-color: var(--epure-surface);
+
+    // The colours of meaning, the code and the tables of the light mode: those of the dark mode (light variants) would
+    // read at 1.5:1 to 2:1 on the white of the island.
+    .text-info {
+        color: #006d7e !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .text-success {
+        color: var(--epure-state-done) !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .text-warning {
+        color: var(--epure-state-soon) !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .text-danger {
+        color: var(--epure-state-late) !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .text-primary {
+        color: var(--epure-light-brand-text) !important; // stylelint-disable-line declaration-no-important
+    }
+
+    code,
+    pre,
+    kbd {
+        color: #ad1457;
+        background-color: #f5f6f8;
+    }
 }
 
 @mixin epure-dark {
@@ -226,9 +255,10 @@
         background-color: var(--epure-surface-raised);
     }
 
-    // Surfaces.
+    // Surfaces. The light badges keep their light background, with their dark text (below); the dark grey boxes of
+    // Bootstrap written in the texts (jumbotron, bg-secondary) take the muted surface.
     .bg-white,
-    .bg-light,
+    .bg-light:not(.badge),
     .bg-body,
     .card,
     .block,
@@ -257,6 +287,12 @@
         color: var(--epure-ink);
         background-color: var(--epure-surface) !important; // stylelint-disable-line declaration-no-important
         border-color: var(--epure-border);
+    }
+
+    .jumbotron,
+    :is(.no-overflow, .text_to_html, .book_content, .summarytext) .bg-secondary:not(.badge) {
+        color: var(--epure-ink);
+        background-color: var(--epure-surface-muted) !important; // stylelint-disable-line declaration-no-important
     }
 
     .breadcrumb,
@@ -848,7 +884,8 @@
     // Grey badges.
     .badge-secondary:not([role="option"]),
     .badge.bg-secondary:not([role="option"]) {
-        color: var(--epure-ink) !important; // stylelint-disable-line declaration-no-important
+        // A fixed light grey on the fixed dark grey (8.5:1): the ink of a light island (Edwiser) would be dark there.
+        color: #e9ecef !important; // stylelint-disable-line declaration-no-important
         background-color: #3a4250 !important; // stylelint-disable-line declaration-no-important
     }
 
@@ -1126,6 +1163,12 @@
         .instructor-info .stat {
             @include epure-light-island;
         }
+    }
+
+    // Designer (format_designer): the header of the pages of its activities, painted white whatever the mode, under the
+    // title and the breadcrumb in the light text of the dark mode.
+    .format-designer .header-maxwidth {
+        background-color: transparent;
     }
 
     // Its summary of the course and its link « Show more », on the page: in the colours of the mode (#page

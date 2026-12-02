@@ -1138,6 +1138,35 @@ class behat_theme_epure extends behat_base {
     }
 
     /**
+     * The summaries of the sections 0 and 1 of a course and the descriptions of its activities, shown on the course page,
+     * get a text with every element of the editor and the classes of Bootstrap that teachers paste
+     * (tests/fixtures/every_element.html): the greys and colours that Moodle, Bootstrap and the plugins fix for a white
+     * page are checked in every display.
+     *
+     * @Given /^the course "(?P<shortname>[^"]*)" holds a text with every element of the editor$/
+     * @param string $shortname Short name of the course.
+     */
+    public function the_course_holds_a_text_with_every_element(string $shortname): void {
+        global $CFG, $DB;
+        $text = file_get_contents($CFG->dirroot . '/theme/epure/tests/fixtures/every_element.html');
+        $courseid = $DB->get_field('course', 'id', ['shortname' => $shortname], MUST_EXIST);
+        foreach ($DB->get_records_select('course_sections', 'course = ? AND section <= 1', [$courseid]) as $section) {
+            $DB->update_record('course_sections', (object) ['id' => $section->id, 'summary' => $text,
+                'summaryformat' => FORMAT_HTML]);
+        }
+        $sql = 'SELECT cm.id, cm.instance, m.name FROM {course_modules} cm JOIN {modules} m ON m.id = cm.module
+                 WHERE cm.course = ?';
+        foreach ($DB->get_records_sql($sql, [$courseid]) as $cm) {
+            if (array_key_exists('intro', $DB->get_columns($cm->name))) {
+                $DB->set_field($cm->name, 'intro', $text, ['id' => $cm->instance]);
+                $DB->set_field($cm->name, 'introformat', FORMAT_HTML, ['id' => $cm->instance]);
+                $DB->set_field('course_modules', 'showdescription', 1, ['id' => $cm->id]);
+            }
+        }
+        rebuild_course_cache($courseid, true);
+    }
+
+    /**
      * The description of an activity gets an image without a text alternative, for the guide « Accessibility of the
      * course » to find (after the page of the activity is checked: the defect is the teacher's, not the theme's).
      *

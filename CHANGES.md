@@ -1,5 +1,18 @@
 # Changes
 
+## 1.58.2 — the colours fixed by Moodle, Bootstrap and the plugins, readable in every display
+
+- Checked with a text holding every element of the editor and the classes of Bootstrap that teachers paste, in the sections and activities of the course formats and plugins (Moodle 4.5 and 5.3), in light, dark, yellow on black and cream. Repaired:
+  - Moodle 5.x writes the summaries of the sections in a fixed grey: unreadable in dark mode (2.9:1) and grey in yellow on black, in every course format. They take the muted ink of the display.
+  - The fixed greys of Bootstrap: the source of a quotation (blockquote-footer), the current page of a breadcrumb, the caption of a table.
+  - The classes of Bootstrap in the texts: text-secondary (Moodle's light grey, 1.5:1 on white), text-warning (light orange, 2:1), text-primary (the colour of the site as built, without the adjustment of the theme), the code of Moodle 4.5 (pink, 4.4:1), the light alerts of Bootstrap 4 (3.6:1), the light and grey badges in dark mode (dark text on a dark surface), the grey boxes (bg-secondary, jumbotron) in dark mode and yellow on black, the dark tables (white text on the light page in Moodle 5.x) and the light headers of tables in yellow on black.
+  - The light islands of the dark mode (Edwiser, the passages of a text on a background of their own): the colours of meaning and the code of the light mode inside; Edwiser in yellow on black, no longer white.
+  - Designer: the header of the pages of its activities, white in dark mode under a light title; its links in the summaries and « Read more », told from the text by their colour only, underlined.
+  - Two colours of the theme: the star of the favourite courses (2.7:1 on the cards of the dark mode) and the flag of the legend of the quiz (3:1), in the colours of the states.
+  - Organizer: the list of the actions on the selected slots named by the text before it.
+- No new setting.
+- Tests: Behat (the text with every element of the editor in the course of the pre-audit, in the course of each format of another plugin and in each of the 47 activities of other plugins, in every display).
+
 ## 1.58.1 — quotations readable in dark mode
 
 - The quotations of the texts (blockquote: course page, sections, labels, descriptions, forums…) were written in the fixed grey of Moodle, made for a white page (#495057), at 2.2:1 on the dark surfaces: they take the muted ink of the theme, 8.5:1 in dark mode, unchanged in light mode, yellow in yellow on black. The pages and the books kept their own quotations, already readable.
