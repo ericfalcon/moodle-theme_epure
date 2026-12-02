@@ -47,6 +47,12 @@ caption {
     color: var(--epure-brand-text) !important; // stylelint-disable-line declaration-no-important
 }
 
+// The green of Moodle 4.5 for text-success (#357a32), at 4.3:1 on a light grey box under the cream overlay: a darker
+// green (5.2:1 there, 6.5:1 on white). The dark mode and yellow on black have their own.
+.text-success {
+    color: #146c2e !important; // stylelint-disable-line declaration-no-important
+}
+
 // The code of Moodle 4.5 in pink, at 4.4:1 on the grey of the page: a darker pink (6.4:1). The dark mode has its own.
 code {
     color: #ad1457;
