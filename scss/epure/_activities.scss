@@ -1457,6 +1457,15 @@ html.epure-dark {
     }
 }
 
+// Board (mod_board): the icons of the teachers in the headers of its columns (move, lock, delete), 16 px: 24 px at least
+// (WCAG 2.5.8).
+body.path-mod-board .board_column_header .icon[role="button"] {
+    box-sizing: content-box;
+    min-width: 1rem;
+    min-height: 1rem;
+    padding: .25rem;
+}
+
 // Board (mod_board): the headers of its columns, light grey in the dark colours and yellow on black.
 html.epure-dark body.path-mod-board .board_column_header {
     color: var(--epure-ink);

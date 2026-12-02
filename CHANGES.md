@@ -13,6 +13,8 @@
   - HotPot gives every element of its page the text colour of its exercise: the badges, alerts, buttons and progress bars written in its description keep their own.
   - Attendance: the headers of its tables, fixed while the page scrolls, white in dark mode.
   - Organizer: the list of the actions on the selected slots named by the text before it; the link « here » of its message without any slot underlined.
+  - Pages of the teachers: the box that selects every row of Attendance named « Select all »; the list of the learners of Diary named by its first choice; the icons of the headers of the columns of Board at 24 px.
+  - The preformatted texts of the teachers wrap instead of scrolling across, out of the reach of the keyboard (Trail).
 - No new setting.
 - Tests: Behat (the text with every element of the editor in the course of the pre-audit, in the course of each format of another plugin and in each of the 47 activities of other plugins, in every display). The check in WebKit waits for the page the login leads to: going on while its requests ran stopped them, which Moodle reported as errors of the page.
 

@@ -15,6 +15,16 @@
     color: var(--epure-ink);
 }
 
+// The preformatted texts wrap instead of scrolling across, out of the reach of the keyboard in a narrow column (Trail)
+// and at 400 % zoom (WCAG 1.4.10, 2.1.1).
+:is(.no-overflow, .text_to_html, .book_content, .summarytext) pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    // Wrapped, nothing left to scroll: the pixel that the code inside overflows by (Trail) no longer makes it a region
+    // to reach with the keyboard.
+    overflow: visible;
+}
+
 // The fixed greys of Bootstrap: the source of a quotation, the current page of a breadcrumb, the caption of a table.
 .blockquote-footer,
 .breadcrumb-item.active,

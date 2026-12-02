@@ -774,6 +774,7 @@ const sessionNote = (text) => {
  * Repairs of the pages of other plugins (formats of courses, activities), found by the continuous integration:
  * - a list with other children than its items (Dialogue, Buttons) is no longer given as a list (RGAA 9.3);
  * - a select without a name takes the text of its empty first choice, « Choose… » (RGAA 11.1);
+ * - the box that selects every row, alone in the header of its column (Attendance), is named « Select all »;
  * - the button « Collapse all » left empty (Buttons) takes the name of the core button (RGAA 6.2);
  * - an aria-controls to no element and an aria-labelledby written as a selector (Edwiser) are taken out, and the
  *   empty button beside the title of a section (Edwiser) is named by the title (RGAA 7.1);
@@ -814,7 +815,8 @@ const pluginRepairs = (texts) => {
     });
     document.querySelectorAll('select:not([aria-label]):not([aria-labelledby]):not([title])').forEach((select) => {
         const first = select.options[0];
-        if (!select.labels?.length && first && first.value === '' && first.textContent.trim()) {
+        // Its value empty or 0 (« View single user entries » of Diary).
+        if (!select.labels?.length && first && ['', '0'].includes(first.value) && first.textContent.trim()) {
             select.setAttribute('aria-label', first.textContent.trim());
         }
     });
@@ -836,6 +838,14 @@ const pluginRepairs = (texts) => {
             const title = button.closest('[data-for="section_title"]').querySelector('.panel-title, .sectionname');
             if (!visibleText(button) && title && visibleText(title)) {
                 button.setAttribute('aria-label', visibleText(title));
+            }
+        });
+    // The box that selects every row, alone and without a name in the header of its column (Attendance): « Select all »
+    // (RGAA 11.1).
+    document.querySelectorAll('th > input[type="checkbox"]:only-child:not([aria-label]):not([aria-labelledby]):not([title])')
+        .forEach((box) => {
+            if (!box.labels?.length && !visibleText(box.parentElement)) {
+                box.setAttribute('aria-label', texts.selectall);
             }
         });
     // A progress bar without a name (Edwiser): « Progress », its value given by the bar itself (RGAA 11.1).
