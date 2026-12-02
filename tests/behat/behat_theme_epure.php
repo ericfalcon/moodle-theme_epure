@@ -499,7 +499,7 @@ class behat_theme_epure extends behat_base {
      * background over their own colours (deprecated.scss), which axe reads as theirs. The mark is a help for developers,
      * never shown on a site, and applies under body.behat-site only: the class is taken off the page for an instant to
      * read the colours of the marked elements as on a site, given back (the rest of the page keeps the layout of
-     * Behat), and these colours are put back on them.
+     * Behat), and these colours are put back on them by a style sheet.
      */
     protected function without_deprecation_marks(): void {
         $this->getSession()->executeScript(<<<'JS'
@@ -518,10 +518,15 @@ class behat_theme_epure extends behat_base {
             const colours = marked.map((element) => getComputedStyle(element).backgroundColor);
             document.body.classList.add('behat-site');
             still.remove();
-            marked.forEach((element, index) => {
-                element.style.setProperty('background-color', colours[index], 'important');
-                element.style.setProperty('outline', 'none', 'important');
-            });
+            // In a style sheet, not in the style attribute: a background in the style attribute is a passage of a text
+            // on a background of its own for the dark mode of Épure, a light island.
+            const unmarked = document.createElement('style');
+            unmarked.textContent = marked.map((element, index) => {
+                element.dataset.epureUnmarked = index;
+                return `html body.behat-site [data-epure-unmarked="${index}"] { background-color: ${colours[index]} !important;`
+                    + ' outline: none !important; }';
+            }).join('\n');
+            document.head.appendChild(unmarked);
         JS);
     }
 
