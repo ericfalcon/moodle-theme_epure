@@ -10,6 +10,7 @@
   - Edwiser, list layout (found with a learner, the continuous integration testing the cards): the empty button beside the title of a section named by the title; a reference to a panel that is not in the page, and a name written as a selector on a box without a role, taken out.
   - Designer: the header of the pages of its activities, white in dark mode under a light title; its links in the summaries and « Read more », told from the text by their colour only, underlined.
   - Two colours of the theme: the star of the favourite courses (2.7:1 on the cards of the dark mode) and the flag of the legend of the quiz (3:1), in the colours of the states.
+  - Dialogue writes every badge in white: its light badges (secondary, warning, light) take a dark text.
   - HotPot gives every element of its page the text colour of its exercise: the badges, alerts, buttons and progress bars written in its description keep their own.
   - Attendance: the headers of its tables, fixed while the page scrolls, white in dark mode.
   - Organizer: the list of the actions on the selected slots named by the text before it; the link « here » of its message without any slot underlined.
