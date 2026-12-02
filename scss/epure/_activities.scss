@@ -1316,6 +1316,13 @@ html.epure-dark body.path-mod-dialogue #page #region-main {
     }
 }
 
+// Booking (mod_booking) lets every frame of the contents of its page overflow (#region-main div.no-overflow, for its
+// menus): a table or a row of badges of the description, at 320 px with the text at 200 %, then made the whole page
+// scroll across (WCAG 1.4.10). The description scrolls across in its own frame again, reached with the keyboard.
+#page-mod-booking-view #region-main .activity-description div.no-overflow {
+    overflow-x: auto;
+}
+
 // Dialogue writes every badge in white (Bootstrap 2), also the light badges of the texts (secondary, warning, light: 1.05:1
 // to 1.9:1): a dark text on them. The dark mode and yellow on black give them their own colours.
 body.path-mod-dialogue #page #region-main {
