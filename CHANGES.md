@@ -9,9 +9,11 @@
   - The light islands of the dark mode (Edwiser, the passages of a text on a background of their own): the colours of meaning and the code of the light mode inside; Edwiser in yellow on black, no longer white.
   - Designer: the header of the pages of its activities, white in dark mode under a light title; its links in the summaries and « Read more », told from the text by their colour only, underlined.
   - Two colours of the theme: the star of the favourite courses (2.7:1 on the cards of the dark mode) and the flag of the legend of the quiz (3:1), in the colours of the states.
-  - Organizer: the list of the actions on the selected slots named by the text before it.
+  - HotPot gives every element of its page the text colour of its exercise: the badges, alerts, buttons and progress bars written in its description keep their own.
+  - Attendance: the headers of its tables, fixed while the page scrolls, white in dark mode.
+  - Organizer: the list of the actions on the selected slots named by the text before it; the link « here » of its message without any slot underlined.
 - No new setting.
-- Tests: Behat (the text with every element of the editor in the course of the pre-audit, in the course of each format of another plugin and in each of the 47 activities of other plugins, in every display).
+- Tests: Behat (the text with every element of the editor in the course of the pre-audit, in the course of each format of another plugin and in each of the 47 activities of other plugins, in every display). The check in WebKit waits for the page the login leads to: going on while its requests ran stopped them, which Moodle reported as errors of the page.
 
 ## 1.58.1 — quotations readable in dark mode
 

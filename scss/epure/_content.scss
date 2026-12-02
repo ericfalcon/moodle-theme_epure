@@ -9,6 +9,12 @@
     color: var(--epure-ink-muted);
 }
 
+// The grey boxes of Bootstrap in the texts (bg-secondary, the light grey of Moodle): the ink, dark, on them; the dark
+// mode gives them its own surface.
+:is(.no-overflow, .text_to_html, .book_content, .summarytext) .bg-secondary:not(.badge) {
+    color: var(--epure-ink);
+}
+
 // The fixed greys of Bootstrap: the source of a quotation, the current page of a breadcrumb, the caption of a table.
 .blockquote-footer,
 .breadcrumb-item.active,

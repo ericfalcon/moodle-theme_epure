@@ -72,6 +72,10 @@ const failures = [];
         await page.fill('#username', 'learner');
         await page.fill('#password', 'Browsers-2026!');
         await Promise.all([page.waitForNavigation(), page.click('#loginbtn')]);
+        // The page the login leads to (the dashboard) has its requests finished first: going to the first page while they
+        // run stops them, and Moodle reports each one as an error, before its dialogue of errors is loaded in WebKit
+        // (« undefined is not an object (evaluating 'new M.core.exception') »).
+        await page.waitForLoadState('networkidle');
 
         for (const [name, url, panel] of pages) {
             const where = `${run.name} ${name}`;

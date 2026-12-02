@@ -1402,6 +1402,61 @@ body.path-mod-attendance .curdatecontrols > a {
     min-height: 1.5rem;
 }
 
+// Organizer (mod_organizer): the link « here » of its message without any slot, in a sentence of a cell, told from the
+// text by its colour only (WCAG 1.4.1).
+body.path-mod-organizer td.cell > a:not(.btn) {
+    text-decoration: underline;
+}
+
+// HotPot (mod_hotpot) gives every div, span, cell and link of its page the colours of its exercise (#region-main div,
+// #region-main a): the components of Bootstrap written in the description keep their own, white text on the strong
+// colours, dark text on the light ones.
+body.path-mod-hotpot #region-main {
+    :is(.badge-primary, .badge-success, .badge-danger, .badge-info, .badge-dark),
+    .badge:is(.bg-primary, .bg-success, .bg-danger, .bg-info, .bg-dark),
+    :is(.btn-success, .btn-danger, .btn-info, .btn-dark) {
+        color: $white;
+    }
+
+    .btn-primary {
+        color: var(--epure-on-brand);
+    }
+
+    .progress-bar {
+        color: var(--epure-on-accent);
+    }
+
+    :is(.badge-light, .badge-warning, .badge-secondary),
+    .badge:is(.bg-light, .bg-warning, .bg-secondary) {
+        color: $gray-900;
+    }
+}
+
+// The alerts and light buttons: dark text on their light colours, the ink of the mode on those the dark mode darkens
+// (the alerts of meaning, the light buttons); the others stay light in every mode.
+body.path-mod-hotpot #region-main .alert:is(.alert-primary, .alert-secondary, .alert-light, .alert-dark),
+html:not(.epure-dark) body.path-mod-hotpot #region-main :is(.alert, .btn-light, .btn-secondary) {
+    color: $gray-900;
+}
+
+html.epure-dark body.path-mod-hotpot #region-main :is(.alert-success, .alert-info, .alert-warning, .alert-danger),
+html.epure-dark body.path-mod-hotpot #region-main :is(.btn-light, .btn-secondary) {
+    color: var(--epure-ink);
+}
+
+// Attendance (mod_attendance): the headers of its tables, fixed while the page scrolls, painted white whatever the
+// mode, under the light text of the dark mode and yellow on black.
+html.epure-dark {
+    #page-mod-attendance-report .attendancereporttable .headcol,
+    #page-mod-attendance-report .attendancereporttable tr:first-of-type th,
+    #page-mod-attendance-report .attendancereporttable tr:nth-of-type(2) th,
+    #page-mod-attendance-manage .attsessions_manage_table tr:first-of-type th,
+    #page-mod-attendance-preferences #preferencesform tr:first-of-type th,
+    #page-mod-attendance-index tr:first-of-type th {
+        background: var(--epure-surface);
+    }
+}
+
 // Board (mod_board): the headers of its columns, light grey in the dark colours and yellow on black.
 html.epure-dark body.path-mod-board .board_column_header {
     color: var(--epure-ink);
