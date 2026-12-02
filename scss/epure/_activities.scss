@@ -1323,6 +1323,13 @@ html.epure-dark body.path-mod-dialogue #page #region-main {
     overflow-x: auto;
 }
 
+// Game (mod_game) shows the description in a box of its own (.quizinfo), not in the frame of the contents of Moodle: a
+// wide table of the description made the page scroll across at 320 px with the text at 200 % (WCAG 1.4.10). It
+// scrolls across in this box, reached with the keyboard by the repairs of Épure.
+body.path-mod-game .quizinfo {
+    overflow-x: auto;
+}
+
 // Dialogue writes every badge in white (Bootstrap 2), also the light badges of the texts (secondary, warning, light: 1.05:1
 // to 1.9:1): a dark text on them. The dark mode and yellow on black give them their own colours.
 body.path-mod-dialogue #page #region-main {

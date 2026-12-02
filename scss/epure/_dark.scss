@@ -294,7 +294,7 @@
     }
 
     .jumbotron,
-    :is(.no-overflow, .text_to_html, .book_content, .summarytext) .bg-secondary:not(.badge) {
+    :is(.no-overflow, .text_to_html, .book_content, .summarytext, .quizinfo) .bg-secondary:not(.badge) {
         color: var(--epure-ink);
         background-color: var(--epure-surface-muted) !important; // stylelint-disable-line declaration-no-important
     }

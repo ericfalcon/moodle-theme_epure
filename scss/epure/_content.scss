@@ -11,13 +11,13 @@
 
 // The grey boxes of Bootstrap in the texts (bg-secondary, the light grey of Moodle): the ink, dark, on them; the dark
 // mode gives them its own surface.
-:is(.no-overflow, .text_to_html, .book_content, .summarytext) .bg-secondary:not(.badge) {
+:is(.no-overflow, .text_to_html, .book_content, .summarytext, .quizinfo) .bg-secondary:not(.badge) {
     color: var(--epure-ink);
 }
 
 // The preformatted texts wrap instead of scrolling across, out of the reach of the keyboard in a narrow column (Trail)
 // and at 400 % zoom (WCAG 1.4.10, 2.1.1).
-:is(.no-overflow, .text_to_html, .book_content, .summarytext) pre {
+:is(.no-overflow, .text_to_html, .book_content, .summarytext, .quizinfo) pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     // Wrapped, nothing left to scroll: the pixel that the code inside overflows by (Trail) no longer makes it a region
@@ -124,7 +124,7 @@ code {
         .table-light > :not(caption) > * > *,
         .thead-light th,
         .jumbotron,
-        :is(.no-overflow, .text_to_html, .book_content, .summarytext) .bg-secondary:not(.badge) {
+        :is(.no-overflow, .text_to_html, .book_content, .summarytext, .quizinfo) .bg-secondary:not(.badge) {
             color: #ff0 !important; // stylelint-disable-line declaration-no-important
             background-color: #000 !important; // stylelint-disable-line declaration-no-important
         }

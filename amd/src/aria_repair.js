@@ -925,7 +925,8 @@ const scrollTables = (texts) => {
         table.before(box);
         box.append(table);
     });
-    const boxes = '.table-responsive:not([tabindex]), .no-overflow:not([tabindex]), .epure-table-scroll:not([tabindex])';
+    const boxes = '.table-responsive:not([tabindex]), .no-overflow:not([tabindex]), .epure-table-scroll:not([tabindex]), '
+        + '.quizinfo:not([tabindex])';
     document.querySelectorAll(boxes).forEach((box) => {
         if (box.scrollWidth > box.clientWidth + 1
                 && !box.querySelector('a[href], button, input, select, textarea, [tabindex], .table-responsive')) {
