@@ -62,6 +62,10 @@
         color: #ad1457;
         background-color: #f5f6f8;
     }
+
+    .table-dark :is(th, td) {
+        color: $white;
+    }
 }
 
 @mixin epure-dark {

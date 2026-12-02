@@ -90,8 +90,14 @@ code {
                 color: #ff0 !important; // stylelint-disable-line declaration-no-important
                 background-color: #000 !important; // stylelint-disable-line declaration-no-important
 
-                :is(p, li, dt, dd, td, th, span, small, em, strong, h1, h2, h3, h4, h5, h6, .card-text, .lead):not(a *) {
-                    color: inherit;
+                // Every text of the island in yellow, whatever colour Edwiser or the island gives it (#4c5a73 and the
+                // colours of meaning of the light mode); the links keep the light blue of yellow on black.
+                *:not(a, a *, .btn, .btn *) {
+                    color: #ff0 !important; // stylelint-disable-line declaration-no-important
+                }
+
+                :is(.card, .card-header, .card-footer, .list-group-item, code, pre, kbd, th, td) {
+                    background-color: #000 !important; // stylelint-disable-line declaration-no-important
                 }
             }
         }

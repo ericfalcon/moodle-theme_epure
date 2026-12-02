@@ -775,6 +775,8 @@ const sessionNote = (text) => {
  * - a list with other children than its items (Dialogue, Buttons) is no longer given as a list (RGAA 9.3);
  * - a select without a name takes the text of its empty first choice, « Choose… » (RGAA 11.1);
  * - the button « Collapse all » left empty (Buttons) takes the name of the core button (RGAA 6.2);
+ * - an aria-controls to no element and an aria-labelledby written as a selector (Edwiser) are taken out, and the
+ *   empty button beside the title of a section (Edwiser) is named by the title (RGAA 7.1);
  * - a progress bar without a name (Edwiser, Designer) is named by its text, else « Progress »;
  * - the items of a course index drawn as a tree without their role (Designer) are items of the tree;
  * - a field without a name (Organizer) is named by its placeholder;
@@ -816,6 +818,26 @@ const pluginRepairs = (texts) => {
             select.setAttribute('aria-label', first.textContent.trim());
         }
     });
+    // A reference to no element (Edwiser, list layout): aria-controls to a panel that is not in the page, and
+    // aria-labelledby written as a selector on a box without a role, where it is not allowed; taken out (RGAA 7.1).
+    document.querySelectorAll('[aria-controls]').forEach((element) => {
+        if (!element.getAttribute('aria-controls').split(/\s+/).some((id) => id && document.getElementById(id))) {
+            element.removeAttribute('aria-controls');
+        }
+    });
+    document.querySelectorAll(':is(div, span):not([role])[aria-labelledby]').forEach((box) => {
+        if (/[.:([]/.test(box.getAttribute('aria-labelledby'))) {
+            box.removeAttribute('aria-labelledby');
+        }
+    });
+    // An empty button that opens or closes a section beside its title (Edwiser, list layout): named by the title.
+    document.querySelectorAll('[data-for="section_title"] button:not([aria-label]):not([aria-labelledby]):not([title])')
+        .forEach((button) => {
+            const title = button.closest('[data-for="section_title"]').querySelector('.panel-title, .sectionname');
+            if (!visibleText(button) && title && visibleText(title)) {
+                button.setAttribute('aria-label', visibleText(title));
+            }
+        });
     // A progress bar without a name (Edwiser): « Progress », its value given by the bar itself (RGAA 11.1).
     document.querySelectorAll('[role="progressbar"]:not([aria-label]):not([aria-labelledby]):not([title])')
         .forEach((bar) => bar.setAttribute('aria-label', visibleText(bar) || texts.progress));
