@@ -295,7 +295,7 @@ jobs:
           image=selenium/standalone-chrome:4
           [ "${{ matrix.include-moodle.browser }}" = firefox ] && image=selenium/standalone-firefox:4
           docker run -d --rm --name=selenium --network=host --shm-size=2g -v "$PWD/moodle:$PWD/moodle" "$image" > /dev/null
-          (cd moodle && php -S localhost:8000 -t "$GITHUB_WORKSPACE/$root" > "$RUNNER_TEMP/webserver.log" 2>&1 & echo $! > "$RUNNER_TEMP/webserver.pid")
+          (cd moodle && php -d opcache.enable=0 -d opcache.enable_cli=0 -S localhost:8000 -t "$GITHUB_WORKSPACE/$root" > "$RUNNER_TEMP/webserver.log" 2>&1 & echo $! > "$RUNNER_TEMP/webserver.pid")
           sleep 5
           status=0
           moodle-plugin-ci behat --profile ${{ matrix.include-moodle.browser || 'chrome' }} --dump --tags '${{ matrix.include-moodle.repo && '@theme_epure' || '@theme_epure&&~@theme_epure_iomad' }}' 2>&1 | tee "$RUNNER_TEMP/behat.log" || status=$?
@@ -328,7 +328,7 @@ jobs:
           php "$cli/install_database.php" --agree-license --adminpass='Browsers-2026!' --fullname='Browsers' \
             --shortname='Browsers' --adminemail='admin@example.com' | tail -3
           course=$(php "$root/theme/epure/tests/browsers/setup.php" | tail -1)
-          (php -S localhost:8010 -t "$root" > "$RUNNER_TEMP/php.log" 2>&1 &)
+          (php -d opcache.enable=0 -d opcache.enable_cli=0 -S localhost:8010 -t "$root" > "$RUNNER_TEMP/php.log" 2>&1 &)
           mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
           npm install --no-save --no-audit --no-fund playwright@1.49.1 axe-core@4.10.2
           npx playwright install --with-deps webkit chromium
