@@ -8,7 +8,7 @@ Une réparation dans la page est une **dette** : elle arrive un instant après l
 2. Il est signalé au suivi de Moodle (moodle.atlassian.net), avec un correctif quand le défaut existe encore dans la version de développement (branches `MDL-…-main` du fork <https://github.com/ericfalcon/moodle>).
 3. Quand Moodle intègre la correction, la réparation est limitée aux versions qui ne l'ont pas, puis retirée quand la dernière d'entre elles n'est plus prise en charge par Épure.
 
-Chaque réparation ci-dessous porte le nom de sa fonction dans `amd/src/aria_repair.js` (sauf mention contraire). La colonne « Moodle » dit où en est le défaut : **signalé** (avec son ticket), **corrigé** (avec la version), ou **à signaler**.
+Chaque réparation ci-dessous porte le nom de sa fonction dans `amd/src/aria_repair.js` (sauf mention contraire). La colonne « Moodle » dit où en est le défaut : **signalé** (avec son ticket), **corrigé** (avec la version), ou **à signaler** ; l'état des tickets est celui du 3 décembre 2026.
 
 ## Réparations dans la page
 
@@ -17,7 +17,7 @@ Chaque réparation ci-dessous porte le nom de sa fonction dans `amd/src/aria_rep
 | Le menu du site et le menu de la page, deux navigations, reçoivent un nom | RGAA 12.6 | `nameMenus` | [MDL-90603](https://moodle.atlassian.net/browse/MDL-90603) : corrigé dans Moodle 5.3 ; la réparation reste pour 4.5 à 5.2 |
 | Les navigations sans nom en reçoivent un (lettres des participants, choix de la page, index du cours) | RGAA 12.6 | `nameNavigations` | à signaler |
 | Le choix caché « Effacer mon choix » des questions est tenu hors du clavier : la touche Tab sort des réponses d'une question à choix unique | RGAA 12.8 | `clearChoices` | [MDL-90599](https://moodle.atlassian.net/browse/MDL-90599), correctif proposé |
-| La liste vide des éléments choisis d'un champ à suggestions n'est plus une liste sans option | RGAA 11.1 | `emptySelections` | [MDL-90600](https://moodle.atlassian.net/browse/MDL-90600), correctif proposé |
+| La liste vide des éléments choisis d'un champ à suggestions n'est plus une liste sans option | RGAA 11.1 | `emptySelections` | [MDL-90600](https://moodle.atlassian.net/browse/MDL-90600), fermé comme doublon de [MDL-86890](https://moodle.atlassian.net/browse/MDL-86890) (« rendre le champ à suggestions plus accessible »), en relecture : la réparation reste jusqu'à sa version |
 | Les poignées qui agrandissent les éditeurs ont leur rôle et leur valeur | RGAA 7.1 | `resizeHandles` | à signaler |
 | Le mois du calendrier titre son tableau, ses jours titrent leurs colonnes | RGAA 5.4, 5.7 | `calendars` | à signaler |
 | Un champ obligatoire le dit dans son libellé, la note qui l'explique est lue | RGAA 11.10 | `requiredFields` | à signaler |
@@ -60,9 +60,10 @@ Chaque réparation ci-dessous porte le nom de sa fonction dans `amd/src/aria_rep
 
 | Réparation | Critère | Où | Moodle |
 |---|---|---|---|
-| La page de la messagerie garde son titre de niveau 1 | RGAA 9.1 | `scss/epure/_people.scss` | [MDL-90602](https://moodle.atlassian.net/browse/MDL-90602), correctif proposé |
+| La page de la messagerie garde son titre de niveau 1 | RGAA 9.1 | `scss/epure/_people.scss` | [MDL-90602](https://moodle.atlassian.net/browse/MDL-90602), correctif en cours d'intégration (aussi pour 5.2 et 5.3) : la réparation reste jusqu'aux versions qui le contiennent |
 | L'index du cours défile dans son tiroir | WCAG 1.4.10 | `amd/src/courseindex_scroll.js` | [MDL-90605](https://moodle.atlassian.net/browse/MDL-90605), correctif proposé |
 | Le champ de réponse rapide d'un forum est nommé par un libellé | bonne pratique | — | [MDL-90604](https://moodle.atlassian.net/browse/MDL-90604), correctif proposé |
+| Le choix d'une activité : chaque option est un choix d'un groupe (aujourd'hui un élément de menu qui contient un lien et deux boutons) | RGAA 7.1 | — (pas de réparation dans Épure) | [MDL-90601](https://moodle.atlassian.net/browse/MDL-90601), correctif de Moodle en relecture |
 
 Le suivi détaillé des défauts trouvés par le pré-audit, avec ce que cite le VPAT de Moodle, est dans le [rapport de pré-audit](Pr%C3%A9-audit-d%E2%80%99accessibilit%C3%A9.md).
 
