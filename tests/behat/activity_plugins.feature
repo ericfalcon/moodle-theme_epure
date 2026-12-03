@@ -23,6 +23,7 @@ Feature: The activities of other plugins read by the guide, with the Épure them
       | user     | course | role    |
       | learner1 | HYG    | student |
     And the activity "<modname>" "Unit <modname>" exists in "HYG" as "act1"
+    And the course "HYG" holds a text with every element of the editor
     When I log in as "learner1"
     Then the following pages should meet accessibility standards in every display:
       | path                                 |

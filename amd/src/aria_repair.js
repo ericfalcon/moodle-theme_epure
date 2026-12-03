@@ -774,7 +774,10 @@ const sessionNote = (text) => {
  * Repairs of the pages of other plugins (formats of courses, activities), found by the continuous integration:
  * - a list with other children than its items (Dialogue, Buttons) is no longer given as a list (RGAA 9.3);
  * - a select without a name takes the text of its empty first choice, « Choose… » (RGAA 11.1);
+ * - the box that selects every row, alone in the header of its column (Attendance), is named « Select all »;
  * - the button « Collapse all » left empty (Buttons) takes the name of the core button (RGAA 6.2);
+ * - an aria-controls to no element and an aria-labelledby written as a selector (Edwiser) are taken out, and the
+ *   empty button beside the title of a section (Edwiser) is named by the title (RGAA 7.1);
  * - a progress bar without a name (Edwiser, Designer) is named by its text, else « Progress »;
  * - the items of a course index drawn as a tree without their role (Designer) are items of the tree;
  * - a field without a name (Organizer) is named by its placeholder;
@@ -812,10 +815,39 @@ const pluginRepairs = (texts) => {
     });
     document.querySelectorAll('select:not([aria-label]):not([aria-labelledby]):not([title])').forEach((select) => {
         const first = select.options[0];
-        if (!select.labels?.length && first && first.value === '' && first.textContent.trim()) {
+        // Its value empty or 0 (« View single user entries » of Diary).
+        if (!select.labels?.length && first && ['', '0'].includes(first.value) && first.textContent.trim()) {
             select.setAttribute('aria-label', first.textContent.trim());
         }
     });
+    // A reference to no element (Edwiser, list layout): aria-controls to a panel that is not in the page, and
+    // aria-labelledby written as a selector on a box without a role, where it is not allowed; taken out (RGAA 7.1).
+    document.querySelectorAll('[aria-controls]').forEach((element) => {
+        if (!element.getAttribute('aria-controls').split(/\s+/).some((id) => id && document.getElementById(id))) {
+            element.removeAttribute('aria-controls');
+        }
+    });
+    document.querySelectorAll(':is(div, span):not([role])[aria-labelledby]').forEach((box) => {
+        if (/[.:([]/.test(box.getAttribute('aria-labelledby'))) {
+            box.removeAttribute('aria-labelledby');
+        }
+    });
+    // An empty button that opens or closes a section beside its title (Edwiser, list layout): named by the title.
+    document.querySelectorAll('[data-for="section_title"] button:not([aria-label]):not([aria-labelledby]):not([title])')
+        .forEach((button) => {
+            const title = button.closest('[data-for="section_title"]').querySelector('.panel-title, .sectionname');
+            if (!visibleText(button) && title && visibleText(title)) {
+                button.setAttribute('aria-label', visibleText(title));
+            }
+        });
+    // The box that selects every row, alone and without a name in the header of its column (Attendance): « Select all »
+    // (RGAA 11.1).
+    document.querySelectorAll('th > input[type="checkbox"]:only-child:not([aria-label]):not([aria-labelledby]):not([title])')
+        .forEach((box) => {
+            if (!box.labels?.length && !visibleText(box.parentElement)) {
+                box.setAttribute('aria-label', texts.selectall);
+            }
+        });
     // A progress bar without a name (Edwiser): « Progress », its value given by the bar itself (RGAA 11.1).
     document.querySelectorAll('[role="progressbar"]:not([aria-label]):not([aria-labelledby]):not([title])')
         .forEach((bar) => bar.setAttribute('aria-label', visibleText(bar) || texts.progress));
@@ -823,14 +855,18 @@ const pluginRepairs = (texts) => {
     document.querySelectorAll('[role="tree"] li:not([role]), [role="group"] > li:not([role])')
         .forEach((item) => item.setAttribute('role', 'treeitem'));
     // A field of a form without a name (the filter of Organizer): its placeholder, else the text written just before it
-    // in the same element (RGAA 11.1).
+    // in the same element, as a text or in the element just before it (« Selected slots », the actions of the slots of
+    // Organizer) (RGAA 11.1).
     document.querySelectorAll(':is(input:not([type="hidden"]), select):not([aria-label]):not([aria-labelledby]):not([title])')
         .forEach((field) => {
             if (field.labels?.length) {
                 return;
             }
+            const sibling = field.previousElementSibling;
             const before = Array.from(field.parentElement?.childNodes || []).filter((node) => node.nodeType === 3)
-                .map((node) => node.textContent.trim()).filter(Boolean).join(' ');
+                .map((node) => node.textContent.trim()).filter(Boolean).join(' ')
+                || (sibling?.matches('span, strong, b, em, div:not(:has(*))') && !sibling.querySelector('a, button, input, select')
+                    ? sibling.textContent.trim().slice(0, 80) : '');
             if (field.placeholder || before) {
                 field.setAttribute('aria-label', field.placeholder || before);
             }
@@ -889,7 +925,8 @@ const scrollTables = (texts) => {
         table.before(box);
         box.append(table);
     });
-    const boxes = '.table-responsive:not([tabindex]), .no-overflow:not([tabindex]), .epure-table-scroll:not([tabindex])';
+    const boxes = '.table-responsive:not([tabindex]), .no-overflow:not([tabindex]), .epure-table-scroll:not([tabindex]), '
+        + '.quizinfo:not([tabindex])';
     document.querySelectorAll(boxes).forEach((box) => {
         if (box.scrollWidth > box.clientWidth + 1
                 && !box.querySelector('a[href], button, input, select, textarea, [tabindex], .table-responsive')) {

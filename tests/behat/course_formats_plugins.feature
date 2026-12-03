@@ -23,6 +23,7 @@ Feature: The course formats of other plugins with the Épure theme
       | assign   | C1     | 1       | Assignment  | 1          |
       | url      | C1     | 2       | Useful link | 0          |
       | quiz     | C1     | 3       | Final quiz  | 0          |
+    And the course "C1" holds a text with every element of the editor
     And the following "course enrolments" exist:
       | user     | course | role    |
       | learner1 | C1     | student |

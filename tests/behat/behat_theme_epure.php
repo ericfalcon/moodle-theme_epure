@@ -495,19 +495,38 @@ class behat_theme_epure extends behat_base {
 
     /**
      * The page as on a site: on the sites of Behat, Moodle 5.x paints the classes of Bootstrap 4 it deprecates (.sr-only,
-     * .ml-1, .font-italic, used by plugins) in pink (deprecated.scss), which axe reads as their background. The mark is
-     * a help for developers, never shown on a site. The classes of the page are kept (Behat needs them).
+     * .ml-1, .font-italic, .badge-success…, used by plugins and pasted by teachers) with a dotted outline and a light
+     * background over their own colours (deprecated.scss), which axe reads as theirs. The mark is a help for developers,
+     * never shown on a site, and applies under body.behat-site only: the class is taken off the page for an instant to
+     * read the colours of the marked elements as on a site, given back (the rest of the page keeps the layout of
+     * Behat), and these colours are put back on them by a style sheet.
      */
     protected function without_deprecation_marks(): void {
-        // The marked elements only (the dotted outline and the pink of deprecated.scss): their background as on a site.
         $this->getSession()->executeScript(<<<'JS'
-            document.querySelectorAll('body *').forEach((element) => {
+            const marked = [...document.querySelectorAll('body *')].filter((element) => {
                 const style = getComputedStyle(element);
-                if (style.outlineStyle === 'dotted' && style.outlineWidth === '3px'
-                        && style.backgroundColor === 'rgb(249, 213, 210)') {
-                    element.style.setProperty('background-color', 'transparent', 'important');
-                }
+                return style.outlineStyle === 'dotted' && style.outlineWidth === '3px';
             });
+            if (!marked.length || !document.body.classList.contains('behat-site')) {
+                return;
+            }
+            // Without transitions, for the colours read to be the final ones.
+            const still = document.createElement('style');
+            still.textContent = '*, *::before, *::after { transition: none !important; }';
+            document.head.appendChild(still);
+            document.body.classList.remove('behat-site');
+            const colours = marked.map((element) => getComputedStyle(element).backgroundColor);
+            document.body.classList.add('behat-site');
+            still.remove();
+            // In a style sheet, not in the style attribute: a background in the style attribute is a passage of a text
+            // on a background of its own for the dark mode of Épure, a light island.
+            const unmarked = document.createElement('style');
+            unmarked.textContent = marked.map((element, index) => {
+                element.dataset.epureUnmarked = index;
+                return `html body.behat-site [data-epure-unmarked="${index}"] { background-color: ${colours[index]} !important;`
+                    + ' outline: none !important; }';
+            }).join('\n');
+            document.head.appendChild(unmarked);
         JS);
     }
 
@@ -1135,6 +1154,35 @@ class behat_theme_epure extends behat_base {
     public function i_visit_the_epure_page(string $path): void {
         $this->getSession()->visit($this->locate_path($this->epure_path($path)));
         $this->wait_for_pending_js();
+    }
+
+    /**
+     * The summaries of the sections 0 and 1 of a course and the descriptions of its activities, shown on the course page,
+     * get a text with every element of the editor and the classes of Bootstrap that teachers paste
+     * (tests/fixtures/every_element.html): the greys and colours that Moodle, Bootstrap and the plugins fix for a white
+     * page are checked in every display.
+     *
+     * @Given /^the course "(?P<shortname>[^"]*)" holds a text with every element of the editor$/
+     * @param string $shortname Short name of the course.
+     */
+    public function the_course_holds_a_text_with_every_element(string $shortname): void {
+        global $CFG, $DB;
+        $text = file_get_contents($CFG->dirroot . '/theme/epure/tests/fixtures/every_element.html');
+        $courseid = $DB->get_field('course', 'id', ['shortname' => $shortname], MUST_EXIST);
+        foreach ($DB->get_records_select('course_sections', 'course = ? AND section <= 1', [$courseid]) as $section) {
+            $DB->update_record('course_sections', (object) ['id' => $section->id, 'summary' => $text,
+                'summaryformat' => FORMAT_HTML]);
+        }
+        $sql = 'SELECT cm.id, cm.instance, m.name FROM {course_modules} cm JOIN {modules} m ON m.id = cm.module
+                 WHERE cm.course = ?';
+        foreach ($DB->get_records_sql($sql, [$courseid]) as $cm) {
+            if (array_key_exists('intro', $DB->get_columns($cm->name))) {
+                $DB->set_field($cm->name, 'intro', $text, ['id' => $cm->instance]);
+                $DB->set_field($cm->name, 'introformat', FORMAT_HTML, ['id' => $cm->instance]);
+                $DB->set_field('course_modules', 'showdescription', 1, ['id' => $cm->id]);
+            }
+        }
+        rebuild_course_cache($courseid, true);
     }
 
     /**

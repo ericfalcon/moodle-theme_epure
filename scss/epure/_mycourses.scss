@@ -156,7 +156,9 @@
 }
 
 .epure-course-card-star {
-    color: #8a6100;
+    // The amber of the states, darker or lighter with the mode: 3:1 and more on the card (WCAG 1.4.11); a fixed amber
+    // read at 2.7:1 on the cards of the dark mode.
+    color: var(--epure-state-soon);
 }
 
 .epure-course-card-hidden {

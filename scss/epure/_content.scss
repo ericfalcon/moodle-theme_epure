@@ -1,0 +1,142 @@
+// Texts written by the teachers, and what Moodle and the plugins write in the same classes: the greys and colours that
+// Bootstrap and Moodle fix for a white page, read at 4.5:1 in every display. Found with a text holding every element of
+// the editor and the classes of Bootstrap that teachers paste (text-secondary, text-warning, badges, alerts, tables),
+// in the sections and the activities of the course formats and plugins, in light, dark, yellow on black and cream.
+
+// Moodle 5.x writes the summaries of the sections in a fixed grey (gray-600), at 2.9:1 on the dark surfaces and in grey
+// in yellow on black: the muted ink of the display.
+.course-section .summarytext {
+    color: var(--epure-ink-muted);
+}
+
+// The grey boxes of Bootstrap in the texts (bg-secondary, the light grey of Moodle): the ink, dark, on them; the dark
+// mode gives them its own surface.
+:is(.no-overflow, .text_to_html, .book_content, .summarytext, .quizinfo) .bg-secondary:not(.badge) {
+    color: var(--epure-ink);
+}
+
+// The preformatted texts wrap instead of scrolling across, out of the reach of the keyboard in a narrow column (Trail)
+// and at 400 % zoom (WCAG 1.4.10, 2.1.1).
+:is(.no-overflow, .text_to_html, .book_content, .summarytext, .quizinfo) pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    // Wrapped, nothing left to scroll: the pixel that the code inside overflows by (Trail) no longer makes it a region
+    // to reach with the keyboard.
+    overflow: visible;
+}
+
+// The fixed greys of Bootstrap: the source of a quotation, the current page of a breadcrumb, the caption of a table.
+.blockquote-footer,
+.breadcrumb-item.active,
+caption {
+    color: var(--epure-ink-muted);
+}
+
+// Utilities of Bootstrap in the colours of the theme: the secondary colour of Moodle is a light grey (#ced4da, 1.5:1
+// on white as a text), its warning a light orange (2:1), and its primary colour the colour of the site as built, without
+// the adjustment of the theme (4.3:1 with a mid red).
+.text-secondary {
+    color: var(--epure-ink-muted) !important; // stylelint-disable-line declaration-no-important
+}
+
+.text-warning {
+    color: var(--epure-state-soon) !important; // stylelint-disable-line declaration-no-important
+}
+
+.text-primary {
+    color: var(--epure-brand-text) !important; // stylelint-disable-line declaration-no-important
+}
+
+// The green of Moodle 4.5 for text-success (#357a32), at 4.3:1 on a light grey box under the cream overlay: a darker
+// green (5.2:1 there, 6.5:1 on white). The dark mode and yellow on black have their own.
+.text-success {
+    color: #146c2e !important; // stylelint-disable-line declaration-no-important
+}
+
+// The code of Moodle 4.5 in pink, at 4.4:1 on the grey of the page: a darker pink (6.4:1). The dark mode has its own.
+code {
+    color: #ad1457;
+}
+
+// The light alerts of Bootstrap 4 (Moodle 4.5), grey on white (3.6:1); they stay light in every mode.
+.alert-light {
+    color: $gray-800;
+}
+
+// Moodle 5.x gives the cells of the tables the colours of their row (color and background-color: inherit): the dark
+// tables of Bootstrap lost their dark background, white text on the light page. Bootstrap 4 (Moodle 4.5) colours the
+// table, Bootstrap 5 its cells.
+// (.table.table-dark: above the rule of Moodle on .table tbody th.)
+.table.table-dark > :not(caption) > * > * {
+    color: var(--bs-table-color, #{$white});
+    background-color: var(--bs-table-bg, #{$gray-800});
+}
+
+// Designer: the links in the summaries of the sections, in the colour of the section and without an underline, and
+// « Read more » of the descriptions, told from the text by their colour only (WCAG 1.4.1).
+// (#page: above the identifiers of its own rules.)
+.format-designer #page .summary .no-overflow a:not(.btn),
+.format-designer #page .mod-description-action {
+    text-decoration: underline;
+}
+
+@media screen {
+    // Yellow on black: the light islands of the dark mode (Edwiser), the dark tables, the light headers of tables and
+    // the boxes of Bootstrap written in the texts, yellow on black too. The badges on light or grey colours: the badges
+    // of yellow on black, before the colours the dark mode gives them.
+    html.epure-dark.epure-a11y-scheme-yellow {
+        .format-remuiformat {
+            .remui-format-card .single-card:not(.modtype_label .single-card),
+            .remui-format-card .activity-cards .activity:not(.modtype_label) > div,
+            .general-section-activities .activity,
+            .remui-format-list .sections .section:not(#section-0),
+            .header-main-section .category .badge,
+            .instructor-info .stat {
+                --epure-ink: #ff0;
+                --epure-ink-muted: #ffff8a;
+                --epure-brand-text: #8fd9ff;
+                --epure-surface: #000;
+                --epure-surface-muted: #0b0b0b;
+                --epure-border: #b8b800;
+                --bs-body-color: #ff0;
+                --bs-body-bg: #000;
+                --bs-heading-color: #ff0;
+                --bs-secondary-color: #ffff8a;
+                color-scheme: dark;
+                color: #ff0 !important; // stylelint-disable-line declaration-no-important
+                background-color: #000 !important; // stylelint-disable-line declaration-no-important
+
+                // Every text of the island in yellow, whatever colour Edwiser or the island gives it (#4c5a73 and the
+                // colours of meaning of the light mode); the links keep the light blue of yellow on black.
+                *:not(a, a *, .btn, .btn *) {
+                    color: #ff0 !important; // stylelint-disable-line declaration-no-important
+                }
+
+                :is(.card, .card-header, .card-footer, .list-group-item, code, pre, kbd, th, td) {
+                    background-color: #000 !important; // stylelint-disable-line declaration-no-important
+                }
+            }
+        }
+
+        .table-dark,
+        .table.table-dark > :not(caption) > * > *,
+        .table-light,
+        .table-light > :not(caption) > * > *,
+        .thead-light th,
+        .jumbotron,
+        :is(.no-overflow, .text_to_html, .book_content, .summarytext, .quizinfo) .bg-secondary:not(.badge) {
+            color: #ff0 !important; // stylelint-disable-line declaration-no-important
+            background-color: #000 !important; // stylelint-disable-line declaration-no-important
+        }
+
+        .badge.badge-secondary:not(:empty),
+        .badge.bg-secondary:not(:empty),
+        .badge.badge-light:not(:empty),
+        .badge.bg-light:not(:empty),
+        .badge.badge-warning:not(:empty),
+        .badge.bg-warning:not(:empty) {
+            color: #ff0 !important; // stylelint-disable-line declaration-no-important
+            background-color: #000 !important; // stylelint-disable-line declaration-no-important
+        }
+    }
+}

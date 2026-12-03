@@ -133,7 +133,8 @@
     flex: none;
     width: .875rem;
     margin: 0;
-    color: #d0342c;
+    // The red of the states, darker or lighter with the mode: a fixed red read at 3:1 only on the dark surfaces.
+    color: var(--epure-state-late);
 }
 
 // The timer: a calm chip with figures that do not jump; the last seconds, which Moodle paints red, in the colour of

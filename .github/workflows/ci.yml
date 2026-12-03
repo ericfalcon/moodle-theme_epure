@@ -283,10 +283,33 @@ jobs:
       # on every job: every version of Moodle and IOMAD, every version of PHP, PostgreSQL and MariaDB. All the scenarios
       # on IOMAD, all but those of IOMAD on Moodle. The page of a failed step in full in the log (--dump): a failure that
       # comes now and then, on one job, is read from it.
+      # The servers of Behat started here, as moodle-plugin-ci starts them (Selenium in Docker, the web server of PHP),
+      # but with the log of the web server kept: it stopped twice in the middle of a job (every next step « connection
+      # refused »), after a page with the editor, without a word. If it stops, its last lines and those of the kernel
+      # (a process killed for lack of memory) are printed.
       - name: Behat tests
         if: ${{ !cancelled() }}
-        run: set -o pipefail; moodle-plugin-ci behat --profile ${{ matrix.include-moodle.browser || 'chrome' }} --dump --tags '${{ matrix.include-moodle.repo && '@theme_epure' || '@theme_epure&&~@theme_epure_iomad' }}' 2>&1 | tee "$RUNNER_TEMP/behat.log"
+        run: |
+          set -o pipefail
+          root=moodle/public; [ -d "$root" ] || root=moodle
+          image=selenium/standalone-chrome:4
+          [ "${{ matrix.include-moodle.browser }}" = firefox ] && image=selenium/standalone-firefox:4
+          docker run -d --rm --name=selenium --network=host --shm-size=2g -v "$PWD/moodle:$PWD/moodle" "$image" > /dev/null
+          (cd moodle && php -S localhost:8000 -t "$GITHUB_WORKSPACE/$root" > "$RUNNER_TEMP/webserver.log" 2>&1 & echo $! > "$RUNNER_TEMP/webserver.pid")
+          sleep 5
+          status=0
+          moodle-plugin-ci behat --profile ${{ matrix.include-moodle.browser || 'chrome' }} --dump --tags '${{ matrix.include-moodle.repo && '@theme_epure' || '@theme_epure&&~@theme_epure_iomad' }}' 2>&1 | tee "$RUNNER_TEMP/behat.log" || status=$?
+          if ! kill -0 "$(cat "$RUNNER_TEMP/webserver.pid")" 2> /dev/null; then
+            echo "----- The web server of Behat stopped. Its last lines:"
+            tail -60 "$RUNNER_TEMP/webserver.log"
+            echo "----- The kernel:"
+            sudo dmesg | tail -20 || true
+          fi
+          docker stop selenium > /dev/null || true
+          exit $status
         env:
+          # The servers are started above.
+          MOODLE_START_BEHAT_SERVERS: 'NO'
           # The visual regression: its images (new pages, differences) in this folder, on one job only.
           EPURE_VISUAL: ${{ matrix.include-moodle.visual && format('{0}/visual', github.workspace) || '' }}
 
