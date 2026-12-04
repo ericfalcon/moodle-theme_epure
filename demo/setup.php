@@ -59,7 +59,11 @@ if (!core_component::get_component_directory('theme_epure') || !is_dir($CFG->dir
 // at its right; the text of the login page, a plain text (format_string).
 // Under the fixed header of the pages after the login (60 px, as Moodle places its messages of debugging there); the
 // login page has no header.
-$banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { margin-top: 60px !important; }</style>'
+$banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { margin-top: 60px !important; }'
+    // From tablets up, it stays under the header while the page scrolls, and what the keyboard focuses is kept clear of
+    // it (WCAG 2.4.11); on phones it scrolls with the page, to leave the screen to it.
+    . '@media (min-width: 768px) { body:not(.pagelayout-login) .epure-demo-banner { position: sticky; top: 60px; '
+    . 'z-index: 999; } html:has(body:not(.pagelayout-login) .epure-demo-banner) { scroll-padding-top: 8rem; } }</style>'
     . '<div class="epure-demo-banner alert alert-info text-center m-0 rounded-0" role="note" '
     . 'style="padding-inline: 1rem 4.5rem">'
     . '<strong>Demonstration of the Épure theme.</strong> Log in as <strong>learner</strong>, <strong>teacher</strong> or '
