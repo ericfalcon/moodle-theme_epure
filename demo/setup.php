@@ -31,12 +31,14 @@
 
 define('CLI_SCRIPT', true);
 
+// The folder of Moodle is an option of the script: it is read before config.php is included.
+// phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalGlobalState
 $options = getopt('', ['moodle:', 'password::', 'texts', 'submissions', 'logo', 'help']);
 if (isset($options['help']) || empty($options['moodle'])) {
     echo "Builds the demonstration site of Épure on a new Moodle (4.5 to 5.3).\n\n"
         . "  php demo/setup.php --moodle=/path/to/moodle [--password=Demo-2026!]\n"
         . "  php demo/setup.php --moodle=/path/to/moodle --logo    (the logo of Épure and its blue only)\n"
-        . "  php demo/setup.php --moodle=/path/to/moodle --texts   (the banner, the texts of the login page and the navigation only)\n"
+        . "  php demo/setup.php --moodle=/path/to/moodle --texts   (the banner, the texts of the login page and the navigation)\n"
         . "  php demo/setup.php --moodle=/path/to/moodle --submissions   (the work to grade of a demo built before 4 December)\n";
     exit(isset($options['help']) ? 0 : 1);
 }
@@ -54,7 +56,7 @@ require_once($CFG->dirroot . '/course/lib.php');
 
 global $DB;
 
-/** Password of the accounts of the demo, shown on the login page. */
+// Password of the accounts of the demo, shown on the login page.
 $password = (string) ($options['password'] ?? 'Demo-2026!');
 
 if (!core_component::get_component_directory('theme_epure') || !is_dir($CFG->dirroot . '/theme/epure')) {
@@ -251,8 +253,10 @@ $teacher = $account('teacher', 'Paul', 'Durand');
 $manager = $account('manager', 'Sophie', 'Bernard');
 role_assign($roles['manager'], $manager->id, $system->id);
 $others = [];
-foreach ([['Léa', 'Petit'], ['Hugo', 'Moreau'], ['Inès', 'Lefebvre'], ['Lucas', 'Garcia'], ['Chloé', 'Roux'],
-        ['Nathan', 'Fournier'], ['Emma', 'Girard'], ['Tom', 'Bonnet']] as $index => [$firstname, $lastname]) {
+foreach (
+    [['Léa', 'Petit'], ['Hugo', 'Moreau'], ['Inès', 'Lefebvre'], ['Lucas', 'Garcia'], ['Chloé', 'Roux'],
+        ['Nathan', 'Fournier'], ['Emma', 'Girard'], ['Tom', 'Bonnet']] as $index => [$firstname, $lastname]
+) {
     $others[] = $account('learner' . ($index + 2), $firstname, $lastname);
 }
 
@@ -305,8 +309,10 @@ foreach ([$safety, $firstaid, $team] as $course) {
 
 // The activities.
 $step('Activities');
-$module = fn(string $name, stdClass $course, int $section, array $fields = []) => $gen->create_module($name,
-    ['course' => $course->id, 'section' => $section, 'completion' => COMPLETION_TRACKING_MANUAL] + $fields);
+$module = fn(string $name, stdClass $course, int $section, array $fields = []) => $gen->create_module(
+    $name,
+    ['course' => $course->id, 'section' => $section, 'completion' => COMPLETION_TRACKING_MANUAL] + $fields
+);
 $welcome = $module('page', $safety, 1, ['name' => 'Welcome', 'intro' => '<p>How this course works.</p>',
     'content' => '<p>Welcome to this course. Each section takes about twenty minutes.</p>']);
 $formatting = $module('page', $safety, 1, ['name' => 'Formatting examples', 'intro' => '',
@@ -340,11 +346,13 @@ try {
     $category = question_get_default_category($context->id, true) ?: question_make_default_categories([$context]);
     $quizrecord = $DB->get_record('quiz', ['id' => $quiz->id], '*', MUST_EXIST);
     $truefalse = question_bank::get_qtype('truefalse');
-    foreach ([
+    foreach (
+        [
         ['Gloves', 'Protective gloves are needed to handle cleaning products.', 1],
         ['Exits', 'An emergency exit may be locked during working hours.', 0],
         ['Alarm', 'When the fire alarm rings, you leave by the nearest exit without your belongings.', 1],
-    ] as [$name, $text, $answer]) {
+        ] as [$name, $text, $answer]
+    ) {
         $question = (object) ['category' => $category->id, 'qtype' => 'truefalse', 'createdby' => get_admin()->id];
         $form = (object) [
             'category' => $category->id . ',' . $context->id, 'name' => $name, 'defaultmark' => 1, 'penalty' => 1,
@@ -379,8 +387,13 @@ foreach ($others as $index => $user) {
     }
 }
 $now = time();
-foreach ([[$learner, $safety, $now - HOURSECS], [$learner, $firstaid, $now - 3 * DAYSECS], [$teacher, $safety, $now]] as
-        [$user, $course, $time]) {
+foreach (
+    [
+        [$learner, $safety, $now - HOURSECS],
+        [$learner, $firstaid, $now - 3 * DAYSECS],
+        [$teacher, $safety, $now],
+    ] as [$user, $course, $time]
+) {
     $DB->insert_record('user_lastaccess', ['userid' => $user->id, 'courseid' => $course->id, 'timeaccess' => $time]);
 }
 try {

@@ -28,6 +28,8 @@
 
 define('CLI_SCRIPT', true);
 
+// The folder of Moodle is an option of the script: it is read before config.php is included.
+// phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalGlobalState
 $options = getopt('', ['moodle:']);
 if (empty($options['moodle'])) {
     echo "php demo/refresh.php --moodle=/path/to/moodle\n";
@@ -64,8 +66,10 @@ $DB->set_field('course', 'startdate', strtotime('monday this week'), ['id' => $c
 // The last visits of the learner and of the teacher.
 $learner = $DB->get_field('user', 'id', ['username' => 'learner']);
 $teacher = $DB->get_field('user', 'id', ['username' => 'teacher']);
-foreach ([[$learner, 'DEMO-SAFETY', time() - HOURSECS], [$learner, 'DEMO-FIRSTAID', time() - 3 * DAYSECS],
-        [$teacher, 'DEMO-SAFETY', time()]] as [$userid, $shortname, $time]) {
+foreach (
+    [[$learner, 'DEMO-SAFETY', time() - HOURSECS], [$learner, 'DEMO-FIRSTAID', time() - 3 * DAYSECS],
+        [$teacher, 'DEMO-SAFETY', time()]] as [$userid, $shortname, $time]
+) {
     if ($userid) {
         $DB->set_field('user_lastaccess', 'timeaccess', $time, ['userid' => $userid, 'courseid' => $courses[$shortname]->id]);
     }

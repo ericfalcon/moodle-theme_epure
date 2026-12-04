@@ -54,8 +54,8 @@
 }
 
 .epure-login-logo {
-    max-height: 48px;
-    max-width: 220px;
+    max-height: 80px;
+    max-width: 280px;
     background: transparent;
 
     &.has-backing {
@@ -89,8 +89,9 @@
     .pagelayout-login #page-wrapper #page.epure-login-split {
         grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 
-        // Only the image: the heading of the page, read by screen readers, stays.
-        .login-logo #logoimage {
+        // Only the image: the heading of the page, read by screen readers, stays. (Moodle 5.2 and later: #loginlogo
+        // without the class login-logo.)
+        #loginlogo #logoimage {
             display: none;
         }
     }

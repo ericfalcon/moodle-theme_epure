@@ -139,7 +139,7 @@ The same list is shown on the vocabulary page and in the Identity tab of the the
 
 What changes for an existing site, version by version (every change is in [CHANGES.md](CHANGES.md)):
 
-- **1.58.3**: no new setting. The calendar block in the drawer of the blocks of a phone: the names of the months no longer run over the title.
+- **1.58.3**: no new setting. The calendar block in the drawer of the blocks of a phone: the names of the months no longer run over the title. The login page in two columns: the logo no longer shows twice on Moodle 5.2 and later, and is larger.
 - **1.58.2**: no new setting. The colours that Moodle, Bootstrap and the plugins fix for a white page (summaries of the sections in Moodle 5.x, quotations, badges, alerts, tables, Edwiser, Designer) readable in every display.
 - **1.58.1**: no new setting. Quotations readable in dark mode.
 - **1.58.0**: no new setting; upgrade the site. « Mark as done » in the cards of the previous and next activities. Moodle 5.3 and 6.0: their bar of the previous and next activities takes the place of the cards; ready for Moodle 6.0, the navigation bar of the phones stays under it.
