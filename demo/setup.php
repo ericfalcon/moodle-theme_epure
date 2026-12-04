@@ -58,17 +58,24 @@ if (!core_component::get_component_directory('theme_epure') || !is_dir($CFG->dir
 // accounts there too: the login page shows its text beside the form on a computer only), clear of the button « Aa »
 // at its right; the text of the login page, a plain text (format_string).
 // Under the fixed header of the pages after the login (60 px, as Moodle places its messages of debugging there); the
-// login page has no header.
+// login page has no header. From tablets up, it is fixed there while the page scrolls, whatever element of the page
+// scrolls (Moodle 5.3 changed them), and the page keeps its height free: a script measures it, again when the text
+// wraps or grows (« Aa »). The elements the keyboard focuses stay clear of it (WCAG 2.4.11). On phones it scrolls
+// with the page, to leave the screen to it.
 $banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { margin-top: 60px !important; }'
-    // From tablets up, it stays under the header while the page scrolls, and what the keyboard focuses is kept clear of
-    // it (WCAG 2.4.11); on phones it scrolls with the page, to leave the screen to it.
-    . '@media (min-width: 768px) { body:not(.pagelayout-login) .epure-demo-banner { position: sticky; top: 60px; '
-    . 'z-index: 999; } html:has(body:not(.pagelayout-login) .epure-demo-banner) { scroll-padding-top: 8rem; } }</style>'
+    . '@media (min-width: 768px) { body:not(.pagelayout-login) .epure-demo-banner { position: fixed; top: 0; '
+    . 'left: 0; right: 0; z-index: 998; } body:not(.pagelayout-login) { padding-top: var(--epure-demo-banner, 0px); } '
+    . 'html:has(body:not(.pagelayout-login) .epure-demo-banner) { scroll-padding-top: calc(76px + '
+    . 'var(--epure-demo-banner, 0px)); } }</style>'
     . '<div class="epure-demo-banner alert alert-info text-center m-0 rounded-0" role="note" '
     . 'style="padding-inline: 1rem 4.5rem">'
     . '<strong>Demonstration of the Épure theme.</strong> Log in as <strong>learner</strong>, <strong>teacher</strong> or '
     . '<strong>manager</strong>, password <strong>' . s($password) . '</strong>. Everything is reset every hour, on the '
-    . 'hour. <a href="https://github.com/ericfalcon/moodle-theme_epure">The theme on GitHub</a></div>';
+    . 'hour. <a href="https://github.com/ericfalcon/moodle-theme_epure">The theme on GitHub</a></div>'
+    . '<script>(() => { const banner = document.querySelector(".epure-demo-banner"); const root = document.documentElement;'
+    . ' const fit = () => root.style.setProperty("--epure-demo-banner", '
+    . 'getComputedStyle(banner).position === "fixed" ? banner.offsetHeight + "px" : "0px");'
+    . ' fit(); new ResizeObserver(fit).observe(banner); window.addEventListener("resize", fit); })();</script>';
 $logintext = 'Demo accounts: learner (a course to continue, a deadline), teacher (edit mode, the guide « Accessibility '
     . 'of the course », work to grade) and manager (the management dashboard), password ' . $password . '. Try « Aa » at '
     . 'the top right of each page: text size, fonts, dark mode, yellow on black, reading aloud.';
