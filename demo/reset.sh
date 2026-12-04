@@ -11,13 +11,15 @@ set -euo pipefail
 moodle=${1:?Usage: demo/reset.sh <moodle folder> <snapshot folder>}
 snapshot=${2:?Usage: demo/reset.sh <moodle folder> <snapshot folder>}
 here=$(cd "$(dirname "$0")" && pwd)
+# The PHP of the command line: PHP=/opt/alt/php83/usr/bin/php in a crontab where « php » is another version.
+php=${PHP:-php}
 
 [ -f "$snapshot/database.sql.gz" ] || { echo "No state of reference in $snapshot: run demo/snapshot.sh first." >&2; exit 1; }
-eval "$(php "$here/dbsettings.php" "$moodle")"
+eval "$("$php" "$here/dbsettings.php" "$moodle")"
 cli="$moodle/admin/cli"
 
 echo "$(date -u +%FT%TZ) reset of the demo"
-php "$cli/maintenance.php" --enable > /dev/null
+"$php" "$cli/maintenance.php" --enable > /dev/null
 
 case "$dbtype" in
     pgsql)
@@ -40,6 +42,9 @@ rsync -a --delete --exclude=/cache --exclude=/localcache --exclude=/sessions --e
     --exclude=/lock --exclude=/climaintenance.html "$snapshot/moodledata/" "$dataroot/"
 rm -rf "$dataroot/sessions/"* "$dataroot/cache/"* "$dataroot/localcache/"* "$dataroot/temp/"* 2> /dev/null || true
 
-php "$cli/purge_caches.php"
-php "$cli/maintenance.php" --disable > /dev/null
+# The dates from today: the deadlines, the week of the course in weeks, the last visits (the state of reference keeps
+# those of the day it was saved).
+"$php" "$here/refresh.php" --moodle="$moodle"
+"$php" "$cli/purge_caches.php"
+"$php" "$cli/maintenance.php" --disable > /dev/null
 echo "$(date -u +%FT%TZ) done"

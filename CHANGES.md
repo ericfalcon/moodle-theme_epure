@@ -1,5 +1,11 @@
 # Changes
 
+## 1.58.3 — the calendar block on phones; the demonstration site
+
+- The calendar block in the drawer of the blocks of a phone: the names of the previous and next months, which Moodle hides from 768 px only, ran over the title of the month. Hidden at every width, still read by screen readers as the names of the links.
+- The demonstration site (demo/, in the repository only): built on a new Moodle by demo/setup.php (the accounts learner, teacher and manager, two entities, three courses, one in Section tabs, a learner on the way, the locks of the demo, Home and My courses in the navigation), reset every hour by demo/reset.sh to a state saved by demo/snapshot.sh, its dates set again from the day by demo/refresh.php. On https://demo.ericfalcon.fr.
+- No new setting.
+
 ## 1.58.2 — the colours fixed by Moodle, Bootstrap and the plugins, readable in every display
 
 - Checked with a text holding every element of the editor and the classes of Bootstrap that teachers paste, in the sections and activities of the course formats and plugins (Moodle 4.5 and 5.3), in light, dark, yellow on black and cream. Repaired:

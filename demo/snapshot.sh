@@ -11,8 +11,10 @@ set -euo pipefail
 moodle=${1:?Usage: demo/snapshot.sh <moodle folder> <snapshot folder>}
 snapshot=${2:?Usage: demo/snapshot.sh <moodle folder> <snapshot folder>}
 here=$(cd "$(dirname "$0")" && pwd)
+# The PHP of the command line: PHP=/opt/alt/php83/usr/bin/php in a crontab where « php » is another version.
+php=${PHP:-php}
 
-eval "$(php "$here/dbsettings.php" "$moodle")"
+eval "$("$php" "$here/dbsettings.php" "$moodle")"
 mkdir -p "$snapshot"
 
 echo "- Database ($dbtype, $dbname)"

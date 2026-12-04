@@ -31,16 +31,22 @@
 
 define('CLI_SCRIPT', true);
 
-$options = getopt('', ['moodle:', 'password::', 'texts', 'help']);
+$options = getopt('', ['moodle:', 'password::', 'texts', 'submissions', 'help']);
 if (isset($options['help']) || empty($options['moodle'])) {
     echo "Builds the demonstration site of Épure on a new Moodle (4.5 to 5.3).\n\n"
         . "  php demo/setup.php --moodle=/path/to/moodle [--password=Demo-2026!]\n"
-        . "  php demo/setup.php --moodle=/path/to/moodle --texts   (the banner and the texts of the login page only)\n";
+        . "  php demo/setup.php --moodle=/path/to/moodle --texts   (the banner, the texts of the login page and the navigation only)\n"
+        . "  php demo/setup.php --moodle=/path/to/moodle --submissions   (the work to grade of a demo built before 4 December)\n";
     exit(isset($options['help']) ? 0 : 1);
 }
 require(rtrim($options['moodle'], '/') . '/config.php');
 require_once($CFG->libdir . '/clilib.php');
+// The generators of the tests, which build the courses and the activities (Moodle 4.5 does not load testing_util by
+// itself).
 require_once($CFG->libdir . '/testing/generator/lib.php');
+if (!class_exists('testing_util') && file_exists($CFG->libdir . '/testing/classes/util.php')) {
+    require_once($CFG->libdir . '/testing/classes/util.php');
+}
 require_once($CFG->libdir . '/completionlib.php');
 require_once($CFG->dirroot . '/cohort/lib.php');
 require_once($CFG->dirroot . '/course/lib.php');
@@ -58,32 +64,74 @@ if (!core_component::get_component_directory('theme_epure') || !is_dir($CFG->dir
 // accounts there too: the login page shows its text beside the form on a computer only), clear of the button « Aa »
 // at its right; the text of the login page, a plain text (format_string).
 // Under the fixed header of the pages after the login (60 px, as Moodle places its messages of debugging there); the
-// login page has no header. From tablets up, it is fixed there while the page scrolls, whatever element of the page
-// scrolls (Moodle 5.3 changed them), and the page keeps its height free: a script measures it, again when the text
-// wraps or grows (« Aa »). The elements the keyboard focuses stay clear of it (WCAG 2.4.11). On phones it scrolls
-// with the page, to leave the screen to it.
-$banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { margin-top: 60px !important; }'
-    . '@media (min-width: 768px) { body:not(.pagelayout-login) .epure-demo-banner { position: fixed; top: 0; '
-    . 'left: 0; right: 0; z-index: 998; } body:not(.pagelayout-login) { padding-top: var(--epure-demo-banner, 0px); } '
+// login page has no header. It stays fixed there while the page scrolls, whatever element of the page scrolls (Moodle
+// 5.3 changed them), and the page keeps its height free: a script measures it, again when the text wraps or grows
+// (« Aa »). The elements the keyboard focuses stay clear of it (WCAG 2.4.11). On phones, a shorter text.
+$banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { position: fixed; top: 60px; left: 0; right: 0; '
+    . 'z-index: 998; } body:not(.pagelayout-login) { padding-top: var(--epure-demo-banner, 0px); } '
     . 'html:has(body:not(.pagelayout-login) .epure-demo-banner) { scroll-padding-top: calc(76px + '
-    . 'var(--epure-demo-banner, 0px)); } }</style>'
+    . 'var(--epure-demo-banner, 0px)); }</style>'
     . '<div class="epure-demo-banner alert alert-info text-center m-0 rounded-0" role="note" '
-    . 'style="padding-inline: 1rem 4.5rem">'
-    . '<strong>Demonstration of the Épure theme.</strong> Log in as <strong>learner</strong>, <strong>teacher</strong> or '
-    . '<strong>manager</strong>, password <strong>' . s($password) . '</strong>. Everything is reset every hour, on the '
-    . 'hour. <a href="https://github.com/ericfalcon/moodle-theme_epure">The theme on GitHub</a></div>'
+    . 'style="padding: .5rem 4.5rem .5rem 1rem">'
+    . '<span class="d-md-none"><strong>Demo:</strong> <strong>learner</strong>, <strong>teacher</strong> or '
+    . '<strong>manager</strong>, password <strong>' . s($password) . '</strong></span>'
+    . '<span class="d-none d-md-inline"><strong>Demonstration of the Épure theme.</strong> Log in as '
+    . '<strong>learner</strong>, <strong>teacher</strong> or <strong>manager</strong>, password <strong>' . s($password)
+    . '</strong>. Everything is reset every hour, on the hour. '
+    . '<a href="https://moodle.org/plugins/theme_epure">Get Épure on moodle.org</a></span></div>'
     . '<script>(() => { const banner = document.querySelector(".epure-demo-banner"); const root = document.documentElement;'
     . ' const fit = () => root.style.setProperty("--epure-demo-banner", '
     . 'getComputedStyle(banner).position === "fixed" ? banner.offsetHeight + "px" : "0px");'
     . ' fit(); new ResizeObserver(fit).observe(banner); window.addEventListener("resize", fit); })();</script>';
+
+// The navigation: Home and My courses beside the Dashboard (off on a new Moodle 5.3), and a home page that presents
+// the courses of the demo.
+$navigation = [
+    'enablemyhome' => 1,
+    'enabledashboard' => 1,
+    'enablemycourses' => 1,
+    'frontpage' => (string) FRONTPAGEALLCOURSELIST,
+    'frontpageloggedin' => FRONTPAGEENROLLEDCOURSELIST . ',' . FRONTPAGEALLCOURSELIST,
+];
+$sitesummary = '<p>Welcome to the demonstration of <strong>Épure</strong>, a modern and accessible theme for Moodle and '
+    . 'IOMAD. Log in as a learner, a teacher or a manager to try it, and use « Aa » to change the display.</p>';
 $logintext = 'Demo accounts: learner (a course to continue, a deadline), teacher (edit mode, the guide « Accessibility '
     . 'of the course », work to grade) and manager (the management dashboard), password ' . $password . '. Try « Aa » at '
     . 'the top right of each page: text size, fonts, dark mode, yellow on black, reading aloud.';
+// The work to grade of a demo built before 4 December 2026, whose submissions stayed empty: made again, submitted.
+if (isset($options['submissions'])) {
+    \core\session\manager::set_user(get_admin());
+    require_once($CFG->dirroot . '/mod/assign/locallib.php');
+    $assigns = testing_util::get_data_generator()->get_plugin_generator('mod_assign');
+    $learners = $DB->get_records_list('user', 'username', ['learner2', 'learner3', 'learner4', 'learner5', 'learner6']);
+    foreach (['Risk assessment of your workplace', 'Plan a team meeting'] as $name) {
+        $assign = $DB->get_record('assign', ['name' => $name], '*', IGNORE_MULTIPLE);
+        if (!$assign) {
+            continue;
+        }
+        $DB->set_field('assign', 'submissiondrafts', 0, ['id' => $assign->id]);
+        $DB->delete_records('assignsubmission_onlinetext', ['assignment' => $assign->id]);
+        $DB->delete_records('assign_submission', ['assignment' => $assign->id]);
+        $cm = get_coursemodule_from_instance('assign', $assign->id, 0, false, MUST_EXIST);
+        foreach ($learners as $user) {
+            $assigns->create_submission(['userid' => $user->id, 'cmid' => $cm->id,
+                'onlinetext' => '<p>My answer, ready to be graded.</p>', 'status' => ASSIGN_SUBMISSION_STATUS_SUBMITTED]);
+        }
+    }
+    purge_all_caches();
+    mtrace('The submissions to grade are made again. Save the state of reference again: demo/snapshot.sh.');
+    exit(0);
+}
 if (isset($options['texts'])) {
     set_config('additionalhtmltopofbody', $banner);
     set_config('logintext', $logintext, 'theme_epure');
+    foreach ($navigation as $name => $value) {
+        set_config($name, $value);
+    }
+    $DB->set_field('course', 'summary', $sitesummary, ['id' => SITEID]);
     purge_all_caches();
-    mtrace('The banner and the texts of the login page are updated. Save the state of reference again: demo/snapshot.sh.');
+    mtrace('The banner, the texts of the login page and the navigation are updated. Save the state of reference again: '
+        . 'demo/snapshot.sh.');
     exit(0);
 }
 if ($DB->record_exists('course', ['shortname' => 'DEMO-SAFETY'])) {
@@ -101,6 +149,10 @@ $step = fn(string $text) => mtrace('- ' . $text);
 $step('Site settings');
 $DB->set_field('course', 'fullname', 'Épure — demo', ['id' => SITEID]);
 $DB->set_field('course', 'shortname', 'Épure demo', ['id' => SITEID]);
+$DB->set_field('course', 'summary', $sitesummary, ['id' => SITEID]);
+foreach ($navigation as $name => $value) {
+    set_config($name, $value);
+}
 foreach (
     [
         'theme' => 'epure',
@@ -233,7 +285,7 @@ $equipment = $module('url', $safety, 3, ['name' => 'Protective equipment (video)
 $forum = $module('forum', $safety, 3, ['name' => 'Questions about the equipment', 'intro' => '<p>Ask here.</p>']);
 $assessment = $module('assign', $safety, 4, ['name' => 'Risk assessment of your workplace',
     'intro' => '<p>Describe three risks of your workplace and how you reduce them.</p>',
-    'duedate' => strtotime('+3 days 17:00'), 'assignsubmission_onlinetext_enabled' => 1, 'grade' => 20]);
+    'duedate' => strtotime('+3 days 17:00'), 'assignsubmission_onlinetext_enabled' => 1, 'submissiondrafts' => 0, 'grade' => 20]);
 $quiz = $module('quiz', $safety, 4, ['name' => 'Final quiz', 'intro' => '<p>Five minutes, as many tries as you need.</p>',
     'grade' => 10]);
 $module('page', $firstaid, 1, ['name' => 'The three steps', 'content' => '<p>Protect, alert, rescue.</p>']);
@@ -242,7 +294,7 @@ $module('lesson', $firstaid, 3, ['name' => 'The recovery position']);
 $module('quiz', $firstaid, 4, ['name' => 'First aid quiz']);
 $module('page', $team, 1, ['name' => 'Your role as a manager', 'content' => '<p>What your team expects from you.</p>']);
 $teamwork = $module('assign', $team, 2, ['name' => 'Plan a team meeting', 'intro' => '<p>An agenda of five points.</p>',
-    'duedate' => strtotime('-2 days 17:00'), 'assignsubmission_onlinetext_enabled' => 1, 'grade' => 10]);
+    'duedate' => strtotime('-2 days 17:00'), 'assignsubmission_onlinetext_enabled' => 1, 'submissiondrafts' => 0, 'grade' => 10]);
 $module('forum', $team, 3, ['name' => 'Share a good practice']);
 
 // The questions of the final quiz, when the generator of the questions can make them on this version of Moodle.
@@ -251,7 +303,9 @@ try {
     require_once($CFG->dirroot . '/mod/quiz/locallib.php');
     require_once($CFG->libdir . '/questionlib.php');
     $context = context_module::instance($quiz->cmid);
-    $category = question_get_default_category($context->id, true);
+    // Created when missing: by question_get_default_category() from Moodle 5.0, by question_make_default_categories()
+    // on Moodle 4.5.
+    $category = question_get_default_category($context->id, true) ?: question_make_default_categories([$context]);
     $quizrecord = $DB->get_record('quiz', ['id' => $quiz->id], '*', MUST_EXIST);
     $truefalse = question_bank::get_qtype('truefalse');
     foreach ([
@@ -273,6 +327,10 @@ try {
     }
     \mod_quiz\quiz_settings::create($quiz->id)->get_grade_calculator()->recompute_quiz_sumgrades();
 } catch (Throwable $e) {
+    // The saving of a question works in a transaction: undone, for the rest of the demo to be saved.
+    if ($DB->is_transaction_started()) {
+        $DB->force_transaction_rollback();
+    }
     $step('Questions of the quiz not made (' . $e->getMessage() . '): add them by hand.');
 }
 
@@ -303,11 +361,12 @@ try {
     $step('Posts not made (' . $e->getMessage() . ').');
 }
 try {
+    require_once($CFG->dirroot . '/mod/assign/locallib.php');
     $assigns = $gen->get_plugin_generator('mod_assign');
     foreach (array_slice($others, 0, 5) as $user) {
         foreach ([$assessment, $teamwork] as $assign) {
-            $assigns->create_submission(['userid' => $user->id, 'assignid' => $assign->cmid,
-                'onlinetext_editor' => ['text' => '<p>My answer, ready to be graded.</p>', 'format' => FORMAT_HTML]]);
+            $assigns->create_submission(['userid' => $user->id, 'cmid' => $assign->cmid,
+                'onlinetext' => '<p>My answer, ready to be graded.</p>', 'status' => ASSIGN_SUBMISSION_STATUS_SUBMITTED]);
         }
     }
 } catch (Throwable $e) {
