@@ -1,0 +1,278 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Builds the demonstration site of Épure on a new Moodle: the theme and its settings, the accounts of the demo shown
+ * on the login page, two entities, three courses with their activities and a learner already on the way, and the
+ * locks that keep the visitors from breaking the demo between two resets.
+ *
+ * Usage, from the folder of this repository:
+ *     php demo/setup.php --moodle=/var/www/moodle
+ *
+ * Then save the state of reference with demo/snapshot.sh, and reset it every hour with demo/reset.sh (demo/README.md).
+ *
+ * @package    theme_epure
+ * @copyright  2026 Eric Falcon
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+define('CLI_SCRIPT', true);
+
+$options = getopt('', ['moodle:', 'password::', 'help']);
+if (isset($options['help']) || empty($options['moodle'])) {
+    echo "Builds the demonstration site of Épure on a new Moodle (4.5 to 5.3).\n\n"
+        . "  php demo/setup.php --moodle=/path/to/moodle [--password=Demo-2026!]\n";
+    exit(isset($options['help']) ? 0 : 1);
+}
+require(rtrim($options['moodle'], '/') . '/config.php');
+require_once($CFG->libdir . '/clilib.php');
+require_once($CFG->libdir . '/testing/generator/lib.php');
+require_once($CFG->libdir . '/completionlib.php');
+require_once($CFG->dirroot . '/cohort/lib.php');
+require_once($CFG->dirroot . '/course/lib.php');
+
+global $DB;
+
+/** Password of the accounts of the demo, shown on the login page. */
+$password = (string) ($options['password'] ?? 'Demo-2026!');
+
+if (!core_component::get_component_directory('theme_epure') || !is_dir($CFG->dirroot . '/theme/epure')) {
+    cli_error('Épure is not installed in this Moodle: install it first (Site administration › Notifications).');
+}
+if ($DB->record_exists('course', ['shortname' => 'DEMO-SAFETY'])) {
+    cli_error('The demo is already built on this site. Reset it with demo/reset.sh, or start again from a new Moodle.');
+}
+
+\core\session\manager::set_user(get_admin());
+$gen = testing_util::get_data_generator();
+$system = context_system::instance();
+$sectiontabs = (bool) core_component::get_component_directory('format_sectiontabs');
+$everyelement = file_get_contents(__DIR__ . '/../tests/fixtures/every_element.html');
+$step = fn(string $text) => mtrace('- ' . $text);
+
+// The site: Épure, completion, no self-registration; the banner of the resets on every page.
+$step('Site settings');
+$DB->set_field('course', 'fullname', 'Épure — demo', ['id' => SITEID]);
+$DB->set_field('course', 'shortname', 'Épure demo', ['id' => SITEID]);
+foreach (
+    [
+        'theme' => 'epure',
+        'enablecompletion' => 1,
+        'enableavailability' => 1,
+        'registerauth' => '',
+        'guestloginbutton' => 0,
+        'allowuserthemes' => 0,
+        'allowcoursethemes' => 0,
+        'maxbytes' => 2 * 1024 * 1024,
+        'additionalhtmltopofbody' => '<div class="alert alert-info text-center m-0 rounded-0" role="note">'
+            . 'Demonstration site of the Épure theme: everything is reset every hour, on the hour. '
+            . '<a href="https://github.com/ericfalcon/moodle-theme_epure">The theme on GitHub</a></div>',
+    ] as $name => $value
+) {
+    set_config($name, $value);
+}
+
+// The theme: a brand colour, the features that show it best, the statement of accessibility.
+$step('Settings of Épure');
+$logintext = '<p><strong>Demo accounts</strong> (password <code>' . s($password) . '</code>):</p><ul>'
+    . '<li><code>learner</code>: a learner already on the way, with a deadline and a course to continue;</li>'
+    . '<li><code>teacher</code>: edit mode, the guide « Accessibility of the course », work to grade;</li>'
+    . '<li><code>manager</code>: the management dashboard and the settings of the courses.</li></ul>'
+    . '<p>Try « Aa » at the top of each page: text size, fonts, dark mode, yellow on black, reading aloud.</p>';
+foreach (
+    [
+        'brandcolor' => '#0b6e75',
+        'accentcolor' => '#c2410c',
+        'headerstyle' => 'brand',
+        'loginlayout' => 'split',
+        'logintagline' => 'A modern, accessible theme for Moodle and IOMAD.',
+        'logintext' => $logintext,
+        'mysummary' => 1,
+        'courseaccessibility' => 1,
+        'a11ystatus' => 'partial',
+        'a11yentity' => 'Épure demo',
+        'footertext' => 'Demonstration of the Épure theme. Reset every hour.',
+    ] as $name => $value
+) {
+    set_config($name, $value, 'theme_epure');
+}
+
+// The locks: nobody changes a password, a profile or another account, nor deletes or empties a course.
+$step('Locks of the demo');
+$roles = $DB->get_records_menu('role', null, '', 'shortname, id');
+$prohibit = [
+    'user' => ['moodle/user:changeownpassword', 'moodle/user:editownprofile', 'moodle/user:manageownfiles'],
+    'manager' => ['moodle/user:update', 'moodle/user:create', 'moodle/user:delete', 'moodle/user:loginas',
+        'moodle/course:delete', 'moodle/role:assign', 'moodle/role:manage', 'moodle/role:override',
+        'moodle/site:uploadusers', 'moodle/cohort:manage', 'moodle/restore:restorecourse', 'moodle/course:reset'],
+    'editingteacher' => ['moodle/course:reset', 'moodle/restore:restorecourse', 'moodle/restore:restoretargetimport',
+        'moodle/course:changefullname', 'moodle/course:changeshortname', 'moodle/course:changecategory'],
+];
+foreach ($prohibit as $role => $capabilities) {
+    foreach ($capabilities as $capability) {
+        if (get_capability_info($capability)) {
+            assign_capability($capability, CAP_PROHIBIT, $roles[$role], $system->id, true);
+        }
+    }
+}
+
+// The accounts of the demo, and learners to fill the participants, the grades and the work to grade.
+$step('Accounts');
+$account = fn(string $username, string $firstname, string $lastname) => $gen->create_user([
+    'username' => $username, 'password' => $password, 'firstname' => $firstname, 'lastname' => $lastname,
+    'email' => $username . '@demo.invalid', 'city' => 'Lyon', 'country' => 'FR',
+]);
+$learner = $account('learner', 'Camille', 'Martin');
+$teacher = $account('teacher', 'Paul', 'Durand');
+$manager = $account('manager', 'Sophie', 'Bernard');
+role_assign($roles['manager'], $manager->id, $system->id);
+$others = [];
+foreach ([['Léa', 'Petit'], ['Hugo', 'Moreau'], ['Inès', 'Lefebvre'], ['Lucas', 'Garcia'], ['Chloé', 'Roux'],
+        ['Nathan', 'Fournier'], ['Emma', 'Girard'], ['Tom', 'Bonnet']] as $index => [$firstname, $lastname]) {
+    $others[] = $account('learner' . ($index + 2), $firstname, $lastname);
+}
+
+// Two entities: a category with an appearance of its own, the learners of its cohort in its colours elsewhere.
+$step('Entities');
+$health = $gen->create_category(['name' => 'Health and safety', 'idnumber' => 'DEMO-HS']);
+$management = $gen->create_category(['name' => 'Management', 'idnumber' => 'DEMO-MG']);
+$cohort = $gen->create_cohort(['contextid' => $system->id, 'name' => 'Health and safety staff', 'idnumber' => 'DEMO-HS']);
+foreach (array_merge([$learner], $others) as $user) {
+    cohort_add_member($cohort->id, $user->id);
+}
+\theme_epure\entity::save((int) $health->id, ['brandcolor' => '#0b6e75', 'cohorts' => [$cohort->id],
+    'logintagline' => 'Health and safety training']);
+\theme_epure\entity::save((int) $management->id, ['brandcolor' => '#6d28d9', 'accentcolor' => '#b45309',
+    'headerstyle' => 'gradient']);
+
+// The courses: Topics, Section tabs (else Topics) and Weeks.
+$step('Courses' . ($sectiontabs ? ' (Section tabs installed)' : ' (Section tabs not installed: Topics instead)'));
+$summary = '<p>A course of the demonstration of Épure.</p>';
+$safety = $gen->create_course(['category' => $health->id, 'fullname' => 'Safety at work', 'shortname' => 'DEMO-SAFETY',
+    'format' => 'topics', 'numsections' => 4, 'enablecompletion' => 1, 'summary' => $summary . '<p>Risks, protective '
+    . 'equipment and what to do in an emergency.</p>', 'showcompletionconditions' => 1]);
+$firstaid = $gen->create_course(['category' => $health->id, 'fullname' => 'First aid', 'shortname' => 'DEMO-FIRSTAID',
+    'format' => $sectiontabs ? 'sectiontabs' : 'topics', 'numsections' => 4, 'enablecompletion' => 1,
+    'summary' => $summary . '<p>' . ($sectiontabs ? 'In the course format Section tabs: a tab for each section.'
+    : 'The actions that save a life.') . '</p>']);
+$team = $gen->create_course(['category' => $management->id, 'fullname' => 'Managing a team', 'shortname' => 'DEMO-TEAM',
+    'format' => 'weeks', 'numsections' => 4, 'startdate' => strtotime('monday this week'), 'enablecompletion' => 1,
+    'summary' => $summary . '<p>In the colours of the entity Management.</p>']);
+
+$sections = [
+    $safety->id => ['Before you start', 'The risks', 'Protective equipment', 'In an emergency'],
+    $firstaid->id => ['Assess the situation', 'Protect and alert', 'The actions that save', 'Final assessment'],
+    $team->id => [],
+];
+foreach ($sections as $courseid => $names) {
+    foreach ($names as $number => $name) {
+        $DB->set_field('course_sections', 'name', $name, ['course' => $courseid, 'section' => $number + 1]);
+    }
+}
+$DB->set_field('course_sections', 'summary', '<p>Each section ends with a short activity: tick it when it is done, '
+    . 'or let the activity tick it for you.</p>', ['course' => $safety->id, 'section' => 1]);
+
+foreach ([$safety, $firstaid, $team] as $course) {
+    $gen->enrol_user($teacher->id, $course->id, 'editingteacher');
+    foreach (array_merge([$learner], $others) as $user) {
+        $gen->enrol_user($user->id, $course->id, 'student');
+    }
+}
+
+// The activities.
+$step('Activities');
+$module = fn(string $name, stdClass $course, int $section, array $fields = []) => $gen->create_module($name,
+    ['course' => $course->id, 'section' => $section, 'completion' => COMPLETION_TRACKING_MANUAL] + $fields);
+$welcome = $module('page', $safety, 1, ['name' => 'Welcome', 'intro' => '<p>How this course works.</p>',
+    'content' => '<p>Welcome to this course. Each section takes about twenty minutes.</p>']);
+$formatting = $module('page', $safety, 1, ['name' => 'Formatting examples', 'intro' => '',
+    'content' => $everyelement]);
+$risks = $module('book', $safety, 2, ['name' => 'The risks of the workplace']);
+$equipment = $module('url', $safety, 3, ['name' => 'Protective equipment (video)',
+    'externalurl' => 'https://moodle.org/', 'completion' => COMPLETION_TRACKING_MANUAL]);
+$forum = $module('forum', $safety, 3, ['name' => 'Questions about the equipment', 'intro' => '<p>Ask here.</p>']);
+$assessment = $module('assign', $safety, 4, ['name' => 'Risk assessment of your workplace',
+    'intro' => '<p>Describe three risks of your workplace and how you reduce them.</p>',
+    'duedate' => strtotime('+3 days 17:00'), 'assignsubmission_onlinetext_enabled' => 1, 'grade' => 20]);
+$quiz = $module('quiz', $safety, 4, ['name' => 'Final quiz', 'intro' => '<p>Five minutes, as many tries as you need.</p>',
+    'grade' => 10]);
+$module('page', $firstaid, 1, ['name' => 'The three steps', 'content' => '<p>Protect, alert, rescue.</p>']);
+$module('glossary', $firstaid, 2, ['name' => 'Words of first aid']);
+$module('lesson', $firstaid, 3, ['name' => 'The recovery position']);
+$module('quiz', $firstaid, 4, ['name' => 'First aid quiz']);
+$module('page', $team, 1, ['name' => 'Your role as a manager', 'content' => '<p>What your team expects from you.</p>']);
+$teamwork = $module('assign', $team, 2, ['name' => 'Plan a team meeting', 'intro' => '<p>An agenda of five points.</p>',
+    'duedate' => strtotime('-2 days 17:00'), 'assignsubmission_onlinetext_enabled' => 1, 'grade' => 10]);
+$module('forum', $team, 3, ['name' => 'Share a good practice']);
+
+// The questions of the final quiz, when the generator of the questions can make them on this version of Moodle.
+try {
+    require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+    $questions = $gen->get_plugin_generator('core_question');
+    $category = $questions->create_question_category(['contextid' => context_module::instance($quiz->cmid)->id]);
+    $quizrecord = $DB->get_record('quiz', ['id' => $quiz->id], '*', MUST_EXIST);
+    foreach (['truefalse', 'multichoice', 'shortanswer'] as $type) {
+        $question = $questions->create_question($type, null, ['category' => $category->id]);
+        quiz_add_quiz_question($question->id, $quizrecord);
+    }
+} catch (Throwable $e) {
+    $step('Questions of the quiz not made (' . $e->getMessage() . '): add them by hand.');
+}
+
+// The life of the courses: the learner on the way, the others too, posts, work to grade.
+$step('Progress, posts and submissions');
+$cm = fn(stdClass $module) => get_fast_modinfo($module->course)->get_cm($module->cmid);
+$completion = new completion_info($safety);
+foreach ([$welcome, $formatting, $risks] as $done) {
+    $completion->update_state($cm($done), COMPLETION_COMPLETE, $learner->id);
+}
+foreach ($others as $index => $user) {
+    foreach (array_slice([$welcome, $formatting, $risks, $equipment], 0, 1 + $index % 4) as $done) {
+        $completion->update_state($cm($done), COMPLETION_COMPLETE, $user->id);
+    }
+}
+$now = time();
+foreach ([[$learner, $safety, $now - HOURSECS], [$learner, $firstaid, $now - 3 * DAYSECS], [$teacher, $safety, $now]] as
+        [$user, $course, $time]) {
+    $DB->insert_record('user_lastaccess', ['userid' => $user->id, 'courseid' => $course->id, 'timeaccess' => $time]);
+}
+try {
+    $forums = $gen->get_plugin_generator('mod_forum');
+    $forums->create_discussion(['course' => $safety->id, 'forum' => $forum->id, 'userid' => $others[0]->id,
+        'name' => 'Gloves for chemicals?', 'message' => '<p>Which gloves should we wear for cleaning products?</p>']);
+    $forums->create_discussion(['course' => $safety->id, 'forum' => $forum->id, 'userid' => $teacher->id,
+        'name' => 'Welcome to the forum', 'message' => '<p>Ask your questions here: I answer within a day.</p>']);
+} catch (Throwable $e) {
+    $step('Posts not made (' . $e->getMessage() . ').');
+}
+try {
+    $assigns = $gen->get_plugin_generator('mod_assign');
+    foreach (array_slice($others, 0, 5) as $user) {
+        foreach ([$assessment, $teamwork] as $assign) {
+            $assigns->create_submission(['userid' => $user->id, 'assignid' => $assign->cmid,
+                'onlinetext_editor' => ['text' => '<p>My answer, ready to be graded.</p>', 'format' => FORMAT_HTML]]);
+        }
+    }
+} catch (Throwable $e) {
+    $step('Submissions not made (' . $e->getMessage() . ').');
+}
+
+foreach ([$safety, $firstaid, $team] as $course) {
+    rebuild_course_cache($course->id, true);
+}
+purge_all_caches();
+mtrace("\nThe demo is built. Accounts: learner, teacher, manager (password {$password}).");
+mtrace('Now save its state of reference: demo/snapshot.sh (see demo/README.md).');
