@@ -220,14 +220,31 @@ $module('forum', $team, 3, ['name' => 'Share a good practice']);
 
 // The questions of the final quiz, when the generator of the questions can make them on this version of Moodle.
 try {
+    // By the type of question itself: the generator of the questions needs PHPUnit, absent from a site.
     require_once($CFG->dirroot . '/mod/quiz/locallib.php');
-    $questions = $gen->get_plugin_generator('core_question');
-    $category = $questions->create_question_category(['contextid' => context_module::instance($quiz->cmid)->id]);
+    require_once($CFG->libdir . '/questionlib.php');
+    $context = context_module::instance($quiz->cmid);
+    $category = question_get_default_category($context->id, true);
     $quizrecord = $DB->get_record('quiz', ['id' => $quiz->id], '*', MUST_EXIST);
-    foreach (['truefalse', 'multichoice', 'shortanswer'] as $type) {
-        $question = $questions->create_question($type, null, ['category' => $category->id]);
+    $truefalse = question_bank::get_qtype('truefalse');
+    foreach ([
+        ['Gloves', 'Protective gloves are needed to handle cleaning products.', 1],
+        ['Exits', 'An emergency exit may be locked during working hours.', 0],
+        ['Alarm', 'When the fire alarm rings, you leave by the nearest exit without your belongings.', 1],
+    ] as [$name, $text, $answer]) {
+        $question = (object) ['category' => $category->id, 'qtype' => 'truefalse', 'createdby' => get_admin()->id];
+        $form = (object) [
+            'category' => $category->id . ',' . $context->id, 'name' => $name, 'defaultmark' => 1, 'penalty' => 1,
+            'questiontext' => ['text' => '<p>' . $text . '</p>', 'format' => FORMAT_HTML],
+            'generalfeedback' => ['text' => '', 'format' => FORMAT_HTML], 'correctanswer' => $answer,
+            'feedbacktrue' => ['text' => '', 'format' => FORMAT_HTML],
+            'feedbackfalse' => ['text' => '', 'format' => FORMAT_HTML],
+            'showstandardinstruction' => 0, 'status' => \core_question\local\bank\question_version_status::QUESTION_STATUS_READY,
+        ];
+        $question = $truefalse->save_question($question, $form);
         quiz_add_quiz_question($question->id, $quizrecord);
     }
+    \mod_quiz\quiz_settings::create($quiz->id)->get_grade_calculator()->recompute_quiz_sumgrades();
 } catch (Throwable $e) {
     $step('Questions of the quiz not made (' . $e->getMessage() . '): add them by hand.');
 }
