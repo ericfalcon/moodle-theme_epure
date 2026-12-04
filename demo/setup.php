@@ -57,7 +57,11 @@ if (!core_component::get_component_directory('theme_epure') || !is_dir($CFG->dir
 // The texts that tell the visitors how to try the demo: the banner of every page, at every width of screen (the
 // accounts there too: the login page shows its text beside the form on a computer only), clear of the button « Aa »
 // at its right; the text of the login page, a plain text (format_string).
-$banner = '<div class="alert alert-info text-center m-0 rounded-0" role="note" style="padding-inline: 1rem 4.5rem">'
+// Under the fixed header of the pages after the login (60 px, as Moodle places its messages of debugging there); the
+// login page has no header.
+$banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { margin-top: 60px !important; }</style>'
+    . '<div class="epure-demo-banner alert alert-info text-center m-0 rounded-0" role="note" '
+    . 'style="padding-inline: 1rem 4.5rem">'
     . '<strong>Demonstration of the Épure theme.</strong> Log in as <strong>learner</strong>, <strong>teacher</strong> or '
     . '<strong>manager</strong>, password <strong>' . s($password) . '</strong>. Everything is reset every hour, on the '
     . 'hour. <a href="https://github.com/ericfalcon/moodle-theme_epure">The theme on GitHub</a></div>';

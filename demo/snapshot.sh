@@ -12,8 +12,7 @@ moodle=${1:?Usage: demo/snapshot.sh <moodle folder> <snapshot folder>}
 snapshot=${2:?Usage: demo/snapshot.sh <moodle folder> <snapshot folder>}
 here=$(cd "$(dirname "$0")" && pwd)
 
-# shellcheck source=/dev/null
-source <(php "$here/dbsettings.php" "$moodle")
+eval "$(php "$here/dbsettings.php" "$moodle")"
 mkdir -p "$snapshot"
 
 echo "- Database ($dbtype, $dbname)"

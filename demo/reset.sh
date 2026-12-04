@@ -13,8 +13,7 @@ snapshot=${2:?Usage: demo/reset.sh <moodle folder> <snapshot folder>}
 here=$(cd "$(dirname "$0")" && pwd)
 
 [ -f "$snapshot/database.sql.gz" ] || { echo "No state of reference in $snapshot: run demo/snapshot.sh first." >&2; exit 1; }
-# shellcheck source=/dev/null
-source <(php "$here/dbsettings.php" "$moodle")
+eval "$(php "$here/dbsettings.php" "$moodle")"
 cli="$moodle/admin/cli"
 
 echo "$(date -u +%FT%TZ) reset of the demo"
