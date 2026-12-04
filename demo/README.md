@@ -11,7 +11,8 @@ Ce dossier construit un site de démonstration d'Épure sur un Moodle neuf, et l
 - **Deux entités** : la catégorie « Health and safety », aux couleurs du site, avec sa cohorte, et « Management », en violet avec un en-tête en dégradé.
 - **Trois cours** : « Safety at work » (format Thématique, avec une page « Formatting examples » qui contient tous les éléments de l'éditeur), « First aid » (format **Section tabs** s'il est installé, sinon Thématique) et « Managing a team » (format Hebdomadaire).
 - Huit autres apprenants, pour remplir les participants, les notes et les travaux à corriger.
-- Un bandeau en haut de chaque page : « Demonstration site of the Épure theme: everything is reset every hour ».
+- Le logo d'Épure (celui de sa fiche sur le Moodle Plugins directory, `demo/logo.png`) dans l'en-tête, sur la page de connexion, sur téléphone et dans l'onglet du navigateur, et son bleu (#2a62b5) comme couleur de marque.
+- Un bandeau en haut de chaque page, qui donne les comptes, rappelle la remise à zéro et mène à la fiche d'Épure sur moodle.org ; sur un ordinateur, il reste entre l'index du cours et le tiroir des blocs quand ils sont ouverts.
 
 ## Les verrous
 
@@ -62,6 +63,8 @@ Sur le serveur (Linux, avec PHP en ligne de commande, `rsync`, et `pg_dump`/`psq
 ## Remise à zéro
 
 `reset.sh` met le site en maintenance, recharge la base de données de l'état de départ, remet les fichiers de moodledata (sans ses caches, sessions et fichiers temporaires), recale les dates sur le jour même (`refresh.php` : l'échéance du devoir de l'apprenante dans trois jours, celle du devoir à corriger passée de deux jours, la semaine du cours hebdomadaire, les dernières visites), vide les caches et rouvre le site : moins d'une minute pour la démo. Les visiteurs connectés sont déconnectés.
+
+`php demo/setup.php --moodle=… --logo` installe le logo d'Épure et son bleu sur une démo déjà construite ; enregistrez ensuite l'état de départ avec `snapshot.sh`.
 
 `php demo/setup.php --moodle=… --texts` remet le bandeau, le texte de la page de connexion et la navigation (Accueil, Tableau de bord, Mes cours) sur une démo déjà construite ; enregistrez ensuite l'état de départ avec `snapshot.sh`.
 

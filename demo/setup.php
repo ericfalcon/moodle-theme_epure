@@ -31,10 +31,11 @@
 
 define('CLI_SCRIPT', true);
 
-$options = getopt('', ['moodle:', 'password::', 'texts', 'submissions', 'help']);
+$options = getopt('', ['moodle:', 'password::', 'texts', 'submissions', 'logo', 'help']);
 if (isset($options['help']) || empty($options['moodle'])) {
     echo "Builds the demonstration site of Épure on a new Moodle (4.5 to 5.3).\n\n"
         . "  php demo/setup.php --moodle=/path/to/moodle [--password=Demo-2026!]\n"
+        . "  php demo/setup.php --moodle=/path/to/moodle --logo    (the logo of Épure and its blue only)\n"
         . "  php demo/setup.php --moodle=/path/to/moodle --texts   (the banner, the texts of the login page and the navigation only)\n"
         . "  php demo/setup.php --moodle=/path/to/moodle --submissions   (the work to grade of a demo built before 4 December)\n";
     exit(isset($options['help']) ? 0 : 1);
@@ -66,11 +67,14 @@ if (!core_component::get_component_directory('theme_epure') || !is_dir($CFG->dir
 // Under the fixed header of the pages after the login (60 px, as Moodle places its messages of debugging there); the
 // login page has no header. It stays fixed there while the page scrolls, whatever element of the page scrolls (Moodle
 // 5.3 changed them), and the page keeps its height free: a script measures it, again when the text wraps or grows
-// (« Aa »). The elements the keyboard focuses stay clear of it (WCAG 2.4.11). On phones, a shorter text.
+// (« Aa »). The elements the keyboard focuses stay clear of it (WCAG 2.4.11). On phones, a shorter text. On a computer,
+// it stays between the course index and the drawer of the blocks when they are open (they would hide its ends).
 $banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { position: fixed; top: 60px; left: 0; right: 0; '
     . 'z-index: 998; } body:not(.pagelayout-login) { padding-top: var(--epure-demo-banner, 0px); } '
     . 'html:has(body:not(.pagelayout-login) .epure-demo-banner) { scroll-padding-top: calc(76px + '
-    . 'var(--epure-demo-banner, 0px)); }</style>'
+    . 'var(--epure-demo-banner, 0px)); } @media (min-width: 992px) { body:has(#page.show-drawer-left) '
+    . '.epure-demo-banner { left: 285px; } body:has(#page.show-drawer-right) .epure-demo-banner { right: 315px; } }'
+    . '</style>'
     . '<div class="epure-demo-banner alert alert-info text-center m-0 rounded-0" role="note" '
     . 'style="padding: .5rem 4.5rem .5rem 1rem">'
     . '<span class="d-md-none"><strong>Demo:</strong> <strong>learner</strong>, <strong>teacher</strong> or '
@@ -98,6 +102,26 @@ $sitesummary = '<p>Welcome to the demonstration of <strong>Épure</strong>, a mo
 $logintext = 'Demo accounts: learner (a course to continue, a deadline), teacher (edit mode, the guide « Accessibility '
     . 'of the course », work to grade) and manager (the management dashboard), password ' . $password . '. Try « Aa » at '
     . 'the top right of each page: text size, fonts, dark mode, yellow on black, reading aloud.';
+// The logo of Épure (the one of its page in the Moodle Plugins directory), in the header, on the login page, on phones
+// and as the icon of the tab; the brand colour is its blue (#2a62b5: 6.0:1 with white, as the former #0b6e75).
+$brandcolor = '#2a62b5';
+$installlogo = function () use ($DB, $brandcolor): void {
+    $fs = get_file_storage();
+    $context = context_system::instance();
+    foreach (['logo', 'logoonbrand', 'logomobile', 'favicon'] as $setting) {
+        $fs->delete_area_files($context->id, 'theme_epure', $setting);
+        $fs->create_file_from_pathname(['contextid' => $context->id, 'component' => 'theme_epure', 'filearea' => $setting,
+            'itemid' => 0, 'filepath' => '/', 'filename' => 'epure.png'], __DIR__ . '/logo.png');
+        set_config($setting, '/epure.png', 'theme_epure');
+    }
+    set_config('brandcolor', $brandcolor, 'theme_epure');
+    // The entity « Health and safety » keeps the colours of the site.
+    $health = $DB->get_record('course_categories', ['idnumber' => 'DEMO-HS']);
+    if ($health) {
+        \theme_epure\entity::save((int) $health->id, ['brandcolor' => $brandcolor]
+            + \theme_epure\entity::settings((int) $health->id));
+    }
+};
 // The work to grade of a demo built before 4 December 2026, whose submissions stayed empty: made again, submitted.
 if (isset($options['submissions'])) {
     \core\session\manager::set_user(get_admin());
@@ -120,6 +144,13 @@ if (isset($options['submissions'])) {
     }
     purge_all_caches();
     mtrace('The submissions to grade are made again. Save the state of reference again: demo/snapshot.sh.');
+    exit(0);
+}
+if (isset($options['logo'])) {
+    $installlogo();
+    theme_reset_all_caches();
+    purge_all_caches();
+    mtrace('The logo of Épure and its blue are set. Save the state of reference again: demo/snapshot.sh.');
     exit(0);
 }
 if (isset($options['texts'])) {
@@ -173,7 +204,7 @@ foreach (
 $step('Settings of Épure');
 foreach (
     [
-        'brandcolor' => '#0b6e75',
+        'brandcolor' => $brandcolor,
         'accentcolor' => '#c2410c',
         'headerstyle' => 'brand',
         'loginlayout' => 'split',
@@ -188,6 +219,7 @@ foreach (
 ) {
     set_config($name, $value, 'theme_epure');
 }
+$installlogo();
 
 // The locks: nobody changes a password, a profile or another account, nor deletes or empties a course.
 $step('Locks of the demo');
@@ -232,7 +264,7 @@ $cohort = $gen->create_cohort(['contextid' => $system->id, 'name' => 'Health and
 foreach (array_merge([$learner], $others) as $user) {
     cohort_add_member($cohort->id, $user->id);
 }
-\theme_epure\entity::save((int) $health->id, ['brandcolor' => '#0b6e75', 'cohorts' => [$cohort->id],
+\theme_epure\entity::save((int) $health->id, ['brandcolor' => $brandcolor, 'cohorts' => [$cohort->id],
     'logintagline' => 'Health and safety training']);
 \theme_epure\entity::save((int) $management->id, ['brandcolor' => '#6d28d9', 'accentcolor' => '#b45309',
     'headerstyle' => 'gradient']);
