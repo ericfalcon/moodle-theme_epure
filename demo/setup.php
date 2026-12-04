@@ -31,10 +31,11 @@
 
 define('CLI_SCRIPT', true);
 
-$options = getopt('', ['moodle:', 'password::', 'help']);
+$options = getopt('', ['moodle:', 'password::', 'texts', 'help']);
 if (isset($options['help']) || empty($options['moodle'])) {
     echo "Builds the demonstration site of Épure on a new Moodle (4.5 to 5.3).\n\n"
-        . "  php demo/setup.php --moodle=/path/to/moodle [--password=Demo-2026!]\n";
+        . "  php demo/setup.php --moodle=/path/to/moodle [--password=Demo-2026!]\n"
+        . "  php demo/setup.php --moodle=/path/to/moodle --texts   (the banner and the texts of the login page only)\n";
     exit(isset($options['help']) ? 0 : 1);
 }
 require(rtrim($options['moodle'], '/') . '/config.php');
@@ -51,6 +52,24 @@ $password = (string) ($options['password'] ?? 'Demo-2026!');
 
 if (!core_component::get_component_directory('theme_epure') || !is_dir($CFG->dirroot . '/theme/epure')) {
     cli_error('Épure is not installed in this Moodle: install it first (Site administration › Notifications).');
+}
+
+// The texts that tell the visitors how to try the demo: the banner of every page, at every width of screen (the
+// accounts there too: the login page shows its text beside the form on a computer only), clear of the button « Aa »
+// at its right; the text of the login page, a plain text (format_string).
+$banner = '<div class="alert alert-info text-center m-0 rounded-0" role="note" style="padding-inline: 1rem 4.5rem">'
+    . '<strong>Demonstration of the Épure theme.</strong> Log in as <strong>learner</strong>, <strong>teacher</strong> or '
+    . '<strong>manager</strong>, password <strong>' . s($password) . '</strong>. Everything is reset every hour, on the '
+    . 'hour. <a href="https://github.com/ericfalcon/moodle-theme_epure">The theme on GitHub</a></div>';
+$logintext = 'Demo accounts: learner (a course to continue, a deadline), teacher (edit mode, the guide « Accessibility '
+    . 'of the course », work to grade) and manager (the management dashboard), password ' . $password . '. Try « Aa » at '
+    . 'the top right of each page: text size, fonts, dark mode, yellow on black, reading aloud.';
+if (isset($options['texts'])) {
+    set_config('additionalhtmltopofbody', $banner);
+    set_config('logintext', $logintext, 'theme_epure');
+    purge_all_caches();
+    mtrace('The banner and the texts of the login page are updated. Save the state of reference again: demo/snapshot.sh.');
+    exit(0);
 }
 if ($DB->record_exists('course', ['shortname' => 'DEMO-SAFETY'])) {
     cli_error('The demo is already built on this site. Reset it with demo/reset.sh, or start again from a new Moodle.');
@@ -77,9 +96,7 @@ foreach (
         'allowuserthemes' => 0,
         'allowcoursethemes' => 0,
         'maxbytes' => 2 * 1024 * 1024,
-        'additionalhtmltopofbody' => '<div class="alert alert-info text-center m-0 rounded-0" role="note">'
-            . 'Demonstration site of the Épure theme: everything is reset every hour, on the hour. '
-            . '<a href="https://github.com/ericfalcon/moodle-theme_epure">The theme on GitHub</a></div>',
+        'additionalhtmltopofbody' => $banner,
     ] as $name => $value
 ) {
     set_config($name, $value);
@@ -87,11 +104,6 @@ foreach (
 
 // The theme: a brand colour, the features that show it best, the statement of accessibility.
 $step('Settings of Épure');
-$logintext = '<p><strong>Demo accounts</strong> (password <code>' . s($password) . '</code>):</p><ul>'
-    . '<li><code>learner</code>: a learner already on the way, with a deadline and a course to continue;</li>'
-    . '<li><code>teacher</code>: edit mode, the guide « Accessibility of the course », work to grade;</li>'
-    . '<li><code>manager</code>: the management dashboard and the settings of the courses.</li></ul>'
-    . '<p>Try « Aa » at the top of each page: text size, fonts, dark mode, yellow on black, reading aloud.</p>';
 foreach (
     [
         'brandcolor' => '#0b6e75',
