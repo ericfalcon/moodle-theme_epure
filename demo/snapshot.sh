@@ -22,7 +22,7 @@ case "$dbtype" in
             -U "$dbuser" "$dbname" | gzip > "$snapshot/database.sql.gz.new"
         ;;
     mysqli|mariadb|auroramysql)
-        MYSQL_PWD="$dbpass" mysqldump --single-transaction --add-drop-table --default-character-set=utf8mb4 \
+        MYSQL_PWD="$dbpass" "$(command -v mariadb-dump || command -v mysqldump)" --single-transaction --add-drop-table --default-character-set=utf8mb4 \
             -h "$dbhost" ${dbport:+-P "$dbport"} -u "$dbuser" "$dbname" | gzip > "$snapshot/database.sql.gz.new"
         ;;
     *)

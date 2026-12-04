@@ -26,7 +26,7 @@ case "$dbtype" in
             ${dbport:+-p "$dbport"} -U "$dbuser" "$dbname" > /dev/null
         ;;
     mysqli|mariadb|auroramysql)
-        gunzip -c "$snapshot/database.sql.gz" | MYSQL_PWD="$dbpass" mysql -h "$dbhost" ${dbport:+-P "$dbport"} \
+        gunzip -c "$snapshot/database.sql.gz" | MYSQL_PWD="$dbpass" "$(command -v mariadb || command -v mysql)" -h "$dbhost" ${dbport:+-P "$dbport"} \
             -u "$dbuser" "$dbname"
         ;;
     *)
