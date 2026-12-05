@@ -139,6 +139,7 @@ La même liste s'affiche sur la page du vocabulaire et dans l'onglet Identité d
 
 Ce qui change pour un site existant, version par version (tous les changements sont dans [CHANGES.md](CHANGES.md), en anglais) :
 
+- **1.58.3** : aucun nouveau réglage. Le bloc calendrier dans le tiroir des blocs d'un téléphone : les noms des mois ne chevauchent plus le titre. La page de connexion en deux colonnes : le logo ne s'affiche plus en double à partir de Moodle 5.2, et il est plus grand.
 - **1.58.2** : aucun nouveau réglage. Les couleurs que Moodle, Bootstrap et les plugins fixent pour une page blanche (résumés des sections de Moodle 5.x, citations, badges, alertes, tableaux, Edwiser, Designer) lisibles dans tous les affichages.
 - **1.58.1** : aucun nouveau réglage. Les citations lisibles en mode sombre.
 - **1.58.0** : aucun nouveau réglage ; mettez le site à jour. « Marquer comme fait » dans les cartes des activités précédente et suivante. Moodle 5.3 et 6.0 : leur barre des activités précédente et suivante prend la place des cartes ; prêt pour Moodle 6.0, la barre de navigation des téléphones reste en dessous.

@@ -118,6 +118,22 @@ $epure-event-colours: (
     }
 }
 
+// The calendar block in a column of blocks: the names of the previous and next months, which Moodle hides from 768 px
+// only, ran over the title of the month in the drawer of the blocks of a phone. Hidden at every width, still read by
+// screen readers as the names of the links.
+// (The properties written out: Moodle 4.5 has the mixin sr-only of Bootstrap 4, not visually-hidden.)
+[data-blockregion]:not([data-blockregion="content"]) .block_calendar_month .calendar-controls .arrow_text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 // Day and upcoming events: a card marked with the colour of the type, a title of the size of a heading of a list,
 // the details next to their icons (Moodle leaves a twelfth of the width for the icons).
 .maincalendar .event {

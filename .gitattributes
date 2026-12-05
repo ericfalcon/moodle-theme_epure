@@ -6,3 +6,5 @@ docs/ export-ignore
 ROADMAP.md export-ignore
 # The guide of the contributors: in the repository, not in the archives of the plugin.
 CONTRIBUTING.md export-ignore
+# The building and the hourly reset of the demonstration site: in the repository, not in the archives of the plugin.
+demo/ export-ignore
