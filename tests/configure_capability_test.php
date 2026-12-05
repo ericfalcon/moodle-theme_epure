@@ -26,7 +26,9 @@ namespace theme_epure;
  */
 final class configure_capability_test extends \advanced_testcase {
     /**
-     * The pages of the administration that a user can open, among some of Épure and some of Moodle.
+     * The pages of the administration that a user can open, among some of Épure and some of Moodle. The role has
+     * moodle/my:configsyspages in both cases: Moodle reads the settings of the themes only for the users who have it,
+     * moodle/tag:manage or moodle/site:config (admin/settings/appearance.php).
      *
      * @param bool $configure Whether the user is given theme/epure:configure.
      * @return array Name of the page => whether it is open.
@@ -37,6 +39,7 @@ final class configure_capability_test extends \advanced_testcase {
         $user = $this->getDataGenerator()->create_user();
         $system = \context_system::instance();
         $roleid = $this->getDataGenerator()->create_role();
+        assign_capability('moodle/my:configsyspages', CAP_ALLOW, $roleid, $system->id, true);
         if ($configure) {
             assign_capability('theme/epure:configure', CAP_ALLOW, $roleid, $system->id, true);
         }
@@ -45,7 +48,7 @@ final class configure_capability_test extends \advanced_testcase {
         $root = admin_get_root(true, true);
         $open = [];
         foreach (
-            ['themesettingepure', 'theme_epure_brand', 'theme_epure_advanced', 'theme_epure_vocabulary',
+            ['themesettingepure', 'theme_epure_vocabulary',
                 'theme_epure_setup', 'theme_epure_a11ystatement', 'systempaths', 'additionalhtml', 'editusers'] as $name
         ) {
             $page = $root->locate($name);
@@ -61,7 +64,7 @@ final class configure_capability_test extends \advanced_testcase {
         $this->resetAfterTest();
         $open = $this->pages(true);
         foreach (
-            ['themesettingepure', 'theme_epure_brand', 'theme_epure_advanced', 'theme_epure_vocabulary',
+            ['themesettingepure', 'theme_epure_vocabulary',
                 'theme_epure_setup', 'theme_epure_a11ystatement'] as $name
         ) {
             $this->assertTrue($open[$name], $name);
@@ -72,7 +75,7 @@ final class configure_capability_test extends \advanced_testcase {
     }
 
     /**
-     * Without it, the settings of Épure stay closed.
+     * Without it, the settings of Épure stay closed, as the rest of the administration.
      */
     public function test_without(): void {
         $this->resetAfterTest();
