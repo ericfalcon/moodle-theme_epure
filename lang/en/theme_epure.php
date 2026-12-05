@@ -1217,6 +1217,7 @@ $string['entityvocabulary_desc'] = 'The words of the entity for courses, student
 $string['entityvocabunavailable'] = 'Another string manager is set in config.php ($CFG->customstringmanager): the words of the entities cannot be applied.';
 $string['entitywho'] = 'Who sees it out of its courses';
 $string['entitywho_desc'] = 'Moodle has no enrolment in a category: the members of an entity are those of its cohorts, often the cohorts that enrol them in its courses.';
+$string['epure:configure'] = 'Change the settings of Épure';
 $string['epure:confirmaccessibility'] = 'Confirm the points of the guide « Accessibility of the course »';
 $string['epure:useaccessibilityguide'] = 'Use the guide « Accessibility of the course »';
 $string['error_denied'] = 'Access denied';

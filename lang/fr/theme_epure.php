@@ -1217,6 +1217,7 @@ $string['entityvocabulary_desc'] = 'Les mots de l’entité pour les cours, les 
 $string['entityvocabunavailable'] = 'Un autre gestionnaire de chaînes est défini dans config.php ($CFG->customstringmanager) : les mots des entités ne peuvent pas être appliqués.';
 $string['entitywho'] = 'Qui la voit hors de ses cours';
 $string['entitywho_desc'] = 'Moodle n’a pas d’inscription à une catégorie : les membres d’une entité sont ceux de ses cohortes, souvent celles qui les inscrivent à ses cours.';
+$string['epure:configure'] = 'Modifier les réglages d\'Épure';
 $string['epure:confirmaccessibility'] = 'Confirmer les points du guide « Accessibilité du cours »';
 $string['epure:useaccessibilityguide'] = 'Utiliser le guide « Accessibilité du cours »';
 $string['error_denied'] = 'Accès refusé';

@@ -1,5 +1,11 @@
 # Changes
 
+## 1.59.0 — the settings of Épure without being an administrator
+
+- A new capability, theme/epure:configure (Change the settings of Épure): the settings of the theme, its vocabulary, its entities, « Getting started » and the statement of accessibility step by step, for a person in charge of the appearance of the site, without the rest of the administration (the server, the plugins, the accounts, the roles). Given to no role: give it, at the level of the site, to a role of your own (Site administration › Users › Define roles). The administrators of the site keep every setting. Its risks are those of the settings of the theme: they change the whole site, and the raw SCSS can hide or change anything in the pages.
+- The demonstration site: a fourth account, admin, to try the settings of Épure (demo/setup.php --admin). It is not an administrator of the site: its role, « Demo administrator », can what the manager can, with the same locks, and the settings of Épure. On the demo, nobody but the administrators of the site writes a script in a text any more (moodle/site:trustcontent).
+- No new setting.
+
 ## 1.58.4 — the drawers above the bar of phones; the logo of the login page on phones
 
 - The drawers on phones (the blocks, the course index): the navigation bar at the bottom of the screen hid their last lines, which could not be read. The drawers end above the bar.

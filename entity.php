@@ -69,7 +69,7 @@ if ($delete && entity::exists($category->id)) {
     exit;
 }
 
-$admin = has_capability('moodle/site:config', context_system::instance());
+$admin = has_any_capability(['moodle/site:config', 'theme/epure:configure'], context_system::instance());
 $form = new entity_form($url, ['category' => $category->id, 'cohorts' => entity::cohort_options($category->id),
     'admin' => $admin, 'settings' => entity::settings($category->id)]);
 if ($form->is_cancelled()) {
@@ -135,7 +135,7 @@ if (entity::exists($category->id)) {
         ['type' => single_button::BUTTON_DANGER]
     );
 }
-if (has_capability('moodle/site:config', context_system::instance())) {
+if ($admin) {
     echo html_writer::tag('p', html_writer::link(new moodle_url('/theme/epure/entities.php'), get_string(
         'entities',
         'theme_epure'

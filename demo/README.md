@@ -4,10 +4,11 @@ Ce dossier construit un site de démonstration d'Épure sur un Moodle neuf, et l
 
 ## Ce que montre la démo
 
-- **Trois comptes**, affichés sur la page de connexion, mot de passe `Demo-2026!` :
+- **Quatre comptes**, affichés sur la page de connexion, mot de passe `Demo-2026!` :
   - `learner` : une apprenante déjà en route (trois activités faites, un devoir à rendre dans trois jours, un cours à continuer) ;
   - `teacher` : le mode édition, le guide « Accessibilité du cours », des devoirs à corriger, un forum ;
-  - `manager` : le tableau de bord de gestion et la gestion des cours.
+  - `manager` : le tableau de bord de gestion et la gestion des cours ;
+  - `admin` : les réglages d'Épure (Administration du site › Présentation › Épure), le vocabulaire, les entités. Ce n'est pas un administrateur du site : son rôle, « Demo administrator », au niveau du site, peut ce que peut le gestionnaire, avec les mêmes verrous, et a la capacité `theme/epure:configure` (Épure 1.59.0 et suivantes). Le serveur, les plugins, les comptes, les rôles et le HTML additionnel lui restent fermés.
 - **Deux entités** : la catégorie « Health and safety », aux couleurs du site, avec sa cohorte, et « Management », en violet avec un en-tête en dégradé.
 - **Trois cours** : « Safety at work » (format Thématique, avec une page « Formatting examples » qui contient tous les éléments de l'éditeur), « First aid » (format **Section tabs** s'il est installé, sinon Thématique) et « Managing a team » (format Hebdomadaire).
 - Huit autres apprenants, pour remplir les participants, les notes et les travaux à corriger.
@@ -18,7 +19,7 @@ Ce dossier construit un site de démonstration d'Épure sur un Moodle neuf, et l
 
 Entre deux remises à zéro, un visiteur ne peut pas gêner les suivants :
 
-- personne ne change son mot de passe, son profil ou ses fichiers privés ;
+- personne ne change son mot de passe, son profil ou ses fichiers privés, ni n'écrit de script dans un texte (seuls les administrateurs du site gardent `moodle/site:trustcontent`) ;
 - le gestionnaire ne crée, ne modifie ni ne supprime de compte, ne supprime ni ne réinitialise de cours, ne touche pas aux rôles ;
 - l'enseignant ne renomme ni ne déplace un cours, ne le réinitialise pas et n'y restaure pas de sauvegarde ;
 - pas d'inscription libre ni d'accès invité, pas de thème de cours ou d'utilisateur, 2 Mo au plus par fichier déposé.
@@ -45,7 +46,7 @@ Sur le serveur (Linux, avec PHP en ligne de commande, `rsync`, et `pg_dump`/`psq
    sudo -u www-data php /opt/epure/demo/setup.php --moodle=/var/www/demo
    ```
 
-   `--password=…` change le mot de passe des trois comptes (celui de la page de connexion suit).
+   `--password=…` change le mot de passe des quatre comptes (celui de la page de connexion suit). Si le site a déjà un compte `admin` qui n'est pas celui de la démo (l'administrateur qui a installé Moodle), le script s'arrête : renommez-le d'abord, son mot de passe serait affiché à tous.
 5. Enregistrez l'état de départ :
 
    ```bash
@@ -65,6 +66,8 @@ Sur le serveur (Linux, avec PHP en ligne de commande, `rsync`, et `pg_dump`/`psq
 `reset.sh` met le site en maintenance, recharge la base de données de l'état de départ, remet les fichiers de moodledata (sans ses caches, sessions et fichiers temporaires), recale les dates sur le jour même (`refresh.php` : l'échéance du devoir de l'apprenante dans trois jours, celle du devoir à corriger passée de deux jours, la semaine du cours hebdomadaire, les dernières visites), vide les caches et rouvre le site : moins d'une minute pour la démo. Les visiteurs connectés sont déconnectés.
 
 `php demo/setup.php --moodle=… --logo` installe le logo d'Épure et son bleu sur une démo déjà construite ; enregistrez ensuite l'état de départ avec `snapshot.sh`.
+
+`php demo/setup.php --moodle=… --admin` ajoute le compte `admin` et son rôle à une démo déjà construite (et retire `moodle/site:trustcontent` à tous) ; lancez ensuite `--texts` (le bandeau et la page de connexion le citent), puis `snapshot.sh`.
 
 `php demo/setup.php --moodle=… --texts` remet le bandeau, le texte de la page de connexion et la navigation (Accueil, Tableau de bord, Mes cours) sur une démo déjà construite ; enregistrez ensuite l'état de départ avec `snapshot.sh`.
 
