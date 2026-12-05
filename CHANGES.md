@@ -5,6 +5,7 @@
 - The drawers on phones (the blocks, the course index): the navigation bar at the bottom of the screen hid their last lines, which could not be read. The drawers end above the bar.
 - The login page on phones (one column): the logo of the form, centred at its full size (100 px on the demonstration site) above a heading and a form aligned to the left, stands at the left of the heading, 64 px high at most.
 - The titles of the blocks made of one long word (« Announcements », « Administration ») ran past the edge of the drawer of a phone with the text at 200 %: they break, with a hyphen where the language allows it. Found by checking every block of the core of Moodle (4.5 and 5.2) in the drawer, in every display, at 1280 and 390 px: no other block ran past its edge or failed the checks of axe (WCAG 2.2 AA, 7:1 in yellow on black).
+- Two texts of blocks larger than the title of their block: the name of the user in the block « Logged in user » (1.5 times the text, in Moodle) and the month of the calendar block on phones. They take the size of the text, below the title.
 - The demonstration site: on the login page, the banner is as high as the button « Aa » fixed in its corner, which stood half over its edge.
 - No new setting.
 
