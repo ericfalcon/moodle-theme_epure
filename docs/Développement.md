@@ -20,7 +20,7 @@ Les tests Behat passent l'audit axe-core de Moodle (« the page should meet acce
 
 ## Compatibilité testée
 
-Le numéro de version suit le format de Moodle, `AAAAMMJJXX` : il doit seulement croître. Il a pris de l'avance sur le calendrier (2026120800 pour la 1.56.0, publiée le 27 novembre 2026) ; les versions suivantes gardent la date du 8 décembre 2026 et augmentent les deux derniers chiffres (2026120801, 2026120802…) jusqu'à ce que le calendrier la rattrape, puis reprennent la date du jour.
+Le numéro de version suit le format de Moodle, `AAAAMMJJXX` : il doit seulement croître. Il a pris de l'avance sur le calendrier (2026120800 pour la 1.56.0, publiée le 27 novembre 2026) ; les versions suivantes ont gardé la date du 8 décembre 2026 en augmentant les deux derniers chiffres (2026120801 à 2026120807 pour la 1.58.4), puis la 1.59.0 a pris le 9 décembre (2026120900). Chaque version garde la date de la précédente et augmente les deux derniers chiffres jusqu'à ce que le calendrier la rattrape, puis reprend la date du jour.
 
 L'intégration continue teste Moodle 4.5 à 5.3 (PostgreSQL, et MariaDB pour 4.5 et 5.3) et IOMAD 4.5, 5.0, 5.1 et 5.2. Elle teste aussi la version de développement de Moodle (6.0, branche `main`), sans bloquer une fusion, et tourne chaque samedi même sans modification du thème, après les publications hebdomadaires de Moodle : ce que la 6.0 change se voit la semaine même, pour que la version qui la prend en charge soit prête à sa sortie. Les tests Behat couvrent les formats de cours thématique, hebdomadaire (avec une sous-section), activité unique et informel, avec l'audit axe-core.
 
