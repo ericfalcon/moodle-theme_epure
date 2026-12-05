@@ -50,6 +50,12 @@
             bottom: calc(4rem + var(--epure-mobilenav-height));
         }
 
+        // The drawers (blocks, course index) end above the bar: their last lines are not hidden under it.
+        .drawer {
+            bottom: var(--epure-mobilenav-height);
+            height: auto;
+        }
+
         .drawer-toggles .drawer-right-toggle,
         .drawer-toggles .drawer-left-toggle {
             top: calc(99vh - var(--epure-mobilenav-height) - #{$navbar-height} * 2);

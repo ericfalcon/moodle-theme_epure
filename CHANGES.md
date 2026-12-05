@@ -1,5 +1,12 @@
 # Changes
 
+## 1.58.4 — the drawers above the bar of phones; the logo of the login page on phones
+
+- The drawers on phones (the blocks, the course index): the navigation bar at the bottom of the screen hid their last lines, which could not be read. The drawers end above the bar.
+- The login page on phones (one column): the logo of the form, centred at its full size (100 px on the demonstration site) above a heading and a form aligned to the left, stands at the left of the heading, 64 px high at most.
+- The demonstration site: on the login page, the banner is as high as the button « Aa » fixed in its corner, which stood half over its edge.
+- No new setting.
+
 ## 1.58.3 — the calendar block on phones; the demonstration site
 
 - The calendar block in the drawer of the blocks of a phone: the names of the previous and next months, which Moodle hides from 768 px only, ran over the title of the month. Hidden at every width, still read by screen readers as the names of the links.

@@ -84,6 +84,20 @@
     font-size: 1.0625rem;
 }
 
+// On phones (one column), the logo of the form stands at the left of the heading below it, at a size for the width.
+// (Moodle 5.2 and later centre it with a utility class, !important.)
+@include media-breakpoint-down(md) {
+    .pagelayout-login #page.epure-login-split #loginlogo {
+        justify-content: flex-start !important; // stylelint-disable-line declaration-no-important
+        text-align: start;
+
+        #logoimage {
+            max-height: 64px;
+            width: auto;
+        }
+    }
+}
+
 // From tablets up: the visual takes the left half, the form loses its own logo (the visual shows it).
 @include media-breakpoint-up(md) {
     .pagelayout-login #page-wrapper #page.epure-login-split {

@@ -70,12 +70,15 @@ if (!core_component::get_component_directory('theme_epure') || !is_dir($CFG->dir
 // login page has no header. It stays fixed there while the page scrolls, whatever element of the page scrolls (Moodle
 // 5.3 changed them), and the page keeps its height free: a script measures it, again when the text wraps or grows
 // (« Aa »). The elements the keyboard focuses stay clear of it (WCAG 2.4.11). On phones, a shorter text. On a computer,
-// it stays between the course index and the drawer of the blocks when they are open (they would hide its ends).
+// it stays between the course index and the drawer of the blocks when they are open (they would hide its ends). On the
+// login page, the banner is as high as the button « Aa » fixed in its corner, which stays inside it.
 $banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { position: fixed; top: 60px; left: 0; right: 0; '
     . 'z-index: 998; } body:not(.pagelayout-login) { padding-top: var(--epure-demo-banner, 0px); } '
     . 'html:has(body:not(.pagelayout-login) .epure-demo-banner) { scroll-padding-top: calc(76px + '
     . 'var(--epure-demo-banner, 0px)); } @media (min-width: 992px) { body:has(#page.show-drawer-left) '
     . '.epure-demo-banner { left: 285px; } body:has(#page.show-drawer-right) .epure-demo-banner { right: 315px; } }'
+    . 'body.pagelayout-login .epure-demo-banner { display: flex; align-items: center; justify-content: center; '
+    . 'min-height: 4.25rem; }'
     . '</style>'
     . '<div class="epure-demo-banner alert alert-info text-center m-0 rounded-0" role="note" '
     . 'style="padding: .5rem 4.5rem .5rem 1rem">'
