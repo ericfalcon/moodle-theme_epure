@@ -33,12 +33,13 @@ define('CLI_SCRIPT', true);
 
 // The folder of Moodle is an option of the script: it is read before config.php is included.
 // phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalGlobalState
-$options = getopt('', ['moodle:', 'password::', 'texts', 'submissions', 'logo', 'help']);
+$options = getopt('', ['moodle:', 'password::', 'texts', 'submissions', 'logo', 'admin', 'help']);
 if (isset($options['help']) || empty($options['moodle'])) {
     echo "Builds the demonstration site of Épure on a new Moodle (4.5 to 5.3).\n\n"
         . "  php demo/setup.php --moodle=/path/to/moodle [--password=Demo-2026!]\n"
         . "  php demo/setup.php --moodle=/path/to/moodle --logo    (the logo of Épure and its blue only)\n"
         . "  php demo/setup.php --moodle=/path/to/moodle --texts   (the banner, the texts of the login page and the navigation)\n"
+        . "  php demo/setup.php --moodle=/path/to/moodle --admin   (the account admin of the visitors, then --texts)\n"
         . "  php demo/setup.php --moodle=/path/to/moodle --submissions   (the work to grade of a demo built before 4 December)\n";
     exit(isset($options['help']) ? 0 : 1);
 }
@@ -82,10 +83,11 @@ $banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { position: fix
     . '</style>'
     . '<div class="epure-demo-banner alert alert-info text-center m-0 rounded-0" role="note" '
     . 'style="padding: .5rem 4.5rem .5rem 1rem">'
-    . '<span class="d-md-none"><strong>Demo:</strong> <strong>learner</strong>, <strong>teacher</strong> or '
-    . '<strong>manager</strong>, password <strong>' . s($password) . '</strong></span>'
+    . '<span class="d-md-none"><strong>Demo:</strong> <strong>learner</strong>, <strong>teacher</strong>, '
+    . '<strong>manager</strong> or <strong>admin</strong>, password <strong>' . s($password) . '</strong></span>'
     . '<span class="d-none d-md-inline"><strong>Demonstration of the Épure theme.</strong> Log in as '
-    . '<strong>learner</strong>, <strong>teacher</strong> or <strong>manager</strong>, password <strong>' . s($password)
+    . '<strong>learner</strong>, <strong>teacher</strong>, <strong>manager</strong> or <strong>admin</strong>, password '
+    . '<strong>' . s($password)
     . '</strong>. Everything is reset every hour, on the hour. '
     . '<a href="https://moodle.org/plugins/theme_epure">Get Épure on moodle.org</a></span></div>'
     . '<script>(() => { const banner = document.querySelector(".epure-demo-banner"); const root = document.documentElement;'
@@ -105,7 +107,8 @@ $navigation = [
 $sitesummary = '<p>Welcome to the demonstration of <strong>Épure</strong>, a modern and accessible theme for Moodle and '
     . 'IOMAD. Log in as a learner, a teacher or a manager to try it, and use « Aa » to change the display.</p>';
 $logintext = 'Demo accounts: learner (a course to continue, a deadline), teacher (edit mode, the guide « Accessibility '
-    . 'of the course », work to grade) and manager (the management dashboard), password ' . $password . '. Try « Aa » at '
+    . 'of the course », work to grade), manager (the management dashboard) and admin (the settings of Épure in Site '
+    . 'administration), password ' . $password . '. Try « Aa » at '
     . 'the top right of each page: text size, fonts, dark mode, yellow on black, reading aloud.';
 // The logo of Épure (the one of its page in the Moodle Plugins directory), in the header, on the login page, on phones
 // and as the icon of the tab; the brand colour is its blue (#2a62b5: 6.0:1 with white, as the former #0b6e75).
@@ -127,6 +130,50 @@ $installlogo = function () use ($DB, $brandcolor): void {
             + \theme_epure\entity::settings((int) $health->id));
     }
 };
+// The account admin of the visitors, to try the settings of Épure: an administrator of the site, as the account of the
+// owner of the demo (which stays the one that saves it). An administrator can do everything that Moodle allows from the
+// web: config.php must first keep the server out of reach (no program run from a path set in the administration, no
+// plugin installed from the web, no email sent). What the visitors change is undone by the reset of every hour.
+$hardening = [
+    'preventexecpath' => 'no program run from a path set in the administration (Moodle reads them from config.php only)',
+    'disableupdateautodeploy' => 'no plugin installed or updated from the web',
+    'noemailever' => 'no email sent by the site',
+];
+$checkhardening = function () use ($CFG, $hardening): void {
+    $missing = array_filter(array_keys($hardening), fn($name) => empty($CFG->$name));
+    if ($missing) {
+        cli_error("A public administrator needs these lines in config.php first (before require_once of setup.php):\n"
+            . implode("\n", array_map(fn($name) => "    \$CFG->{$name} = true; // {$hardening[$name]}", $missing)));
+    }
+};
+$installadmin = function () use ($DB, $CFG, $password, $checkhardening): void {
+    $checkhardening();
+    // The account of the demo carries its mark (idnumber): an account admin of the owner keeps its password.
+    $admin = $DB->get_record('user', ['username' => 'admin', 'deleted' => 0, 'mnethostid' => $CFG->mnet_localhost_id]);
+    if ($admin && $admin->idnumber !== 'epure-demo-admin') {
+        cli_error('The account admin of this site is not the one of the demo (the administrator who installed Moodle?): '
+            . 'its password would be shown to everybody. Rename it (Site administration › Users), then run this again.');
+    }
+    if (!$admin) {
+        $admin = testing_util::get_data_generator()->create_user(['username' => 'admin', 'password' => $password,
+            'idnumber' => 'epure-demo-admin', 'firstname' => 'Demo', 'lastname' => 'Administrator',
+            'email' => 'admin@demo.invalid', 'city' => 'Lyon', 'country' => 'FR']);
+    } else {
+        update_internal_user_password($admin, $password);
+    }
+    $admins = array_filter(explode(',', $CFG->siteadmins));
+    if (!in_array($admin->id, $admins)) {
+        $admins[] = $admin->id;
+        set_config('siteadmins', implode(',', $admins));
+    }
+};
+if (isset($options['admin'])) {
+    $installadmin();
+    purge_all_caches();
+    mtrace('The account admin is ready (password ' . $password . '). Update the texts (--texts), then save the state of '
+        . 'reference again: demo/snapshot.sh.');
+    exit(0);
+}
 // The work to grade of a demo built before 4 December 2026, whose submissions stayed empty: made again, submitted.
 if (isset($options['submissions'])) {
     \core\session\manager::set_user(get_admin());
@@ -170,6 +217,7 @@ if (isset($options['texts'])) {
         . 'demo/snapshot.sh.');
     exit(0);
 }
+$checkhardening();
 if ($DB->record_exists('course', ['shortname' => 'DEMO-SAFETY'])) {
     cli_error('The demo is already built on this site. Reset it with demo/reset.sh, or start again from a new Moodle.');
 }
@@ -255,6 +303,7 @@ $learner = $account('learner', 'Camille', 'Martin');
 $teacher = $account('teacher', 'Paul', 'Durand');
 $manager = $account('manager', 'Sophie', 'Bernard');
 role_assign($roles['manager'], $manager->id, $system->id);
+$installadmin();
 $others = [];
 foreach (
     [['Léa', 'Petit'], ['Hugo', 'Moreau'], ['Inès', 'Lefebvre'], ['Lucas', 'Garcia'], ['Chloé', 'Roux'],
@@ -425,5 +474,5 @@ foreach ([$safety, $firstaid, $team] as $course) {
     rebuild_course_cache($course->id, true);
 }
 purge_all_caches();
-mtrace("\nThe demo is built. Accounts: learner, teacher, manager (password {$password}).");
+mtrace("\nThe demo is built. Accounts: learner, teacher, manager, admin (password {$password}).");
 mtrace('Now save its state of reference: demo/snapshot.sh (see demo/README.md).');

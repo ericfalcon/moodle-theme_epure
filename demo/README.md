@@ -4,10 +4,11 @@ Ce dossier construit un site de démonstration d'Épure sur un Moodle neuf, et l
 
 ## Ce que montre la démo
 
-- **Trois comptes**, affichés sur la page de connexion, mot de passe `Demo-2026!` :
+- **Quatre comptes**, affichés sur la page de connexion, mot de passe `Demo-2026!` :
   - `learner` : une apprenante déjà en route (trois activités faites, un devoir à rendre dans trois jours, un cours à continuer) ;
   - `teacher` : le mode édition, le guide « Accessibilité du cours », des devoirs à corriger, un forum ;
-  - `manager` : le tableau de bord de gestion et la gestion des cours.
+  - `manager` : le tableau de bord de gestion et la gestion des cours ;
+  - `admin` : un administrateur du site, pour essayer les réglages d'Épure (Administration du site › Présentation › Épure). C'est un autre compte que celui du propriétaire de la démo, qui reste le seul à l'enregistrer (`snapshot.sh`).
 - **Deux entités** : la catégorie « Health and safety », aux couleurs du site, avec sa cohorte, et « Management », en violet avec un en-tête en dégradé.
 - **Trois cours** : « Safety at work » (format Thématique, avec une page « Formatting examples » qui contient tous les éléments de l'éditeur), « First aid » (format **Section tabs** s'il est installé, sinon Thématique) et « Managing a team » (format Hebdomadaire).
 - Huit autres apprenants, pour remplir les participants, les notes et les travaux à corriger.
@@ -22,6 +23,14 @@ Entre deux remises à zéro, un visiteur ne peut pas gêner les suivants :
 - le gestionnaire ne crée, ne modifie ni ne supprime de compte, ne supprime ni ne réinitialise de cours, ne touche pas aux rôles ;
 - l'enseignant ne renomme ni ne déplace un cours, ne le réinitialise pas et n'y restaure pas de sauvegarde ;
 - pas d'inscription libre ni d'accès invité, pas de thème de cours ou d'utilisateur, 2 Mo au plus par fichier déposé.
+
+Le compte `admin` passe outre ces verrous : un administrateur peut tout faire de ce que Moodle permet depuis le web. Ce qui protège alors le serveur, ce sont les trois lignes du `config.php` ci-dessous, que `setup.php` exige avant de créer le compte : aucun programme lancé depuis un chemin réglé dans l'administration, aucun plugin installé depuis le web, aucun e-mail envoyé. Le reste (réglages, comptes, cours, mot de passe du compte `admin` lui-même, et celui du propriétaire) est défait par la remise à zéro de l'heure suivante. Ce qui reste possible entre deux remises : publier un contenu de son choix sur la démo (bloc Texte, HTML additionnel), et lire la configuration de PHP du serveur (Administration du site › Serveur › Info PHP). Pour couper cette dernière page, ajoutez au `.htaccess` du dossier web de Moodle (`public/` à partir de Moodle 5.1) :
+
+```apache
+<Files "phpinfo.php">
+    Require all denied
+</Files>
+```
 
 À ajouter dans le `config.php` de Moodle, avant la ligne `require_once(__DIR__ . '/lib/setup.php');` :
 
@@ -45,7 +54,7 @@ Sur le serveur (Linux, avec PHP en ligne de commande, `rsync`, et `pg_dump`/`psq
    sudo -u www-data php /opt/epure/demo/setup.php --moodle=/var/www/demo
    ```
 
-   `--password=…` change le mot de passe des trois comptes (celui de la page de connexion suit).
+   `--password=…` change le mot de passe des quatre comptes (celui de la page de connexion suit). Le compte `admin` du site, s'il existe et n'est pas celui de la démo (l'administrateur qui a installé Moodle), arrête le script : renommez-le d'abord, son mot de passe serait affiché à tous.
 5. Enregistrez l'état de départ :
 
    ```bash
@@ -65,6 +74,8 @@ Sur le serveur (Linux, avec PHP en ligne de commande, `rsync`, et `pg_dump`/`psq
 `reset.sh` met le site en maintenance, recharge la base de données de l'état de départ, remet les fichiers de moodledata (sans ses caches, sessions et fichiers temporaires), recale les dates sur le jour même (`refresh.php` : l'échéance du devoir de l'apprenante dans trois jours, celle du devoir à corriger passée de deux jours, la semaine du cours hebdomadaire, les dernières visites), vide les caches et rouvre le site : moins d'une minute pour la démo. Les visiteurs connectés sont déconnectés.
 
 `php demo/setup.php --moodle=… --logo` installe le logo d'Épure et son bleu sur une démo déjà construite ; enregistrez ensuite l'état de départ avec `snapshot.sh`.
+
+`php demo/setup.php --moodle=… --admin` ajoute le compte `admin` des visiteurs sur une démo déjà construite ; lancez ensuite `--texts` (le bandeau et la page de connexion le citent), puis `snapshot.sh`.
 
 `php demo/setup.php --moodle=… --texts` remet le bandeau, le texte de la page de connexion et la navigation (Accueil, Tableau de bord, Mes cours) sur une démo déjà construite ; enregistrez ensuite l'état de départ avec `snapshot.sh`.
 
