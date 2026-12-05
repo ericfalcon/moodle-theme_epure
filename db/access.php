@@ -50,4 +50,15 @@ $capabilities = [
         ],
         'clonepermissionsfrom' => 'moodle/course:update',
     ],
+    // Change the settings of Épure (the appearance of the site, its vocabulary, its entities, its statement of
+    // accessibility) without being an administrator of the site: for a person in charge of the appearance, or the
+    // account of a demonstration. Given to no role: the administrators have it already. Moodle reads the settings of the
+    // themes only for the users who have moodle/site:config, moodle/my:configsyspages or moodle/tag:manage
+    // (admin/settings/appearance.php): the role needs one of them too (the manager has both).
+    'theme/epure:configure' => [
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'riskbitmask' => RISK_CONFIG | RISK_XSS,
+        'archetypes' => [],
+    ],
 ];

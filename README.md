@@ -139,6 +139,7 @@ The same list is shown on the vocabulary page and in the Identity tab of the the
 
 What changes for an existing site, version by version (every change is in [CHANGES.md](CHANGES.md)):
 
+- **1.59.0**: no new setting. A new capability, theme/epure:configure, given to no role: the settings of Épure for a role of your own, without the rest of the administration (with moodle/my:configsyspages or moodle/tag:manage, which Moodle asks to read the settings of the themes).
 - **1.58.4**: no new setting. On phones, the drawers (blocks, course index) end above the navigation bar, which hid their last lines; the logo of the login page stands at the left of the heading, smaller; the titles of the blocks made of one long word break instead of running past the drawer (text at 200 %); the name of the user (« Logged in user ») and the month of the calendar block no longer larger than the title of their block; the live check of accessibility also under the editor of the text block (forms in a window).
 - **1.58.3**: no new setting. The calendar block in the drawer of the blocks of a phone: the names of the months no longer run over the title. The login page in two columns: the logo no longer shows twice on Moodle 5.2 and later, and is larger.
 - **1.58.2**: no new setting. The colours that Moodle, Bootstrap and the plugins fix for a white page (summaries of the sections in Moodle 5.x, quotations, badges, alerts, tables, Edwiser, Designer) readable in every display.

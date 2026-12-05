@@ -33,12 +33,13 @@ define('CLI_SCRIPT', true);
 
 // The folder of Moodle is an option of the script: it is read before config.php is included.
 // phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalGlobalState
-$options = getopt('', ['moodle:', 'password::', 'texts', 'submissions', 'logo', 'help']);
+$options = getopt('', ['moodle:', 'password::', 'texts', 'submissions', 'logo', 'admin', 'help']);
 if (isset($options['help']) || empty($options['moodle'])) {
     echo "Builds the demonstration site of Épure on a new Moodle (4.5 to 5.3).\n\n"
         . "  php demo/setup.php --moodle=/path/to/moodle [--password=Demo-2026!]\n"
         . "  php demo/setup.php --moodle=/path/to/moodle --logo    (the logo of Épure and its blue only)\n"
         . "  php demo/setup.php --moodle=/path/to/moodle --texts   (the banner, the texts of the login page and the navigation)\n"
+        . "  php demo/setup.php --moodle=/path/to/moodle --admin   (the account admin and its role, then --texts)\n"
         . "  php demo/setup.php --moodle=/path/to/moodle --submissions   (the work to grade of a demo built before 4 December)\n";
     exit(isset($options['help']) ? 0 : 1);
 }
@@ -82,10 +83,11 @@ $banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { position: fix
     . '</style>'
     . '<div class="epure-demo-banner alert alert-info text-center m-0 rounded-0" role="note" '
     . 'style="padding: .5rem 4.5rem .5rem 1rem">'
-    . '<span class="d-md-none"><strong>Demo:</strong> <strong>learner</strong>, <strong>teacher</strong> or '
-    . '<strong>manager</strong>, password <strong>' . s($password) . '</strong></span>'
+    . '<span class="d-md-none"><strong>Demo:</strong> <strong>learner</strong>, <strong>teacher</strong>, '
+    . '<strong>manager</strong> or <strong>admin</strong>, password <strong>' . s($password) . '</strong></span>'
     . '<span class="d-none d-md-inline"><strong>Demonstration of the Épure theme.</strong> Log in as '
-    . '<strong>learner</strong>, <strong>teacher</strong> or <strong>manager</strong>, password <strong>' . s($password)
+    . '<strong>learner</strong>, <strong>teacher</strong>, <strong>manager</strong> or <strong>admin</strong>, password '
+    . '<strong>' . s($password)
     . '</strong>. Everything is reset every hour, on the hour. '
     . '<a href="https://moodle.org/plugins/theme_epure">Get Épure on moodle.org</a></span></div>'
     . '<script>(() => { const banner = document.querySelector(".epure-demo-banner"); const root = document.documentElement;'
@@ -105,7 +107,8 @@ $navigation = [
 $sitesummary = '<p>Welcome to the demonstration of <strong>Épure</strong>, a modern and accessible theme for Moodle and '
     . 'IOMAD. Log in as a learner, a teacher or a manager to try it, and use « Aa » to change the display.</p>';
 $logintext = 'Demo accounts: learner (a course to continue, a deadline), teacher (edit mode, the guide « Accessibility '
-    . 'of the course », work to grade) and manager (the management dashboard), password ' . $password . '. Try « Aa » at '
+    . 'of the course », work to grade), manager (the management dashboard) and admin (the settings of Épure), password '
+    . $password . '. Try « Aa » at '
     . 'the top right of each page: text size, fonts, dark mode, yellow on black, reading aloud.';
 // The logo of Épure (the one of its page in the Moodle Plugins directory), in the header, on the login page, on phones
 // and as the icon of the tab; the brand colour is its blue (#2a62b5: 6.0:1 with white, as the former #0b6e75).
@@ -127,6 +130,72 @@ $installlogo = function () use ($DB, $brandcolor): void {
             + \theme_epure\entity::settings((int) $health->id));
     }
 };
+// The locks of the demo, by role (applied by the build, and by --admin to the role of the account admin).
+$locks = [
+    // Nobody changes a password, a profile or private files, nor writes a script in a text (only the administrators of
+    // the site keep moodle/site:trustcontent: the texts of the visitors are cleaned).
+    'user' => ['moodle/user:changeownpassword', 'moodle/user:editownprofile', 'moodle/user:manageownfiles',
+        'moodle/site:trustcontent'],
+    'manager' => ['moodle/user:update', 'moodle/user:create', 'moodle/user:delete', 'moodle/user:loginas',
+        'moodle/course:delete', 'moodle/role:assign', 'moodle/role:manage', 'moodle/role:override',
+        'moodle/site:uploadusers', 'moodle/cohort:manage', 'moodle/restore:restorecourse', 'moodle/course:reset'],
+    'editingteacher' => ['moodle/course:reset', 'moodle/restore:restorecourse', 'moodle/restore:restoretargetimport',
+        'moodle/course:changefullname', 'moodle/course:changeshortname', 'moodle/course:changecategory'],
+];
+$lock = function (string $role) use ($DB, $locks): void {
+    $roleid = (int) $DB->get_field('role', 'id', ['shortname' => $role], MUST_EXIST);
+    $system = context_system::instance();
+    foreach ($locks[$role === 'demoadmin' ? 'manager' : $role] as $capability) {
+        if (get_capability_info($capability)) {
+            assign_capability($capability, CAP_PROHIBIT, $roleid, $system->id, true);
+        }
+    }
+};
+// The account admin of the visitors: not an administrator of the site, but a role of its own, « Demo administrator »,
+// at the level of the site: what the manager can, with the same locks, and the settings of Épure
+// (theme/epure:configure: the appearance, the vocabulary, the entities, the statement of accessibility). The rest of the
+// administration (the server, the plugins, the roles, the accounts) stays out of reach. An account admin of the site
+// that is not the one of the demo (the administrator who installed Moodle) is never touched: its password would be
+// shown to everybody.
+$installadmin = function () use ($DB, $CFG, $password, $lock): void {
+    if (!get_capability_info('theme/epure:configure')) {
+        cli_error('This version of Épure has no capability theme/epure:configure: update Épure (1.59.0 or later) first.');
+    }
+    $admin = $DB->get_record('user', ['username' => 'admin', 'deleted' => 0, 'mnethostid' => $CFG->mnet_localhost_id]);
+    if ($admin && ($admin->idnumber !== 'epure-demo-admin' || is_siteadmin($admin))) {
+        cli_error('The account admin of this site is not the one of the demo (the administrator who installed Moodle?): '
+            . 'its password would be shown to everybody. Rename it (Site administration › Users), then run this again.');
+    }
+    if (!$admin) {
+        $admin = testing_util::get_data_generator()->create_user(['username' => 'admin', 'password' => $password,
+            'idnumber' => 'epure-demo-admin', 'firstname' => 'Demo', 'lastname' => 'Administrator',
+            'email' => 'admin@demo.invalid', 'city' => 'Lyon', 'country' => 'FR']);
+    } else {
+        update_internal_user_password($admin, $password);
+    }
+    $system = context_system::instance();
+    $roleid = (int) $DB->get_field('role', 'id', ['shortname' => 'demoadmin']);
+    if (!$roleid) {
+        $roleid = create_role('Demo administrator', 'demoadmin', 'The account admin of the demonstration: what the '
+            . 'manager can, and the settings of Épure.', 'manager');
+        foreach (get_default_capabilities('manager') as $capability => $permission) {
+            assign_capability($capability, $permission, $roleid, $system->id, true);
+        }
+        set_role_contextlevels($roleid, [CONTEXT_SYSTEM]);
+    }
+    assign_capability('theme/epure:configure', CAP_ALLOW, $roleid, $system->id, true);
+    $lock('demoadmin');
+    $lock('user');
+    role_assign($roleid, $admin->id, $system->id);
+};
+if (isset($options['admin'])) {
+    \core\session\manager::set_user(get_admin());
+    $installadmin();
+    purge_all_caches();
+    mtrace('The account admin and its role are ready (password ' . $password . '). Update the texts (--texts), then '
+        . 'save the state of reference again: demo/snapshot.sh.');
+    exit(0);
+}
 // The work to grade of a demo built before 4 December 2026, whose submissions stayed empty: made again, submitted.
 if (isset($options['submissions'])) {
     \core\session\manager::set_user(get_admin());
@@ -229,20 +298,8 @@ $installlogo();
 // The locks: nobody changes a password, a profile or another account, nor deletes or empties a course.
 $step('Locks of the demo');
 $roles = $DB->get_records_menu('role', null, '', 'shortname, id');
-$prohibit = [
-    'user' => ['moodle/user:changeownpassword', 'moodle/user:editownprofile', 'moodle/user:manageownfiles'],
-    'manager' => ['moodle/user:update', 'moodle/user:create', 'moodle/user:delete', 'moodle/user:loginas',
-        'moodle/course:delete', 'moodle/role:assign', 'moodle/role:manage', 'moodle/role:override',
-        'moodle/site:uploadusers', 'moodle/cohort:manage', 'moodle/restore:restorecourse', 'moodle/course:reset'],
-    'editingteacher' => ['moodle/course:reset', 'moodle/restore:restorecourse', 'moodle/restore:restoretargetimport',
-        'moodle/course:changefullname', 'moodle/course:changeshortname', 'moodle/course:changecategory'],
-];
-foreach ($prohibit as $role => $capabilities) {
-    foreach ($capabilities as $capability) {
-        if (get_capability_info($capability)) {
-            assign_capability($capability, CAP_PROHIBIT, $roles[$role], $system->id, true);
-        }
-    }
+foreach (array_keys($locks) as $role) {
+    $lock($role);
 }
 
 // The accounts of the demo, and learners to fill the participants, the grades and the work to grade.
@@ -255,6 +312,7 @@ $learner = $account('learner', 'Camille', 'Martin');
 $teacher = $account('teacher', 'Paul', 'Durand');
 $manager = $account('manager', 'Sophie', 'Bernard');
 role_assign($roles['manager'], $manager->id, $system->id);
+$installadmin();
 $others = [];
 foreach (
     [['Léa', 'Petit'], ['Hugo', 'Moreau'], ['Inès', 'Lefebvre'], ['Lucas', 'Garcia'], ['Chloé', 'Roux'],
@@ -425,5 +483,5 @@ foreach ([$safety, $firstaid, $team] as $course) {
     rebuild_course_cache($course->id, true);
 }
 purge_all_caches();
-mtrace("\nThe demo is built. Accounts: learner, teacher, manager (password {$password}).");
+mtrace("\nThe demo is built. Accounts: learner, teacher, manager, admin (password {$password}).");
 mtrace('Now save its state of reference: demo/snapshot.sh (see demo/README.md).');
