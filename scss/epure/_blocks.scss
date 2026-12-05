@@ -164,3 +164,10 @@
 .epure-addblock-link:focus-visible {
     outline: 0 !important; // stylelint-disable-line declaration-no-important
 }
+
+// The title of a block made of one long word (« Announcements », « Administration ») ran past the edge of the drawer of
+// a phone with the text at 200 % (WCAG 1.4.10): it breaks, with a hyphen where the language allows it.
+.block .card-title {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+}
