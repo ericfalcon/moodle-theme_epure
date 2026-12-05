@@ -30,6 +30,7 @@ Choisissez une couleur de marque (ou cliquez-la dans votre logo) : Épure en dé
 - « Mes cours » en tableau : apprenants à relancer, achèvement, travaux à corriger, score d'accessibilité.
 - Un tableau de bord de gestion (aussi par entreprise IOMAD) : activité, cours les plus suivis, achèvement, accessibilité.
 - « Épure et les données personnelles » pour le délégué à la protection des données : ce que garde le thème, les responsabilités RGPD, un extrait pour le registre. Aucun traceur, aucun service extérieur.
+- Les réglages d'Épure confiés à la personne chargée de l'apparence du site, sans le reste de l'administration (capacité « Modifier les réglages d'Épure »).
 - Recherche rapide (Ctrl+K), réglages en onglets, accueil de l'administration plus clair, formulaires longs plus faciles à enregistrer.
 - Un pied de page écrit dans l'éditeur, des e-mails aux couleurs de la marque et un modèle d'attestation.
 

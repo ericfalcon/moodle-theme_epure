@@ -30,6 +30,7 @@ Choose a brand colour (or click one in your logo): Épure derives the whole pale
 - « My courses » as a table: learners to follow up, completion, work to grade, accessibility score.
 - A management dashboard (also per IOMAD company): activity, courses most followed, completion, accessibility.
 - « Épure and personal data » for the data protection officer: what the theme keeps, GDPR responsibilities, an extract for the record. No tracker, no outside service.
+- The settings of Épure given to the person in charge of the appearance of the site, without the rest of the administration (capability « Change the settings of Épure »).
 - Quick search (Ctrl+K), settings in tabs, a clearer administration home, long forms easier to save.
 - A footer written in the editor, branded e-mails and a certificate template.
 

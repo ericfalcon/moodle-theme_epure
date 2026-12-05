@@ -2,6 +2,8 @@ Les réglages se trouvent dans Administration du site › Présentation › Thè
 
 Administration du site › Apparence › Thèmes › Épure.
 
+Les administrateurs du site ont tous les réglages. Pour les confier à la personne chargée de l'apparence du site sans lui ouvrir le reste de l'administration (le serveur, les plugins, les comptes, les rôles), donnez-lui un rôle au niveau du site (Administration du site › Utilisateurs › Permissions › Définition des rôles) avec la capacité `theme/epure:configure` (« Modifier les réglages d'Épure », Épure 1.59.0 et suivantes), et `moodle/my:configsyspages` ou `moodle/tag:manage` : Moodle ne lit les réglages des thèmes que pour les utilisateurs qui ont l'une des deux. Un rôle créé à partir du gestionnaire a les deux. Ce rôle ouvre les réglages d'Épure, le vocabulaire, les entités, « Mise en route d’Épure » et la déclaration d'accessibilité pas à pas. La capacité n'est donnée à aucun rôle par défaut : ses risques sont ceux des réglages du thème, qui changent tout le site, et le SCSS brut peut masquer ou changer n'importe quoi dans les pages.
+
 Les réglages sont rangés par sujet en onglets : Identité, Navigation, Cours, Accessibilité, Apparence, Mobile, Page de connexion, Pied de page et Réglages avancés. Les réglages gardent leur nom d'une version à l'autre ; quand l'un est déplacé ou renommé, les [notes de mise à jour](../README.fr.md#notes-de-mise-à-jour) l'indiquent.
 
 ## Identité
