@@ -574,10 +574,26 @@ const watchEditors = async(form) => {
  */
 export const init = (guide = null) => {
     guideUrl = guide;
-    document.querySelectorAll('form.mform').forEach((form) => {
-        if (form.querySelector('textarea')) {
+    const watched = new WeakSet();
+    const start = () => document.querySelectorAll('form.mform').forEach((form) => {
+        if (!watched.has(form) && form.querySelector('textarea')) {
+            watched.add(form);
             watch(form);
             watchEditors(form);
         }
     });
+    start();
+    // The forms opened in a window after the page (the configuration of a block, such as the text block, and the other
+    // forms of Moodle in a window): their editors get the line too, as soon as the form is there. (Moodle saves them
+    // itself, without the submission of the form: the window of the mistakes at the saving is for the forms of pages.)
+    let pending = false;
+    new MutationObserver(() => {
+        if (!pending) {
+            pending = true;
+            requestAnimationFrame(() => {
+                pending = false;
+                start();
+            });
+        }
+    }).observe(document.body, {childList: true, subtree: true});
 };
