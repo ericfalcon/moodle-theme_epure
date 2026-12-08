@@ -1146,6 +1146,45 @@ class behat_theme_epure extends behat_base {
     }
 
     /**
+     * No link, button or field inside an element can take the focus while it shows nothing on the screen (WCAG 2.4.7):
+     * each one is either shown or out of the page (display: none). The links that show when they get the focus (the
+     * « Skip to » links) and the elements out of the order of the keyboard (tabindex -1) are left out.
+     *
+     * @Then /^no control in "(?P<selector_string>(?:[^"]|\\")*)" takes the focus while hidden$/
+     * @param string $selector CSS selector of the element.
+     */
+    public function no_control_takes_the_focus_while_hidden(string $selector): void {
+        $script = 'return (function(selector) {
+            const root = document.querySelector(selector);
+            if (!root) { return "missing"; }
+            const controls = root.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, [tabindex]");
+            return [...controls].filter((control) => {
+                if (control.matches("[tabindex=\'-1\'], :disabled, .visually-hidden-focusable, .sr-only-focusable")) {
+                    return false;
+                }
+                const box = control.getBoundingClientRect();
+                if (!control.getClientRects().length) {
+                    return false;
+                }
+                let hidden = box.width <= 1 || box.height <= 1 || getComputedStyle(control).visibility === "hidden";
+                for (let parent = control.parentElement; parent && !hidden; parent = parent.parentElement) {
+                    const style = getComputedStyle(parent);
+                    const rect = parent.getBoundingClientRect();
+                    hidden = style.overflow === "hidden" && (rect.width <= 1 || rect.height <= 1);
+                }
+                return hidden;
+            }).map((control) => control.outerHTML.slice(0, 120)).join("\n");
+        })(' . json_encode($selector) . ');';
+        $hidden = $this->getSession()->evaluateScript($script);
+        if ($hidden === 'missing') {
+            throw new ExpectationException("No element {$selector} on the page.", $this->getSession());
+        }
+        if ($hidden !== '') {
+            throw new ExpectationException("Controls in {$selector} take the focus while hidden:\n{$hidden}", $this->getSession());
+        }
+    }
+
+    /**
      * Opens a page by its path, which can name a course, an activity or a user ({@see self::epure_path()}).
      *
      * @When /^I visit the Épure page "(?P<path_string>(?:[^"]|\\")*)"$/

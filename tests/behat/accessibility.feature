@@ -17,6 +17,13 @@ Feature: Accessibility of the Épure theme
     When I am on homepage
     Then the page should meet accessibility standards
 
+  Scenario: The messaging page shows its title « Messages », and its hidden header keeps no link out of sight
+    Given I log in as "learner1"
+    When I visit "/message/index.php"
+    Then "Messages" "heading" in the "#page-header" "css_element" should be visible
+    And no control in "#page-header" takes the focus while hidden
+    And the page should meet accessibility standards
+
   Scenario: Display preferences are applied and kept in the profile
     Given I log in as "learner1"
     And I am on homepage

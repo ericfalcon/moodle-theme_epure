@@ -1,5 +1,10 @@
 # Changes
 
+## 1.59.1 — the title « Messages » of the messaging page, shown
+
+- The messaging page: Moodle hides the whole header of the page, its title « Messages » with it, so the page had no heading of level 1 (RGAA 9.1). Épure kept the header for the screen readers only, hidden on the screen; but the header holds the picture of the user, a link to the profile, and a button « Message »: the keyboard reached them with nothing to show on the screen (WCAG 2.4.7, RGAA 10.7). Found by Moodle while it takes over the ticket MDL-90602. The title « Messages » now shows above the messages, as Moodle will show it; the picture, the button and the actions of the header are out of the page, for everyone. A new Behat step checks that no link, button or field of the header of the page takes the focus while hidden.
+- No new setting.
+
 ## 1.59.0 — the settings of Épure without being an administrator
 
 - A new capability, theme/epure:configure (Change the settings of Épure): the settings of the theme, its vocabulary, its entities, « Getting started » and the statement of accessibility step by step, for a person in charge of the appearance of the site, without the rest of the administration (the server, the plugins, the accounts, the roles). Given to no role: give it, at the level of the site, to a role of your own (Site administration › Users › Define roles), with moodle/my:configsyspages (Configure the default Dashboard) or moodle/tag:manage: Moodle reads the settings of the themes only for the users who have one of them. A role made from the manager has both. The administrators of the site keep every setting. Its risks are those of the settings of the theme: they change the whole site, and the raw SCSS can hide or change anything in the pages.
