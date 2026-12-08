@@ -19,8 +19,7 @@
     #course-header,
     .header-actions-container,
     .header-extras-container,
-    .page-context-header > :not(.page-header-headings),
-    :is(a[href], button, input, select, textarea, [tabindex]):not(.page-header-headings *) {
+    .page-context-header > :not(.page-header-headings) {
         display: none !important; // stylelint-disable-line declaration-no-important
     }
 
