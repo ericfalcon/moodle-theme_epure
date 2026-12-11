@@ -43,7 +43,7 @@ Un thème ne rend pas une plateforme conforme à lui seul : les contenus des cou
 **Ce qu'Épure apporte à l'application.** Avec le réglage « Application Moodle aux couleurs de la marque » (onglet Mobile) :
 
 - les couleurs de la marque, l'en-tête et la police du thème, avec les mêmes contrastes que sur le site, en clair et en sombre ;
-- les préférences d'affichage « Aa » de l'utilisateur (taille du texte, police de lecture, texte espacé, lignes courtes, liens soulignés, animations réduites, focus renforcé, jaune sur noir, crème), appliquées dès l'ouverture de l'application et modifiables depuis son menu.
+- les préférences d'affichage « Aa » de l'utilisateur (taille du texte, police de lecture, texte espacé, lignes courtes, liens soulignés, animations réduites, focus renforcé, jaune sur noir, crème), appliquées dès l'ouverture de l'application et modifiables depuis son menu. Sur iPhone et iPad, la taille du texte de « Aa » s'ajoute à celle des réglages de l'application et à celle du téléphone (1.59.2).
 
 Sans ce réglage, l'application garde son apparence et Épure n'y change rien.
 
@@ -51,8 +51,8 @@ Sans ce réglage, l'application garde son apparence et Épure n'y change rien.
 
 | Défaut | Billet |
 |---|---|
-| Sur iPhone et iPad, la taille du texte choisie dans les réglages du téléphone est ignorée (elle l'est sur Android) | [MOBILE-4586](https://moodle.atlassian.net/browse/MOBILE-4586) |
-| Sur iOS, le lecteur audio du système est petit et ses boutons difficiles à atteindre | [MOBILE-4399](https://moodle.atlassian.net/browse/MOBILE-4399) |
+| Sur iPhone et iPad, la taille du texte choisie dans les réglages du téléphone est ignorée (elle est suivie sur Android) ; Épure la répare depuis la 1.59.2 | [MOBILE-4586](https://moodle.atlassian.net/browse/MOBILE-4586) |
+| Sur iOS, le lecteur audio du système est petit et ses boutons difficiles à atteindre ; depuis Épure 1.59.2, les lecteurs prennent la largeur de la page (iOS garde la taille de ses boutons) | [MOBILE-4399](https://moodle.atlassian.net/browse/MOBILE-4399) |
 | La case d'achèvement d'une activité signalée comme hors de portée de TalkBack et VoiceOver (signalé sur la version 4.3, à vérifier sur la 5.3) | [MOBILE-4536](https://moodle.atlassian.net/browse/MOBILE-4536) |
 | Éléments interactifs imbriqués (page de stockage du cours) | [MOBILE-4443](https://moodle.atlassian.net/browse/MOBILE-4443) |
 | Identifiants répétés dans une même page | [MOBILE-4125](https://moodle.atlassian.net/browse/MOBILE-4125) |
