@@ -36,6 +36,30 @@ Le pays du site n'indique pas à lui seul le droit qui s'applique à l'organisme
 
 Un thème ne rend pas une plateforme conforme à lui seul : les contenus des cours comptent aussi, et un audit manuel reste nécessaire avant de déclarer la conformité.
 
+## L'application Moodle et le RAAM
+
+**Quel référentiel pour quoi.** Le RGAA s'applique au site, dans n'importe quel navigateur, téléphones compris, et à l'application web installable d'Épure : c'est ce que couvrent le [pré-audit](Pr%C3%A9-audit-d%E2%80%99accessibilit%C3%A9.md) et la déclaration d'accessibilité du thème. L'**application Moodle** des magasins d'applications (Moodle App, iOS et Android) est une application native : c'est le **RAAM** (référentiel d'évaluation de l'accessibilité des applications mobiles) qui s'y applique. Elle est développée par Moodle, qui la fait auditer selon les WCAG 2.2 AA (le dernier audit porte sur sa version 5.2, ses corrections sont dans la 5.3.0) ; ni le pré-audit d'Épure ni sa déclaration ne la couvrent.
+
+**Ce qu'Épure apporte à l'application.** Avec le réglage « Application Moodle aux couleurs de la marque » (onglet Mobile) :
+
+- les couleurs de la marque, l'en-tête et la police du thème, avec les mêmes contrastes que sur le site, en clair et en sombre ;
+- les préférences d'affichage « Aa » de l'utilisateur (taille du texte, police de lecture, texte espacé, lignes courtes, liens soulignés, animations réduites, focus renforcé, jaune sur noir, crème), appliquées dès l'ouverture de l'application et modifiables depuis son menu.
+
+Sans ce réglage, l'application garde son apparence et Épure n'y change rien.
+
+**Défauts connus de l'application.** Ils relèvent de Moodle et sont suivis dans son projet MOBILE :
+
+| Défaut | Billet |
+|---|---|
+| Sur iPhone et iPad, la taille du texte choisie dans les réglages du téléphone est ignorée (elle l'est sur Android) | [MOBILE-4586](https://moodle.atlassian.net/browse/MOBILE-4586) |
+| Sur iOS, le lecteur audio du système est petit et ses boutons difficiles à atteindre | [MOBILE-4399](https://moodle.atlassian.net/browse/MOBILE-4399) |
+| La case d'achèvement d'une activité signalée comme hors de portée de TalkBack et VoiceOver (signalé sur la version 4.3, à vérifier sur la 5.3) | [MOBILE-4536](https://moodle.atlassian.net/browse/MOBILE-4536) |
+| Éléments interactifs imbriqués (page de stockage du cours) | [MOBILE-4443](https://moodle.atlassian.net/browse/MOBILE-4443) |
+| Identifiants répétés dans une même page | [MOBILE-4125](https://moodle.atlassian.net/browse/MOBILE-4125) |
+| Pas de vérificateur d'accessibilité dans l'éditeur de l'application | [MOBILE-4752](https://moodle.atlassian.net/browse/MOBILE-4752) |
+
+**Une application à votre nom.** Un établissement qui publie sa propre application (Branded Moodle App) en est l'éditeur : c'est à lui de la faire évaluer selon le RAAM et d'en publier la déclaration d'accessibilité.
+
 ## Accessibilité des contenus
 
 Pendant la saisie, une ligne sous chaque éditeur indique ce qui rend le contenu plus difficile à utiliser : images sans texte alternatif, images servant de lien sans texte alternatif, liens sans texte ou du type « cliquez ici », tableaux sans en-têtes, textes dont la couleur ne ressort pas assez sur leur fond (4,5:1, 3:1 pour un grand titre), niveaux de titres sautés, texte long sans aucun titre, listes écrites à la main (lignes qui commencent par un tiret ou un numéro), longues adresses en guise de texte de lien, textes écrits en majuscules ; son bouton « Montrer » sélectionne chaque élément concerné dans l'éditeur. À l'enregistrement du formulaire, une fenêtre les liste de nouveau champ par champ, avec trois choix : « Corriger », « Ouvrir le vérificateur d'accessibilité » (celui de l'éditeur TinyMCE, intégré à Moodle) et « Enregistrer quand même ». Rien n'est jamais bloqué, et aucun compte ni aucune inscription ne sont nécessaires.
