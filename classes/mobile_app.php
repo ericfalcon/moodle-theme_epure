@@ -143,10 +143,25 @@ class mobile_app {
      * recorder of an audio answer) keep the width of the system, small on iOS, where their buttons and their bar are hard
      * to reach (MOBILE-4399): they take the width of the page, as the app gives to the audio files of the texts.
      *
+     * On iOS, the app sets the size of its text from its own setting only, over the size of the text chosen in the settings
+     * of the phone (MOBILE-4586): the text takes both, the second measured by mobile/init.js (--epure-system-text).
+     *
      * @return string CSS.
      */
     public static function repairs_css(): string {
-        return 'audio[controls]{width:100%;max-width:100%;}';
+        return 'audio[controls]{width:100%;max-width:100%;}'
+            . 'html.ios{font-size:' . self::ios_text_size(100) . ' !important;}';
+    }
+
+    /**
+     * Size of the text of the app on iOS: a size of the display preferences, by the setting of the app (--zoom-ratio)
+     * and by the size of the text of the phone (--epure-system-text).
+     *
+     * @param int $percent Size, in %.
+     * @return string CSS value.
+     */
+    protected static function ios_text_size(int $percent): string {
+        return "calc({$percent}% * var(--zoom-ratio, 1) * var(--epure-system-text, 1))";
     }
 
     /**
@@ -162,7 +177,8 @@ class mobile_app {
         $css = '';
         foreach (a11y::TEXT_SIZES as $size) {
             if ($size !== 100) {
-                $css .= "html.epure-a11y-text-{$size}{font-size:{$size}% !important;}";
+                $css .= "html.epure-a11y-text-{$size}{font-size:{$size}% !important;}"
+                    . "html.ios.epure-a11y-text-{$size}{font-size:" . self::ios_text_size($size) . ' !important;}';
             }
         }
         $url = fn($file) => (new \moodle_url('/theme/font.php/epure/theme/' . theme_get_revision() . '/' . $file))->out(false);

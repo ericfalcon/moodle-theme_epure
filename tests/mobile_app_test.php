@@ -45,6 +45,11 @@ final class mobile_app_test extends \advanced_testcase {
         $this->assertStringContainsString("/theme/font.php/epure/theme/", $css);
         // The players of audio files take the width of the page (MOBILE-4399).
         $this->assertStringContainsString('audio[controls]{width:100%;', $css);
+        // On iOS, the text takes the setting of the app and the size of the text of the phone (MOBILE-4586), with the
+        // size of the display preferences.
+        $ios = 'var(--zoom-ratio, 1) * var(--epure-system-text, 1))';
+        $this->assertStringContainsString("html.ios{font-size:calc(100% * {$ios} !important;}", $css);
+        $this->assertStringContainsString("html.ios.epure-a11y-text-150{font-size:calc(150% * {$ios} !important;}", $css);
 
         // Light header: the app keeps its own, with a line of the brand colour; no font for an uploaded one.
         // The colours of the brand, without those of yellow on black of the display preferences.
