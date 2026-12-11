@@ -133,7 +133,20 @@ class mobile_app {
         }
         $css .= ':root{' . self::declarations(palette::derive($brand), $headerstyle, $variables) . '}';
         $css .= ':root.dark{' . self::declarations(palette::derive($brand, true), $headerstyle) . '}';
-        return $css . self::preferences_css();
+        return $css . self::repairs_css() . self::preferences_css();
+    }
+
+    /**
+     * Repairs of the app, whatever the preferences of the user.
+     *
+     * The players of the audio files that the app draws itself (an activity URL that points to an audio file, the
+     * recorder of an audio answer) keep the width of the system, small on iOS, where their buttons and their bar are hard
+     * to reach (MOBILE-4399): they take the width of the page, as the app gives to the audio files of the texts.
+     *
+     * @return string CSS.
+     */
+    public static function repairs_css(): string {
+        return 'audio[controls]{width:100%;max-width:100%;}';
     }
 
     /**

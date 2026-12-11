@@ -43,6 +43,8 @@ final class mobile_app_test extends \advanced_testcase {
         $this->assertStringContainsString(':root.dark{--primary:' . $dark['fill'] . ';', $css);
         $this->assertStringContainsString('--ion-font-family:"Lexend"', $css);
         $this->assertStringContainsString("/theme/font.php/epure/theme/", $css);
+        // The players of audio files take the width of the page (MOBILE-4399).
+        $this->assertStringContainsString('audio[controls]{width:100%;', $css);
 
         // Light header: the app keeps its own, with a line of the brand colour; no font for an uploaded one.
         // The colours of the brand, without those of yellow on black of the display preferences.
