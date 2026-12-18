@@ -63,7 +63,7 @@ Chaque réparation ci-dessous porte le nom de sa fonction dans `amd/src/aria_rep
 | La page de la messagerie affiche son titre de niveau 1, « Messages » ; le reste de l'en-tête (photo, bouton « Message ») reste masqué pour tous | RGAA 9.1, 10.7 | `scss/epure/_people.scss` | [MDL-90602](https://moodle.atlassian.net/browse/MDL-90602), repris par Moodle (8 décembre 2026) avec un titre « Messages » visible, et l'application de messagerie qui n'est plus cachée aux lecteurs d'écran ; en relecture : la réparation reste jusqu'aux versions qui le contiennent |
 | L'index du cours défile dans son tiroir | WCAG 1.4.10 | `amd/src/courseindex_scroll.js` | [MDL-90605](https://moodle.atlassian.net/browse/MDL-90605), correctif proposé |
 | Le champ de réponse rapide d'un forum est nommé par un libellé | bonne pratique | — | [MDL-90604](https://moodle.atlassian.net/browse/MDL-90604), correctif proposé |
-| Le choix d'une activité : chaque option est un choix d'un groupe (aujourd'hui un élément de menu qui contient un lien et deux boutons) | RGAA 7.1 | — (pas de réparation dans Épure) | [MDL-90601](https://moodle.atlassian.net/browse/MDL-90601), correctif de Moodle en relecture |
+| Le choix d'une activité : chaque option est un choix d'un groupe (aujourd'hui un élément de menu qui contient un lien et deux boutons) | RGAA 7.1 | — (pas de réparation dans Épure) | [MDL-90601](https://moodle.atlassian.net/browse/MDL-90601), corrigé par Moodle (intégré et testé le 18 décembre 2026) dans 5.2.7, 5.3.3 et 6.0 ; reste avant ces versions |
 
 Le suivi détaillé des défauts trouvés par le pré-audit, avec ce que cite le VPAT de Moodle, est dans le [rapport de pré-audit](Pr%C3%A9-audit-d%E2%80%99accessibilit%C3%A9.md).
 
