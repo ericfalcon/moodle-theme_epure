@@ -69,8 +69,36 @@
             });
     };
 
+    /**
+     * On iOS, the size of the text chosen in the settings of the phone (Dynamic Type), which the app does not follow
+     * (MOBILE-4586): measured on the font of the system for the body text, 17 px at the size by default, and given to the
+     * style sheet of the theme as a ratio (--epure-system-text), between 0.8 and 2.
+     */
+    var systemText = function() {
+        var html = document.documentElement;
+        // Without the font of the system, the probe would take the size of the page, already enlarged.
+        if (!html.classList.contains('ios') || !document.body || !window.CSS || !CSS.supports('font', '-apple-system-body')) {
+            return;
+        }
+        var probe = document.createElement('span');
+        probe.setAttribute('aria-hidden', 'true');
+        probe.style.cssText = 'font:-apple-system-body;position:absolute;visibility:hidden;zoom:1;';
+        probe.textContent = 'A';
+        document.body.appendChild(probe);
+        var size = parseFloat(window.getComputedStyle(probe).fontSize);
+        document.body.removeChild(probe);
+        if (size > 0) {
+            var ratio = Math.min(Math.max(size / 17, 0.8), 2);
+            html.style.setProperty('--epure-system-text', String(Math.round(ratio * 100) / 100));
+        }
+    };
+
     window.theme_epure_display = refresh;
     apply(INITIAL_CLASSES);
+    systemText();
     refresh();
-    document.addEventListener('resume', refresh);
+    document.addEventListener('resume', function() {
+        systemText();
+        refresh();
+    });
 })(this);

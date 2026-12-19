@@ -139,6 +139,7 @@ The same list is shown on the vocabulary page and in the Identity tab of the the
 
 What changes for an existing site, version by version (every change is in [CHANGES.md](CHANGES.md)):
 
+- **1.59.2**: no new setting. In the Moodle app (setting « Moodle app in the colours of the brand »): on iPhone and iPad, the text follows the size chosen in the settings of the phone, and the size of « Aa » adds up to that of the settings of the app instead of replacing it; the audio players take the width of the page.
 - **1.59.1**: no new setting. The messaging page shows its title « Messages »; the picture and the button « Message » of the header, invisible but reached by the keyboard, are gone.
 - **1.59.0**: no new setting. A new capability, theme/epure:configure, given to no role: the settings of Épure for a role of your own, without the rest of the administration (with moodle/my:configsyspages or moodle/tag:manage, which Moodle asks to read the settings of the themes).
 - **1.58.4**: no new setting. On phones, the drawers (blocks, course index) end above the navigation bar, which hid their last lines; the logo of the login page stands at the left of the heading, smaller; the titles of the blocks made of one long word break instead of running past the drawer (text at 200 %); the name of the user (« Logged in user ») and the month of the calendar block no longer larger than the title of their block; the live check of accessibility also under the editor of the text block (forms in a window).

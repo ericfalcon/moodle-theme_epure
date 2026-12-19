@@ -1,5 +1,14 @@
 # Changes
 
+## 1.59.2 — the Moodle app: the size of the text of the iPhone, the audio players
+
+With the setting « Moodle app in the colours of the brand »:
+
+- The size of the text chosen in the settings of an iPhone or an iPad (Dynamic Type) was ignored by the Moodle app, which applied its own setting only (MOBILE-4586). The text of the app now takes both, between 80 % and 200 % of the size by default.
+- On iOS, the size of the text chosen in « Aa » replaced the size of the text of the settings of the app; they now add up.
+- The players of audio files that the app draws itself (an activity URL that points to an audio file, the recorder of an audio answer) keep the width of the system, small on iOS (MOBILE-4399): they take the width of the page, as the audio files of the texts. iOS keeps the size of its buttons.
+- No new setting.
+
 ## 1.59.1 — the title « Messages » of the messaging page, shown
 
 - The messaging page: Moodle hides the whole header of the page, its title « Messages » with it, so the page had no heading of level 1 (RGAA 9.1). Épure kept the header for the screen readers only, hidden on the screen; but the header holds the picture of the user, a link to the profile, and a button « Message »: the keyboard reached them with nothing to show on the screen (WCAG 2.4.7, RGAA 10.7). Found by Moodle while it takes over the ticket MDL-90602. The title « Messages » now shows above the messages, as Moodle will show it; the picture, the button and the actions of the header are out of the page, for everyone. A new Behat step checks that no link, button or field of the header of the page takes the focus while hidden.
