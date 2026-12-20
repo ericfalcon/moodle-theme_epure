@@ -564,6 +564,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
         if ($this->company_logo_url(['logocompact', 'logo']) || \theme_epure\logos::url('logomobile')) {
             $classes[] = 'epure-has-mobilelogo';
         }
+        // A header painted by the custom CSS of the IOMAD company: its text and its icons in the colour that reads on it.
+        if ($on = \theme_epure\custom_header::company_on(\theme_epure\company_style::current_company())) {
+            $classes[] = 'epure-header-custom-' . $on;
+        }
         if (\theme_epure\company_style::choice('mobileblocks') === 'hidden') {
             $classes[] = 'epure-mobile-noblocks';
         }

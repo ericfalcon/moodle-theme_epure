@@ -133,4 +133,23 @@ final class custom_header_test extends \advanced_testcase {
         $g = palette::header_gradient('#2559A8', null);
         $this->assertSame($g['start'], $g['end']);
     }
+
+    /**
+     * The custom CSS of an IOMAD company that paints the header gives the colour of its text.
+     */
+    public function test_company_on(): void {
+        $this->resetAfterTest();
+        $company = fn(string $css) => (object) ['customcss' => $css];
+        // White on the light green end would read at 1.9:1: the dark ink, on both ends.
+        $gradient = '.navbar { background: linear-gradient(90deg, #43ABB1, #B1C800) !important; }';
+        $this->assertSame('dark', custom_header::company_on($company($gradient)));
+        $this->assertSame('light', custom_header::company_on($company('.navbar { background-color: #1D2A4D; }')));
+        // Not the header, a background the theme cannot read, no company: left as it is.
+        $this->assertNull(custom_header::company_on($company('.card { background: #000; }')));
+        $this->assertNull(custom_header::company_on($company('.navbar { background: var(--brand); }')));
+        $this->assertNull(custom_header::company_on(null));
+        // Turned off: the custom CSS of the companies is not applied.
+        set_config('iomadcompanycss', '0', 'theme_epure');
+        $this->assertNull(custom_header::company_on($company('.navbar { background-color: #1D2A4D; }')));
+    }
 }

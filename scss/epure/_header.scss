@@ -375,3 +375,13 @@ body.epure-header-brand .navbar.fixed-top .divider {
     background-color: var(--epure-brand-text);
     border-radius: var(--epure-radius-sm);
 }
+
+// A header painted by the custom CSS of an IOMAD company: its text and its icons in the colour that reads on it, chosen
+// by theme_epure\custom_header::company_on. It wins over the colours of the light, brand and gradient headers.
+body.epure-header-custom-light .navbar.fixed-top {
+    @include epure-header-text(#fff, true);
+}
+
+body.epure-header-custom-dark .navbar.fixed-top {
+    @include epure-header-text(#111418, false);
+}

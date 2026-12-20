@@ -162,6 +162,32 @@ class custom_header {
     }
 
     /**
+     * The text of the header for the custom CSS of an IOMAD company (Company › Appearance), which IOMAD adds to the
+     * pages after the theme: light (white) or dark (the ink), whichever reads on the least favourable colour of the
+     * backgrounds it gives the header. Null when it does not paint the header, or with a background the theme cannot
+     * read (a variable, a transparent colour), left as it is.
+     *
+     * @param \stdClass|null $company Company record.
+     * @return string|null light, dark or null.
+     */
+    public static function company_on(?\stdClass $company): ?string {
+        if (!$company || empty($company->customcss) || get_config('theme_epure', 'iomadcompanycss') === '0') {
+            return null;
+        }
+        $colours = [];
+        foreach (self::rules((string) $company->customcss) as $rule) {
+            if ($rule['unsure']) {
+                return null;
+            }
+            $colours = array_merge($colours, $rule['colours']);
+        }
+        if (!$colours) {
+            return null;
+        }
+        return palette::on_stops(array_values(array_unique($colours)))['on'] === palette::SURFACE_LIGHT ? 'light' : 'dark';
+    }
+
+    /**
      * What the setting of the custom SCSS says of the header: the colours found, the text chosen and the contrast it
      * reaches, with a warning below 4.5:1.
      *
