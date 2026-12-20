@@ -1319,6 +1319,7 @@ $string['logocolours_company_help'] = 'Cliquez sur une couleur pour l\'utiliser 
 $string['logocolours_company_none'] = 'Ajoutez un logo de l\'entreprise ci-dessus : ses couleurs principales seront proposées ici.';
 $string['logocolours_error'] = 'Les couleurs de ce logo n\'ont pas pu être lues.';
 $string['logocolours_help'] = 'Cliquez sur une couleur pour l\'utiliser, ou sur un point du logo pour prélever sa couleur. Enregistrez ensuite les modifications.';
+$string['logocolours_light'] = 'Ce logo est clair, fait pour un fond coloré : il est montré ici sur un fond foncé. Mettez-le plutôt dans le champ du logo pour l\'en-tête en couleur, et ici la version en couleurs du logo, pour les fonds clairs, si vous en avez une.';
 $string['logocolours_none'] = 'Téléversez un logo ci-dessus : ses couleurs principales sont proposées ici dès qu\'il est téléversé.';
 $string['logocolours_use'] = 'Utiliser la couleur {$a}';
 $string['logomobile'] = 'Logo pour téléphone';

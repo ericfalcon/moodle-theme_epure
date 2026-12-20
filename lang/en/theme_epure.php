@@ -1319,6 +1319,7 @@ $string['logocolours_company_help'] = 'Click a colour to use it as the brand col
 $string['logocolours_company_none'] = 'Add a company logo above: its main colours will be proposed here.';
 $string['logocolours_error'] = 'The colours of this logo could not be read.';
 $string['logocolours_help'] = 'Click a colour to use it, or click a point of the logo to pick its colour. Then save the changes.';
+$string['logocolours_light'] = 'This logo is light, made for a coloured background: it is shown here on a dark background. Put it rather in the field of the logo for the brand-coloured header, and here the version of the logo in colour, for light backgrounds, if you have one.';
 $string['logocolours_none'] = 'Upload a logo above: its main colours are proposed here as soon as it is uploaded.';
 $string['logocolours_use'] = 'Use the colour {$a}';
 $string['logomobile'] = 'Logo for phones';

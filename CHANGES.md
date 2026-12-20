@@ -1,12 +1,14 @@
 # Changes
 
-## 1.59.2 — the Moodle app: the size of the text of the iPhone, the audio players; the page Vocabulary on MySQL and MariaDB
+## 1.59.2 — the Moodle app: the size of the text of the iPhone, the audio players; the page Vocabulary on MySQL and MariaDB; the white logos
 
 With the setting « Moodle app in the colours of the brand »:
 
 - The size of the text chosen in the settings of an iPhone or an iPad (Dynamic Type) was ignored by the Moodle app, which applied its own setting only (MOBILE-4586). The text of the app now takes both, between 80 % and 200 % of the size by default.
 - On iOS, the size of the text chosen in « Aa » replaced the size of the text of the settings of the app; they now add up.
 - The players of audio files that the app draws itself (an activity URL that points to an audio file, the recorder of an audio answer) keep the width of the system, small on iOS (MOBILE-4399): they take the width of the page, as the audio files of the texts. iOS keeps the size of its buttons.
+- The white logos, made for a coloured header (often white on a transparent background), disappeared on light backgrounds: in the navigation drawer of phones, in the card of the company of the IOMAD dashboard. Such a logo is now recognised by its pixels and put on the brand colour, darkened to read. In « Colours of the logo », under the brand colour, it shows on a dark background, with a message: it belongs rather in the field of the logo for the brand-coloured header, and the logo in colour in its place.
+- The logo of the navigation drawer of phones kept the size of its file: a large company logo overflowed the drawer and covered its first links. It no longer exceeds the height of the header.
 - The page Vocabulary of Épure (Site administration › Appearance › Épure › Vocabulary) failed with an error of the database (« Illegal mix of collations ») on MySQL and MariaDB when the tables of the site do not all have the same collation, as after a migration of the database: the table of the theme takes the collation of the site, those of Moodle kept their own. Removing the vocabulary failed the same way. The texts of the two tables are now compared whatever their collations. The vocabulary of a company, set in its form, was not affected.
 - No new setting.
 
