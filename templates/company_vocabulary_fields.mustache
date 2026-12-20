@@ -35,6 +35,7 @@
     * logintexts - texts of the login page: name, label, value, multiline, placeholder (value of the site)
     * footer - footer fields of the company: name, label, value, multiline, placeholder (value of the site)
     * a11ystatement - the own accessibility statement of an existing company: url of its guided form, status
+    * cssreport - the check of the contrast of the header painted by the saved custom CSS of the company, plain text
     * logocolours - context of theme_epure/logo_colours
     * guided, setupfield - the form opened as the getting started of the company, and the field that says so
 
@@ -379,5 +380,11 @@
     <section class="epure-company-section" data-epure-company-section="advanced" aria-labelledby="epure-company-section-advanced">
         <h3 class="epure-company-section-title" id="epure-company-section-advanced">{{#str}}companysectionadvanced, theme_epure{{/str}}</h3>
         <p class="epure-company-section-desc">{{#str}}companysectionadvanced_desc, theme_epure{{/str}}</p>
+        {{#cssreport}}
+        <div class="epure-company-cssreport small" data-epure-company-slot="cssreport">
+            <p class="mb-1">{{cssreport}}</p>
+            <p class="mb-0 text-muted">{{#str}}customheadercsssaved, theme_epure{{/str}}</p>
+        </div>
+        {{/cssreport}}
     </section>
 </div>

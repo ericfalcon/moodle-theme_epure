@@ -191,15 +191,17 @@ class custom_header {
      * What the setting of the custom SCSS says of the header: the colours found, the text chosen and the contrast it
      * reaches, with a warning below 4.5:1.
      *
-     * @param string $scss Custom SCSS.
+     * @param string $scss Custom SCSS, or the custom CSS of an IOMAD company.
+     * @param bool $company Whether it is the custom CSS of a company: the texts then speak of this CSS.
      * @return string Plain text, empty without such a rule.
      */
-    public static function report(string $scss): string {
+    public static function report(string $scss, bool $company = false): string {
+        $prefix = $company ? 'customheadercss' : 'customheader';
         $lines = [];
         foreach (self::rules($scss) as $rule) {
             if ($rule['unsure']) {
                 // A background the theme cannot know for sure: a partial check, never a promise of contrast.
-                $lines[] = get_string('customheaderpartial', 'theme_epure', (object) [
+                $lines[] = get_string($prefix . 'partial', 'theme_epure', (object) [
                     'selector' => $rule['selector'],
                     'reasons' => implode(', ', array_map(fn($reason) => get_string(
                         'customheader_' . $reason,
@@ -219,7 +221,7 @@ class custom_header {
                 'contrast' => format_float($best['contrast'], 1),
             ];
             $lines[] = get_string(
-                $best['contrast'] >= palette::AA_TEXT ? 'customheaderok' : 'customheaderlow',
+                $prefix . ($best['contrast'] >= palette::AA_TEXT ? 'ok' : 'low'),
                 'theme_epure',
                 $a
             );

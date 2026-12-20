@@ -77,6 +77,23 @@ final class custom_header_test extends \advanced_testcase {
     }
 
     /**
+     * The custom CSS of a company gets the same check, in texts that speak of this CSS.
+     */
+    public function test_report_company(): void {
+        $css = '.navbar { background: linear-gradient(90deg, #43ABB1, #B1C800) !important; }';
+        $report = custom_header::report($css, true);
+        $this->assertStringContainsString('#43ABB1 → #B1C800', $report);
+        $this->assertSame(get_string('customheadercssok', 'theme_epure', (object) ['selector' => '.navbar',
+            'colours' => '#43ABB1 → #B1C800', 'text' => get_string('customheaderdark', 'theme_epure'),
+            'contrast' => format_float(palette::on_stops(['#43ABB1', '#B1C800'])['contrast'], 1)]), $report);
+        $this->assertStringStartsWith(
+            get_string('customheadercsspartial', 'theme_epure', (object) ['selector' => '.navbar',
+                'reasons' => get_string('customheader_variable', 'theme_epure')]),
+            custom_header::report('.navbar { background: var(--x); }', true)
+        );
+    }
+
+    /**
      * A background the theme cannot know for sure (transparent, a variable, a nested rule) gives a partial check, never a
      * contrast; the opaque colours read still adapt the text.
      */
