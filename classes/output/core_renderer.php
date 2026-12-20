@@ -214,6 +214,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
         }
         // Focus never hidden under the bars fixed at the top and at the bottom of the screen.
         $this->page->requires->js_call_amd('theme_epure/focus_clear', 'init');
+        // Light logos, made for a coloured header, put on the brand colour where the background is light.
+        $this->page->requires->js_call_amd('theme_epure/light_logos', 'init');
         $this->aria_repair();
         // The course index scrolls the page back to itself when its drawer does not scroll on its own (styles turned off).
         $this->page->requires->js_call_amd('theme_epure/courseindex_scroll', 'init');
@@ -561,6 +563,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
         }
         if ($this->company_logo_url(['logocompact', 'logo']) || \theme_epure\logos::url('logomobile')) {
             $classes[] = 'epure-has-mobilelogo';
+        }
+        // A header painted by the custom CSS of the IOMAD company: its text and its icons in the colour that reads on it.
+        if ($on = \theme_epure\custom_header::company_on(\theme_epure\company_style::current_company())) {
+            $classes[] = 'epure-header-custom-' . $on;
         }
         if (\theme_epure\company_style::choice('mobileblocks') === 'hidden') {
             $classes[] = 'epure-mobile-noblocks';

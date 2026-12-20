@@ -148,8 +148,9 @@ class manager {
             $rows = $DB->get_recordset_sql(
                 "SELECT s.id, s.local, v.value
                    FROM {theme_epure_vocab} v
-                   JOIN {tool_customlang_components} c ON c.name = v.component
-                   JOIN {tool_customlang} s ON s.componentid = c.id AND s.stringid = v.stringid AND s.lang = v.lang
+                   JOIN {tool_customlang_components} c ON " . self::same('c.name', 'v.component') . "
+                   JOIN {tool_customlang} s ON s.componentid = c.id AND " . self::same('s.stringid', 'v.stringid') . "
+                        AND " . self::same('s.lang', 'v.lang') . "
                   WHERE v.lang = ?",
                 [$lang]
             );
@@ -192,6 +193,19 @@ class manager {
     }
 
     /**
+     * Two text columns of different tables are equal, whatever their collations: on MySQL and MariaDB, the table of the
+     * theme can have the collation of the site while those of Moodle kept an older one (« Illegal mix of collations »).
+     *
+     * @param string $a First column.
+     * @param string $b Second column.
+     * @return string SQL condition.
+     */
+    private static function same(string $a, string $b): string {
+        global $DB;
+        return $DB->sql_equal($a, $b);
+    }
+
+    /**
      * Examples of rewritten strings, taken among the most visible ones.
      *
      * @param string $lang Language.
@@ -208,8 +222,8 @@ class manager {
         $records = $DB->get_records_sql(
             "SELECT v.id, v.value, s.master, s.original, v.stringid
                FROM {theme_epure_vocab} v
-               JOIN {tool_customlang_components} c ON c.name = v.component
-               JOIN {tool_customlang} s ON s.componentid = c.id AND s.stringid = v.stringid AND s.lang = ?
+               JOIN {tool_customlang_components} c ON " . self::same('c.name', 'v.component') . "
+               JOIN {tool_customlang} s ON s.componentid = c.id AND " . self::same('s.stringid', 'v.stringid') . " AND s.lang = ?
               WHERE v.lang = ? AND v.stringid $insql
            ORDER BY v.component, v.stringid",
             $params

@@ -358,3 +358,30 @@ body.epure-header-brand .navbar.fixed-top .divider {
         }
     }
 }
+
+// The logo of the navigation drawer of phones: no larger than the header it repeats; Boost leaves it at the size of
+// the file, which a large company logo overflows.
+.drawer-primary .drawerheader .logo {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(#{$navbar-height} - 1rem);
+    object-fit: contain;
+}
+
+// A light logo, made for a coloured header, on a light background: on the brand colour, darkened to read
+// (theme_epure/light_logos).
+.epure-logo-light {
+    padding: .25rem .5rem;
+    background-color: var(--epure-brand-text);
+    border-radius: var(--epure-radius-sm);
+}
+
+// A header painted by the custom CSS of an IOMAD company: its text and its icons in the colour that reads on it, chosen
+// by theme_epure\custom_header::company_on. It wins over the colours of the light, brand and gradient headers.
+body.epure-header-custom-light .navbar.fixed-top {
+    @include epure-header-text(#fff, true);
+}
+
+body.epure-header-custom-dark .navbar.fixed-top {
+    @include epure-header-text(#111418, false);
+}

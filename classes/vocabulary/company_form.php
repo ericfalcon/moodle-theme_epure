@@ -191,6 +191,8 @@ class company_form {
         // The status of the own accessibility statement of the company.
         $a11ystatus = \theme_epure\accessibility_statement::status($companyid) ?? 'unpublished';
         return [
+            // What the saved custom CSS of the company does to the header, under IOMAD's field of the custom CSS.
+            'cssreport' => self::css_report($companyid),
             // The palette of the colours of the company, in a live preview that follows them before they are saved.
             'palettelive' => \theme_epure\admin\palette_preview::live(
                 'epure-palette-live',
@@ -269,6 +271,22 @@ class company_form {
     protected static function posted(string $name, string $default): string {
         // The text of the footer is written in the editor: in HTML, cleaned when shown.
         return trim(optional_param(self::PREFIX . $name, $default, $name === 'footertext' ? PARAM_RAW : PARAM_TEXT));
+    }
+
+    /**
+     * The check of the contrast of the header painted by the saved custom CSS of the company.
+     *
+     * @param int $companyid Company edited, 0 for a new company.
+     * @return string Plain text, empty when there is nothing to check.
+     */
+    protected static function css_report(int $companyid): string {
+        // The theme does not add the custom CSS of the companies: then it paints nothing.
+        if (get_config('theme_epure', 'iomadcompanycss') === '0') {
+            return '';
+        }
+        // The table of the companies, whose name changed in IOMAD 5.1.
+        $css = (string) (\theme_epure\iomad::company($companyid)->customcss ?? '');
+        return $css === '' ? '' : \theme_epure\custom_header::report($css, true);
     }
 
     /** @var array Options of the file area of the logo for the brand-coloured header. */

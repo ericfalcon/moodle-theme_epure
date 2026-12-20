@@ -72,6 +72,35 @@
     }
 }
 
+// On phones, the repositories above the files take the height that Moodle keeps for the files (452 px, with them on
+// the side): the bottom of the window, with the button « Upload this file », went below the screen, and only the area
+// of the files scrolled, with nothing to show it. The whole window scrolls instead, the files at their height; the field
+// of the file no longer widens the form beyond the screen.
+@include media-breakpoint-down(md) {
+    .moodle-dialogue-base .moodle-dialogue.filepicker .moodle-dialogue-wrap {
+        overflow-y: auto;
+    }
+
+    .file-picker .fp-repo-items {
+        overflow: visible;
+    }
+
+    .file-picker .fp-content {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .file-picker .fp-upload-form,
+    .file-picker .fp-upload-form .fp-content-center {
+        display: block;
+    }
+
+    .file-picker .fp-upload-form input[type="file"] {
+        max-width: 100%;
+    }
+}
+
 // Area of the files, in the picker and in the forms.
 .file-picker .fp-repo-items {
     overflow: hidden;
