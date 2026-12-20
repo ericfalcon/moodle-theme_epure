@@ -280,12 +280,12 @@ class company_form {
      * @return string Plain text, empty when there is nothing to check.
      */
     protected static function css_report(int $companyid): string {
-        global $DB;
         // The theme does not add the custom CSS of the companies: then it paints nothing.
-        if (!$companyid || get_config('theme_epure', 'iomadcompanycss') === '0') {
+        if (get_config('theme_epure', 'iomadcompanycss') === '0') {
             return '';
         }
-        $css = (string) $DB->get_field('company', 'customcss', ['id' => $companyid]);
+        // The table of the companies, whose name changed in IOMAD 5.1.
+        $css = (string) (\theme_epure\iomad::company($companyid)->customcss ?? '');
         return $css === '' ? '' : \theme_epure\custom_header::report($css, true);
     }
 
