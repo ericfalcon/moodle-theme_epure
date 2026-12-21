@@ -1,9 +1,10 @@
 # Changes
 
-## 1.59.3 — a company in Épure on a site in another theme; the white logos in the menu of the companies
+## 1.59.3 — a company in Épure on a site in another theme; the white logos in the menu of the companies; the menu of the header on one line
 
 - IOMAD: a company can use Épure while the site and the other companies keep another theme, IOMAD Boost for example. The settings of Épure of the site still apply to it: they give the values of the fields left to « As the site » in the form of the company, and the settings this form does not offer (the density, the « Aa » button, the default font, the custom SCSS, the Moodle app, the installable web app, the accessibility statement of the site…). Nothing said so, and a site that had never opened the settings of Épure gave its company values it had not chosen. The form of the company now says so when the site does not use Épure, with a link to the settings of Épure of the site for its administrators, and asks the others to see the administrator of the site.
 - IOMAD: the menu of the companies in the header showed the logo of the company on a white backing, made for a logo in colour: a white logo, made for a coloured header, became a white rectangle; the logos of the other companies in the menu disappeared on its white background. A light logo is now recognised there too and put on the brand colour, darkened to read, and the logos of the menu keep the height of a line.
+- The main menu of the header could run on two lines when the header filled after the page had loaded (a logo of a company loaded later, in the menu of the companies of IOMAD): its last link, « IOMAD dashboard » for example, went below the header, fixed over the page while it scrolled. Moodle moves the links that do not fit into « More » when the page loads and when the window is resized only; it is now asked again as soon as the menu runs on two lines.
 - No new setting.
 
 ## 1.59.2 — the Moodle app: the size of the text of the iPhone, the audio players; the page Vocabulary on MySQL and MariaDB; the white logos; the file picker on phones; the header of the custom CSS of a company
