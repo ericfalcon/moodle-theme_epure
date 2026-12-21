@@ -94,3 +94,47 @@
 .modchooser .optionsummary .activitychooser-option-details .modchooser-detail:not(:last-child):not(:only-child) {
     border-bottom-color: var(--epure-border);
 }
+
+// The choosers of Moodle in a YUI window (the type of a new question, from the question bank and from a quiz): Moodle
+// centres the window before its list of types is shown, then leaves it where it is. The window, taller by then, ran
+// below the screen, its buttons out of reach, and the page cannot be scrolled while it is open. It stays centred in the
+// screen, whatever its height; on phones, Moodle shows it full screen.
+.moodle-dialogue.chooserdialogue:not(.moodle-dialogue-fullscreen) {
+    position: fixed !important; // stylelint-disable-line declaration-no-important
+    top: 50% !important; // stylelint-disable-line declaration-no-important
+    transform: translateY(-50%);
+}
+
+// On phones, the window takes the whole screen, but its list of types kept its full height and pushed the buttons below
+// the screen. The list scrolls in the room left between the title and the buttons.
+.moodle-dialogue.chooserdialogue.moodle-dialogue-fullscreen {
+    .moodle-dialogue-wrap {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh; // stylelint-disable-line declaration-block-no-duplicate-properties
+    }
+
+    .moodle-dialogue-bd,
+    .choosercontainer,
+    .choosercontainer > div,
+    .choosercontainer form,
+    .options {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .moodle-dialogue-hd,
+    .instruction,
+    .submitbuttons {
+        flex: 0 0 auto;
+    }
+
+    .alloptions {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none !important; // stylelint-disable-line declaration-no-important
+    }
+}
