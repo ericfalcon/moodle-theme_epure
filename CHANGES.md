@@ -1,5 +1,10 @@
 # Changes
 
+## 1.59.4 — the window to choose the type of a new question, whole on the screen
+
+- The window to choose the type of a new question (from the question bank, from a quiz) ran below the screen, its buttons « Add » and « Cancel » out of reach, and the page cannot be scrolled while it is open: Moodle centres the window before its list of types is shown, then leaves it where it is, taller by then. Boost has it too. The window now stays centred in the screen, whatever its height. On phones, where Moodle shows it full screen, the list of types kept its full height and pushed the buttons below the screen: the list now scrolls between the title and the buttons.
+- No new setting.
+
 ## 1.59.3 — a company in Épure on a site in another theme; the white logos in the menu of the companies; the menu of the header on one line
 
 - IOMAD: a company can use Épure while the site and the other companies keep another theme, IOMAD Boost for example. The settings of Épure of the site still apply to it: they give the values of the fields left to « As the site » in the form of the company, and the settings this form does not offer (the density, the « Aa » button, the default font, the custom SCSS, the Moodle app, the installable web app, the accessibility statement of the site…). Nothing said so, and a site that had never opened the settings of Épure gave its company values it had not chosen. The form of the company now says so when the site does not use Épure, with a link to the settings of Épure of the site for its administrators, and asks the others to see the administrator of the site.
