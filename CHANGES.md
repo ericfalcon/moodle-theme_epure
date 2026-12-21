@@ -1,5 +1,10 @@
 # Changes
 
+## 1.59.3 — a company in Épure on a site in another theme
+
+- IOMAD: a company can use Épure while the site and the other companies keep another theme, IOMAD Boost for example. The settings of Épure of the site still apply to it: they give the values of the fields left to « As the site » in the form of the company, and the settings this form does not offer (the density, the « Aa » button, the default font, the custom SCSS, the Moodle app, the installable web app, the accessibility statement of the site…). Nothing said so, and a site that had never opened the settings of Épure gave its company values it had not chosen. The form of the company now says so when the site does not use Épure, with a link to the settings of Épure of the site for its administrators, and asks the others to see the administrator of the site.
+- No new setting.
+
 ## 1.59.2 — the Moodle app: the size of the text of the iPhone, the audio players; the page Vocabulary on MySQL and MariaDB; the white logos; the file picker on phones; the header of the custom CSS of a company
 
 With the setting « Moodle app in the colours of the brand »:
