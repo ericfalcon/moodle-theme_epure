@@ -38,6 +38,15 @@ Si l'entreprise choisit un autre thème qu'Épure, il ne reste rien d'Épure : l
 
 Une entreprise peut choisir Épure quel que soit le thème du site : même si le site utilise Iomad, les réglages d'Épure apparaissent dans le formulaire dès qu'Épure est choisi pour l'entreprise.
 
+### Une entreprise en Épure sur un site dans un autre thème
+
+Le site et les autres entreprises peuvent garder un autre thème, Iomad Boost par exemple, pendant qu'une entreprise passe en Épure. Les **réglages d'Épure du site** (Administration du site › Présentation › Épure) s'appliquent pourtant à cette entreprise, même si aucune page du site n'utilise Épure :
+
+- ils donnent la valeur de tous les champs de la fiche de l'entreprise laissés sur « Comme le site » ;
+- ils règlent seuls ce que la fiche ne propose pas : la densité, le bouton « Aa » et la police par défaut, le SCSS personnalisé, l'application Moodle et l'application web installable, la déclaration d'accessibilité du site, le CSS personnalisé des entreprises, « Toutes les entreprises dans Mes cours », entre autres.
+
+Sur un site qui n'a jamais ouvert ces réglages, l'entreprise part donc de valeurs que personne n'a choisies. Avant de passer une entreprise en Épure, ouvrez les réglages d'Épure du site, passez leurs onglets (Identité, Navigation, Cours, Apparence, Mobile, Page de connexion, Pied de page, Réglages avancés) et enregistrez-les ; puis réglez l'entreprise dans sa fiche. Les utilisateurs du site et des autres entreprises n'en voient rien : ces réglages ne servent qu'aux pages en Épure.
+
 Le changement de thème s'applique dès la page suivante aux utilisateurs de l'entreprise déjà connectés (Moodle gardait sinon l'ancien thème jusqu'à leur prochaine connexion). Les pages prennent le thème de l'entreprise sélectionnée, y compris pour un administrateur : en choisissant une entreprise dans IOMAD, il voit les pages comme ses utilisateurs, dans son thème ; sans entreprise sélectionnée, c'est le thème du site.
 
 Les réglages propres à Épure :
