@@ -63,6 +63,12 @@
         background: #fff;
         border-radius: var(--epure-radius);
     }
+
+    // A light logo, made for a coloured background, would vanish on the white backing: on the brand colour, darkened to
+    // read (theme_epure/light_logos).
+    &.has-backing.epure-logo-light {
+        background: var(--epure-brand-text);
+    }
 }
 
 .epure-login-message {
