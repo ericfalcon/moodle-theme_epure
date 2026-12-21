@@ -35,6 +35,7 @@
     * logintexts - texts of the login page: name, label, value, multiline, placeholder (value of the site)
     * footer - footer fields of the company: name, label, value, multiline, placeholder (value of the site)
     * a11ystatement - the own accessibility statement of an existing company: url of its guided form, status
+    * sitenotepure - when the site does not use Épure: url of the settings of Épure of the site, for who can change them
     * cssreport - the check of the contrast of the header painted by the saved custom CSS of the company, plain text
     * logocolours - context of theme_epure/logo_colours
     * guided, setupfield - the form opened as the getting started of the company, and the field that says so
@@ -69,6 +70,13 @@
     <section class="epure-company-section" data-epure-company-section="theme" aria-labelledby="epure-company-section-theme">
         <h3 class="epure-company-section-title" id="epure-company-section-theme">{{#str}}companysectiontheme, theme_epure{{/str}}</h3>
         <p class="epure-company-section-desc">{{#str}}companysectiontheme_desc, theme_epure{{/str}}</p>
+        {{#sitenotepure}}
+        <div class="alert alert-info epure-company-sitenote">
+            <p class="mb-1">{{#str}}companysitenotepure, theme_epure{{/str}}</p>
+            {{#url}}<a href="{{url}}">{{#str}}companysitenotepure_link, theme_epure{{/str}}</a>{{/url}}
+            {{^url}}<p class="mb-0">{{#str}}companysitenotepure_admin, theme_epure{{/str}}</p>{{/url}}
+        </div>
+        {{/sitenotepure}}
     </section>
     <section class="epure-company-section" data-epure-company-section="brand" aria-labelledby="epure-company-section-brand">
         <h3 class="epure-company-section-title" id="epure-company-section-brand">{{#str}}settingsbrand, theme_epure{{/str}}</h3>

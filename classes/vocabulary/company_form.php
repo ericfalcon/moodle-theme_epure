@@ -193,6 +193,8 @@ class company_form {
         return [
             // What the saved custom CSS of the company does to the header, under IOMAD's field of the custom CSS.
             'cssreport' => self::css_report($companyid),
+            // A site in another theme: its settings of Épure still apply to a company in Épure.
+            'sitenotepure' => self::site_note(),
             // The palette of the colours of the company, in a live preview that follows them before they are saved.
             'palettelive' => \theme_epure\admin\palette_preview::live(
                 'epure-palette-live',
@@ -271,6 +273,23 @@ class company_form {
     protected static function posted(string $name, string $default): string {
         // The text of the footer is written in the editor: in HTML, cleaned when shown.
         return trim(optional_param(self::PREFIX . $name, $default, $name === 'footertext' ? PARAM_RAW : PARAM_TEXT));
+    }
+
+    /**
+     * The note shown when the site does not use Épure: its settings of Épure still give the values of the fields left
+     * to the site, and those this form does not offer.
+     *
+     * @return array|null The address of the settings of Épure of the site, empty for who cannot change them; null when
+     *     the site uses Épure.
+     */
+    protected static function site_note(): ?array {
+        global $CFG;
+        if (\theme_epure\theme_use::is_epure($CFG->theme ?? '')) {
+            return null;
+        }
+        $url = has_capability('moodle/site:config', \context_system::instance())
+            ? (new \moodle_url('/admin/settings.php', ['section' => 'themesettingepure']))->out(false) : '';
+        return ['url' => $url];
     }
 
     /**

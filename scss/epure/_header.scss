@@ -200,6 +200,20 @@ body.epure-header-brand .navbar.fixed-top .companymenu .companybutton img {
     border-radius: var(--epure-radius-sm);
 }
 
+// A light logo, made for a coloured header, would vanish on the white backing: it keeps the brand colour, darkened to
+// read (theme_epure/light_logos).
+body.epure-header-brand .navbar.fixed-top .companymenu .companybutton img.epure-logo-light {
+    background: var(--epure-brand-text);
+}
+
+// The logos of the other companies in the menu: at the height of a line, whatever the size of their file.
+.navbar.fixed-top .companymenu .dropdown-item img {
+    width: auto;
+    max-height: 1.75rem;
+    margin-right: .375rem;
+    vertical-align: middle;
+}
+
 // Boost paints hovered and focused header items light grey, which hides light text.
 // The brand colour is darkened instead (or lightened under dark text), which keeps
 // or raises the contrast of the text.

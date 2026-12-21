@@ -216,6 +216,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
         $this->page->requires->js_call_amd('theme_epure/focus_clear', 'init');
         // Light logos, made for a coloured header, put on the brand colour where the background is light.
         $this->page->requires->js_call_amd('theme_epure/light_logos', 'init');
+        // The main menu of the header on one line, when what the header shows after the page takes its room.
+        $this->page->requires->js_call_amd('theme_epure/menu_fit', 'init');
         $this->aria_repair();
         // The course index scrolls the page back to itself when its drawer does not scroll on its own (styles turned off).
         $this->page->requires->js_call_amd('theme_epure/courseindex_scroll', 'init');

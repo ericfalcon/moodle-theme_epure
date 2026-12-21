@@ -23,8 +23,11 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/** @var {string} Logos shown on a light background. */
-const LOGOS = '.drawer-primary .drawerheader .logo, .epure-iomad-company-logo';
+/**
+ * @var {string} Logos shown on a light background: the drawer of phones, the card and the menu of the companies, the
+ * white backing of the login page.
+ */
+const LOGOS = '.drawer-primary .drawerheader .logo, .epure-iomad-company-logo, .companymenu img, .epure-login-logo.has-backing';
 
 /** @var {number} Size of the sample, in pixels. */
 const SAMPLE_SIZE = 64;
