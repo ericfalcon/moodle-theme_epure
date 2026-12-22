@@ -234,6 +234,23 @@ body:has(.epure-longform-actions) #page.drawers {
     .navbar.fixed-top .editmode-switch-form {
         margin-left: .25rem;
     }
+
+    // Its buttons keep their size, 28 px wide at least (WCAG 2.5.8), closer together; the logo gives way to them, down
+    // to nothing if it must. Else, with a logo, the user menu went past the edge of the screen (WCAG 1.4.10), at the
+    // size of text of the browser and more so with a larger one in « Aa ».
+    .navbar.fixed-top #usernavigation {
+        flex-shrink: 0;
+
+        .nav-link,
+        .usermenu .dropdown-toggle {
+            padding-right: .25rem;
+            padding-left: .25rem;
+        }
+    }
+
+    body.epure-has-mobilelogo .navbar .navbar-brand {
+        min-width: 0;
+    }
 }
 
 // On phones, the header keeps room for the user menu and the switch of the edit mode, whatever the plugins add to
@@ -318,4 +335,67 @@ body:has(.epure-longform-actions) #page.drawers {
 [data-fieldtype="date_selector"],
 [data-fieldtype="date_time_selector"] {
     row-gap: .5rem;
+}
+
+// From 150 % of « Aa » on phones, at 320 pixels, nothing goes past the edge of the screen (WCAG 1.4.10 with 1.4.4): a long
+// word (a heading of a form, the name of a section or of a category) breaks where it must, so that the boxes around it
+// narrow; the texts that Moodle keeps on one line, or cuts with « … » (the timeline of the dashboard, the buttons), go on
+// several lines, whole.
+@media (max-width: 575.98px) {
+    html.epure-a11y-text-150,
+    html.epure-a11y-text-175,
+    html.epure-a11y-text-200 {
+        // On every element: Moodle and Bootstrap give many of them overflow-wrap: break-word, which does not let a box
+        // narrow below its longest word.
+        #page,
+        #page * {
+            overflow-wrap: anywhere;
+        }
+
+        #page .text-truncate,
+        #page .text-nowrap,
+        #page .nowrap,
+        #page .input-group-text,
+        #page .btn {
+            overflow: visible;
+            white-space: normal !important; // stylelint-disable-line declaration-no-important
+            text-overflow: clip;
+        }
+
+        // The button of an event of the timeline, under its name rather than past the room of its date.
+        .block_timeline .event-action {
+            padding-left: 0;
+        }
+
+        // Rows of buttons, of a list and its button, of a name and its date: they go on two lines.
+        .discussion-nav,
+        .discussion-nav .d-flex,
+        [data-for="course-linear-navigation-footer"],
+        .block_timeline .timeline-event-list-item .d-flex,
+        .epure-summary-activities > li,
+        #course-category-listings .pair-value > .d-flex,
+        .epure-a11yguide-save,
+        #page-mod-quiz-edit .slot span.actions {
+            flex-wrap: wrap;
+        }
+
+        // The label before a field in a group (the choice of the text format of the question bank in Moodle 4.5).
+        .input-group > .input-group-prepend {
+            min-width: 0;
+        }
+
+        // The actions of a question of a test (Moodle 4.5): preview, mark, delete, beside the question on one line.
+        #page-mod-quiz-edit .slot span.actions {
+            min-width: 0;
+            white-space: normal;
+        }
+
+        // The fields with suggestions (the filters of the question bank in Moodle 4.5, whose script gives them a minimum
+        // width of 17 characters in their style attribute), no wider than the screen.
+        .form-autocomplete-input,
+        .form-autocomplete-input input.form-control {
+            min-width: 0 !important; // stylelint-disable-line declaration-no-important
+            max-width: 100%;
+        }
+    }
 }

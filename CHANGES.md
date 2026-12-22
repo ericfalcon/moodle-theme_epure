@@ -1,5 +1,22 @@
 # Changes
 
+## 1.59.6 — phones of 320 pixels with a large text; the login with a password filled in early; the reference pre-audit of December
+
+A new pre-audit of reference (RGAA 4.1.2, WCAG 2.2 AA), on Moodle 4.5 and 5.3, found what follows.
+
+- The checks on phones of the continuous pre-audit ran wider than they said: Chrome, in the window of Selenium, does not narrow below about 500 pixels, so the pages « at 390 and 320 pixels » were measured at 500 (the reference images of the visual regression on phones were 500 pixels wide). Below the width of the window, the tests now set the width of the page with the tools of Chrome for developers, as a phone, and check it; where a browser cannot (Firefox), the phone is not measured rather than measured wider. The pages are now measured at 390 and 320 pixels, and with the text at 200 % at 320 pixels.
+- Measured so, at 320 pixels: with a logo, the header put the user menu past the edge of the screen. Its buttons are now closer together (28 pixels wide at least) and the logo gives way to them.
+- From 150 % of « Aa » on a phone, many pages scrolled across (WCAG 1.4.10): the headings of the sections of the forms (« Appearance », « Competencies »), the names of the sections of a course, the categories of the catalogue, the timeline of the dashboard, the navigation between the discussions of a forum, the dates of My summary, the buttons « Move » of the management of courses, the actions of the questions of a test and the filters of the question bank (Moodle 4.5). A long word now breaks where it must, the texts that Moodle keeps on one line or cuts with « … » go on several lines, whole, and these rows go on two lines.
+- The bar of the guide « Accessibility of the course » with its buttons « Save » and « Cancel » went 8 pixels past the screen of a phone: it stays within the margins of the page.
+- The login: Moodle draws the password field again, with its button that shows the password, from its HTML, without its value. What was typed while the page was loading, or what a password manager had filled in, was lost, and the login failed with an empty password. Boost has it too, in Moodle 4.5 to 6.0. The value is now kept.
+- The file pickers: the list « Choose licence » had the same identifier in every file manager of a page (RGAA 8.2): from the second file manager, it had no label for screen readers, and its label led to the list of the first one. Boost has it too. Each list now has its own identifier, and its label points to it.
+- The screen of grading of an assignment had no heading of level 1 (RGAA 9.1). Boost has it too. It now has one for screen readers: « Grading: » and the name of the assignment.
+- The guide « Accessibility of the course »: the three choices to mark a table (header, layout, as it is) were 13 pixels wide in Moodle 4.5, too close to each other (WCAG 2.5.8). They are 24 pixels wide, as the other boxes of the guide.
+- The row of the previous and next sections on phones (Section tabs): a long name was cut with « … ». It now goes on several lines, whole, and the room kept for the bar follows its height.
+- Section tabs 1.4.6 gives its active tab the colours of the selection of the system in the Windows contrast themes; in dark mode, a rule of Épure gave it its own text colour back, over them. It no longer applies in these themes.
+- The demo (demo/setup.php, not in the plugin): on a phone with a large text in « Aa », its banner, fixed at the top, covered half of the screen. It now scrolls with the page there.
+- No new setting.
+
 ## 1.59.5 — the management dashboard: the short name, the category and the campus of the courses
 
 - The management dashboard (Site administration › Reports, or the dashboard of an IOMAD company): two courses of the same name, two categories of the same name (« Bloc 2 » in each campus, for example) could not be told apart in its tables. The courses most followed and the courses with the lowest scores of accessibility now show the short name before the name of the course, and the path of its category (« Campus Albi / Bloc 2 »); the categories with the lowest scores, their path. With IOMAD, on the dashboard of the whole platform, a column gives the company of each course and of each category (the campus): the word of the vocabulary of the site is used for it. The download of the accessibility of the courses has the short name too, and the company on the whole platform of IOMAD.

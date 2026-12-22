@@ -84,7 +84,7 @@ Feature: The course formats of other plugins with the Épure theme
     And the following "course enrolments" exist:
       | user     | course | role    |
       | learner1 | C1     | student |
-    And I change viewport size to "390x900"
+    And the page of Epure is 390 pixels wide
     When I log in as "learner1"
     And I am on "Course steps" course homepage
     Then ".epure-mobilenav-next" "css_element" should be visible
@@ -97,7 +97,7 @@ Feature: The course formats of other plugins with the Épure theme
     And ".epure-mobilenav-next" "css_element" should be visible
     And "#region-main .gnav" "css_element" should not be visible
     # On a computer, the bar of the format is there, the row of Épure is not.
-    And I change viewport size to "1300x900"
+    And the page of Epure is 1300 pixels wide
     And I reload the page
     And "#region-main .gnav" "css_element" should be visible
     And ".epure-mobilenav-next" "css_element" should not be visible

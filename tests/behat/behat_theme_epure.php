@@ -206,7 +206,10 @@ class behat_theme_epure extends behat_base {
         foreach ($data->getHash() as $row) {
             $path = $this->epure_path($row['path']);
             foreach ($displays as $label => [$width, $scheme]) {
-                $this->getSession()->resizeWindow($width, 900);
+                if (!$this->set_page_width($width)) {
+                    // A phone this browser does not show (Firefox): not measured, rather than measured wider.
+                    continue;
+                }
                 $this->getSession()->visit($this->locate_path($path));
                 $this->wait_for_pending_js();
                 // The editors (TinyMCE) ready: their status bar gets its roles once the editor is drawn.
@@ -283,7 +286,7 @@ class behat_theme_epure extends behat_base {
                 }
             }
         }
-        $this->getSession()->resizeWindow(1366, 900);
+        $this->set_page_width(1366);
         if ($failures) {
             throw new ExpectationException(count($failures) . " failures:\n" . implode("\n", $failures), $this->getSession());
         }
@@ -326,6 +329,56 @@ class behat_theme_epure extends behat_base {
             $this->getSession()->wait(1000);
         }
         throw new ExpectationException('Frames without the display preferences: ' . $missing, $this->getSession());
+    }
+
+    /**
+     * Sets the width of the page, in pixels: that of the window on a computer, that of the screen of a phone below it.
+     *
+     * Chrome, in the window of Selenium, does not narrow below about 500 pixels: a window of 390 or 320 pixels showed a
+     * page of 500. Below the width of the window, the width of the page is set by the tools of Chrome for developers
+     * (Emulation.setDeviceMetricsOverride), as a phone. Where neither can (Firefox), the phone is not measured.
+     *
+     * @param int $width The width of the page, in pixels.
+     * @param int $height The height of the window, in pixels.
+     * @return bool Whether the page has this width (within the border of the window on a computer).
+     */
+    protected function set_page_width(int $width, int $height = 900): bool {
+        $session = $this->getSession();
+        $devtools = null;
+        $driver = $session->getDriver();
+        if (method_exists($driver, 'getWebDriver') && class_exists(\Facebook\WebDriver\Chrome\ChromeDevToolsDriver::class)) {
+            $webdriver = $driver->getWebDriver();
+            if (
+                $webdriver instanceof \Facebook\WebDriver\Remote\RemoteWebDriver
+                    && stripos((string) $webdriver->getCapabilities()->getBrowserName(), 'chrome') !== false
+            ) {
+                $devtools = new \Facebook\WebDriver\Chrome\ChromeDevToolsDriver($webdriver);
+                $devtools->execute('Emulation.clearDeviceMetricsOverride');
+            }
+        }
+        $session->resizeWindow($width, $height);
+        $inner = (int) $session->evaluateScript('return window.innerWidth;');
+        if ($inner > $width + 1 && $devtools) {
+            $devtools->execute(
+                'Emulation.setDeviceMetricsOverride',
+                ['width' => $width, 'height' => $height, 'deviceScaleFactor' => 1, 'mobile' => false]
+            );
+            $inner = (int) $session->evaluateScript('return window.innerWidth;');
+        }
+        // On a computer, the window keeps a border of a few pixels around the page.
+        return $inner <= $width && $inner >= $width - 16;
+    }
+
+    /**
+     * Sets the width of the page, as a phone where the window does not narrow so far ({@see set_page_width()}).
+     *
+     * @Given /^the page of Epure is (?P<width_number>\d+) pixels wide$/
+     * @param int $width The width of the page, in pixels.
+     */
+    public function the_page_of_epure_is_pixels_wide(int $width): void {
+        if (!$this->set_page_width($width)) {
+            throw new SkippedException("This browser does not narrow the page to {$width} pixels.");
+        }
     }
 
     /**
@@ -730,7 +783,7 @@ class behat_theme_epure extends behat_base {
         $failures = [];
         foreach ($data->getHash() as $row) {
             [$scheme, $width] = explode(' ', $row['display']);
-            $this->getSession()->resizeWindow((int) $width, 900);
+            $this->set_page_width((int) $width);
             $this->getSession()->visit($this->locate_path($this->epure_path($row['path'])));
             $this->wait_for_pending_js();
             $mask = implode(', ', array_filter(array_merge(self::VISUAL_MASK, [trim($row['mask'] ?? '')])));
@@ -908,7 +961,9 @@ class behat_theme_epure extends behat_base {
         foreach ($data->getHash() as $row) {
             $path = $this->epure_path($row['path']);
             foreach ([1300, 390] as $width) {
-                $this->getSession()->resizeWindow($width, 900);
+                if (!$this->set_page_width($width)) {
+                    continue;
+                }
                 $this->getSession()->visit($this->locate_path($path));
                 $this->wait_for_pending_js();
                 $count = (int) $this->getSession()->evaluateScript($list);
@@ -949,7 +1004,7 @@ class behat_theme_epure extends behat_base {
                 }
             }
         }
-        $this->getSession()->resizeWindow(1366, 900);
+        $this->set_page_width(1366);
         if ($failures) {
             throw new ExpectationException(count($failures) . " failures:\n" . implode("\n", $failures), $this->getSession());
         }

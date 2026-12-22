@@ -391,9 +391,18 @@ class hook_callbacks {
                 ['class' => 'btn btn-outline-secondary btn-sm epure-grader-back', 'id' => 'epure-grader-back',
                     'title' => format_string($PAGE->course->fullname, true, ['context' => $PAGE->context])]
             ));
+            // Its title of level 1, which Moodle does not give it (RGAA 9.1): the assignment graded, for screen readers.
+            $name = $PAGE->cm ? format_string($PAGE->cm->name, true, ['context' => $PAGE->context]) : '';
+            $hook->add_html(\html_writer::tag(
+                'h1',
+                get_string('gradertitle', 'theme_epure', $name),
+                ['class' => 'visually-hidden', 'id' => 'epure-grader-title']
+            ));
             $PAGE->requires->js_amd_inline("var back = document.getElementById('epure-grader-back'),
+                title = document.getElementById('epure-grader-title'),
                 info = document.querySelector('[data-region=\"assignment-info\"]');
-                if (back && info) { info.prepend(back); }");
+                if (back && info) { info.prepend(back); }
+                if (title && info) { info.prepend(title); }");
             return;
         }
         if (

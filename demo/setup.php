@@ -72,7 +72,8 @@ if (!core_component::get_component_directory('theme_epure') || !is_dir($CFG->dir
 // 5.3 changed them), and the page keeps its height free: a script measures it, again when the text wraps or grows
 // (« Aa »). The elements the keyboard focuses stay clear of it (WCAG 2.4.11). On phones, a shorter text. On a computer,
 // it stays between the course index and the drawer of the blocks when they are open (they would hide its ends). On the
-// login page, the banner is as high as the button « Aa » fixed in its corner, which stays inside it.
+// login page, the banner is as high as the button « Aa » fixed in its corner, which stays inside it. On phones with a
+// large text chosen in « Aa » (150 % and more), it scrolls with the page: fixed, it covered half of the screen.
 $banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { position: fixed; top: 60px; left: 0; right: 0; '
     . 'z-index: 998; } body:not(.pagelayout-login) { padding-top: var(--epure-demo-banner, 0px); } '
     . 'html:has(body:not(.pagelayout-login) .epure-demo-banner) { scroll-padding-top: calc(76px + '
@@ -80,6 +81,9 @@ $banner = '<style>body:not(.pagelayout-login) .epure-demo-banner { position: fix
     . '.epure-demo-banner { left: 285px; } body:has(#page.show-drawer-right) .epure-demo-banner { right: 315px; } }'
     . 'body.pagelayout-login .epure-demo-banner { display: flex; align-items: center; justify-content: center; '
     . 'min-height: 4.25rem; }'
+    . '@media (max-width: 767.98px) { html:is(.epure-a11y-text-150, .epure-a11y-text-175, .epure-a11y-text-200) '
+    . 'body:not(.pagelayout-login) .epure-demo-banner { position: static; margin-top: 60px !important; '
+    . 'padding-right: 1rem !important; } }'
     . '</style>'
     . '<div class="epure-demo-banner alert alert-info text-center m-0 rounded-0" role="note" '
     . 'style="padding: .5rem 4.5rem .5rem 1rem">'
