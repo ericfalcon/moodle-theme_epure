@@ -341,13 +341,13 @@ class accessibility_scores {
         $categories = [];
         $categorycampuses = $showcampus ? iomad::category_companies(array_keys($bycategory)) : [];
         foreach ($bycategory as $id => $records) {
-            $category = \core_course_category::get($id, IGNORE_MISSING, true);
-            if (!$category) {
+            // By its path: several categories often have the same name.
+            $name = management::category_path($id);
+            if ($name === '') {
                 continue;
             }
             $categories[] = [
-                // By its path: several categories often have the same name.
-                'name' => management::category_path($id),
+                'name' => $name,
                 'campus' => $categorycampuses[$id] ?? '',
                 'courses' => count($records),
                 'score' => intdiv(array_sum(array_column($records, 'score')), count($records)),

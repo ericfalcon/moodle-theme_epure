@@ -129,9 +129,13 @@ final class management_test extends \advanced_testcase {
         $this->resetAfterTest();
         $generator = $this->getDataGenerator();
         $companies = [];
+        // Each company with its category, as IOMAD creates them: IOMAD 4.5 writes a debugging message when it filters the
+        // categories and several companies have none.
+        $column = iomad::renamed() ? 'coursecategoryid' : 'category';
         foreach (['Clinique du Parc', 'Hôtel du Lac'] as $name) {
             $companies[] = (int) $DB->insert_record(iomad::table('company'), ['name' => $name,
-                'shortname' => substr(md5($name), 0, 8), 'city' => 'Lyon', 'country' => 'FR']);
+                'shortname' => substr(md5($name), 0, 8), 'city' => 'Lyon', 'country' => 'FR',
+                $column => $generator->create_category(['name' => $name])->id]);
         }
         $course = $generator->create_course(['enablecompletion' => 1, 'fullname' => 'Safety at work']);
         $other = $generator->create_course(['fullname' => 'Hotel course']);
@@ -175,7 +179,6 @@ final class management_test extends \advanced_testcase {
         $parent = $generator->create_category(['name' => 'Clinique']);
         $child = $generator->create_category(['name' => 'Bloc 2', 'parent' => $parent->id]);
         $alone = $generator->create_category(['name' => 'Bloc 2']);
-        $column = iomad::renamed() ? 'coursecategoryid' : 'category';
         $DB->set_field(iomad::table('company'), $column, $parent->id, ['id' => $companies[0]]);
         $categories = iomad::category_companies([$child->id, $parent->id, $alone->id]);
         ksort($categories);

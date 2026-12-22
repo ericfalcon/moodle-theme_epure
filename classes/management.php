@@ -234,15 +234,21 @@ class management {
      * @return string Empty for a category that does not exist any more.
      */
     public static function category_path(int $categoryid): string {
-        $category = \core_course_category::get($categoryid, IGNORE_MISSING, true);
-        if (!$category) {
+        global $DB;
+        // Read in the table, not with core_course_category::get(): IOMAD 4.5 filters the categories there by company,
+        // with a debugging message when several companies have no category.
+        $path = $DB->get_field('course_categories', 'path', ['id' => $categoryid]);
+        if ($path === false) {
             return '';
         }
+        $ids = array_map('intval', array_filter(explode('/', (string) $path)));
+        $records = $DB->get_records_list('course_categories', 'id', $ids, '', 'id, name');
         $names = [];
-        foreach (array_merge($category->get_parents(), [$categoryid]) as $id) {
-            $each = \core_course_category::get((int) $id, IGNORE_MISSING, true);
-            if ($each) {
-                $names[] = format_string($each->name, true, ['context' => $each->get_context(), 'escape' => false]);
+        foreach ($ids as $id) {
+            if (isset($records[$id])) {
+                $context = \context_coursecat::instance($id, IGNORE_MISSING);
+                $options = ['context' => $context ?: \context_system::instance(), 'escape' => false];
+                $names[] = format_string($records[$id]->name, true, $options);
             }
         }
         return implode(' / ', $names);
