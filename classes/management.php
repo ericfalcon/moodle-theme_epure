@@ -174,7 +174,8 @@ class management {
      *
      * @param int $now Time of reference.
      * @param int $companyid IOMAD company: its courses and its users only; 0 for the whole platform.
-     * @return array[] Each with name, url, enrolled, active and completed.
+     * @return array[] Each with shortname, name, campus (the IOMAD companies of the course, on the dashboard of the whole
+     *     platform), category (its path), url, enrolled, active and completed.
      */
     public static function courses(int $now, int $companyid = 0): array {
         global $DB;
@@ -184,7 +185,7 @@ class management {
         [$inactive, $p2] = self::company_users('la.userid', $companyid, 'cu2');
         [$incompleted, $p3] = self::company_users('cc.userid', $companyid, 'cu3');
         $records = $DB->get_records_sql(
-            "SELECT c.id, c.fullname,
+            "SELECT c.id, c.shortname, c.fullname, c.category,
                     (SELECT COUNT(DISTINCT ue.userid) FROM {user_enrolments} ue JOIN {enrol} e ON e.id = ue.enrolid
                       WHERE e.courseid = c.id AND ue.status = 0 AND e.status = 0{$inenrolled}) AS enrolled,
                     (SELECT COUNT(1) FROM {user_lastaccess} la
@@ -202,13 +203,20 @@ class management {
             self::TOP
         );
         $courses = [];
+        // The campus of each course, on the dashboard of the whole platform: the courses of several companies often have
+        // the same name.
+        $campuses = $companyid ? [] : iomad::course_companies(array_keys($records));
         foreach ($records as $record) {
             if (!$record->enrolled && !$record->active) {
                 continue;
             }
             $context = \context_course::instance($record->id);
+            // Not escaped here: the template escapes them, once.
             $courses[] = [
-                'name' => format_string($record->fullname, true, ['context' => $context]),
+                'shortname' => format_string($record->shortname, true, ['context' => $context, 'escape' => false]),
+                'name' => format_string($record->fullname, true, ['context' => $context, 'escape' => false]),
+                'campus' => $campuses[(int) $record->id] ?? '',
+                'category' => self::category_path((int) $record->category),
                 'url' => (new \moodle_url('/course/view.php', ['id' => $record->id]))->out(false),
                 'enrolled' => (int) $record->enrolled,
                 'active' => (int) $record->active,
@@ -216,6 +224,28 @@ class management {
             ];
         }
         return $courses;
+    }
+
+    /**
+     * The path of a category, from the top category, its names not escaped (the templates and the downloads escape
+     * them, once): several categories, and several courses, often have the same name, and the path tells them apart.
+     *
+     * @param int $categoryid Category.
+     * @return string Empty for a category that does not exist any more.
+     */
+    public static function category_path(int $categoryid): string {
+        $category = \core_course_category::get($categoryid, IGNORE_MISSING, true);
+        if (!$category) {
+            return '';
+        }
+        $names = [];
+        foreach (array_merge($category->get_parents(), [$categoryid]) as $id) {
+            $each = \core_course_category::get((int) $id, IGNORE_MISSING, true);
+            if ($each) {
+                $names[] = format_string($each->name, true, ['context' => $each->get_context(), 'escape' => false]);
+            }
+        }
+        return implode(' / ', $names);
     }
 
     /**
@@ -303,7 +333,11 @@ class management {
         }
         $choices = [0 => get_string('management_platform', 'theme_epure')];
         foreach ($DB->get_records(iomad::table('company'), null, 'name ASC', 'id, name') as $company) {
-            $choices[(int) $company->id] = format_string($company->name, true, ['context' => \context_system::instance()]);
+            $choices[(int) $company->id] = format_string(
+                $company->name,
+                true,
+                ['context' => \context_system::instance(), 'escape' => false]
+            );
         }
         return $choices;
     }
@@ -327,13 +361,16 @@ class management {
         }
         return [
             'days' => self::DAYS,
-            'company' => $company ? format_string($company->name, true, ['context' => \context_system::instance()]) : null,
+            'company' => $company
+                ? format_string($company->name, true, ['context' => \context_system::instance(), 'escape' => false]) : null,
             'haschoices' => count($options) > 1,
             'choices' => $options,
             'url' => (new \moodle_url('/theme/epure/management.php'))->out(false),
             'indicators' => self::indicators($now, $companyid),
             'courses' => $courses,
             'hascourses' => !empty($courses),
+            // The campus of the courses, on the dashboard of the whole platform of IOMAD.
+            'showcampus' => !$companyid && iomad::installed(),
             'completion' => self::completion($companyid),
             'nolog' => !self::has_log(),
             // The accessibility of the courses, where its guide is on.
