@@ -1,5 +1,11 @@
 # Changes
 
+## 1.59.5 — the management dashboard: the short name, the category and the campus of the courses
+
+- The management dashboard (Site administration › Reports, or the dashboard of an IOMAD company): two courses of the same name, two categories of the same name (« Bloc 2 » in each campus, for example) could not be told apart in its tables. The courses most followed and the courses with the lowest scores of accessibility now show the short name before the name of the course, and the path of its category (« Campus Albi / Bloc 2 »); the categories with the lowest scores, their path. With IOMAD, on the dashboard of the whole platform, a column gives the company of each course and of each category (the campus): the word of the vocabulary of the site is used for it. The download of the accessibility of the courses has the short name too, and the company on the whole platform of IOMAD.
+- The names with « & » in these tables, in the list of the companies and in the list of the categories showed « &amp; »: they were escaped twice. In the download, the categories showed « &amp; » too.
+- No new setting.
+
 ## 1.59.4 — the window to choose the type of a new question, whole on the screen
 
 - The window to choose the type of a new question (from the question bank, from a quiz) ran below the screen, its buttons « Add » and « Cancel » out of reach, and the page cannot be scrolled while it is open: Moodle centres the window before its list of types is shown, then leaves it where it is, taller by then. Boost has it too. The window now stays centred in the screen, whatever its height. On phones, where Moodle shows it full screen, the list of types kept its full height and pushed the buttons below the screen: the list now scrolls between the title and the buttons.

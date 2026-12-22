@@ -27,6 +27,7 @@
 require(__DIR__ . '/../../config.php');
 
 use theme_epure\accessibility_scores;
+use theme_epure\iomad;
 use theme_epure\management;
 
 require_login(null, false);
@@ -40,14 +41,15 @@ if (!management::visible_to($companyid, (int) $USER->id) || !accessibility_score
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/theme/epure/a11yscores_download.php'));
 
+$latest = array_values(accessibility_scores::latest($categoryid, $companyid));
+// The campus of each course, for the whole platform of IOMAD.
+$campuses = !$companyid && iomad::installed()
+    ? iomad::course_companies(array_map(fn($record) => (int) $record->courseid, $latest)) : null;
 $columns = [];
-foreach (array_keys(accessibility_scores::download_row(null)) as $column) {
+foreach (array_keys(accessibility_scores::download_row(null, $campuses)) as $column) {
     $columns[$column] = get_string('a11yscores_column_' . $column, 'theme_epure');
 }
-$rows = array_map(
-    [accessibility_scores::class, 'download_row'],
-    array_values(accessibility_scores::latest($categoryid, $companyid))
-);
+$rows = array_map(fn($record) => accessibility_scores::download_row($record, $campuses), $latest);
 \core\dataformat::download_data(
     clean_filename(get_string('a11yscores_downloadname', 'theme_epure') . '-' . userdate(time(), '%Y-%m-%d')),
     $dataformat,
