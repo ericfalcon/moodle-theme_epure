@@ -456,8 +456,7 @@ class accessibility_scores {
      * mistakes, and when it was read.
      *
      * @param \stdClass|null $record Course with its score ({@see self::latest()}); null for the names of the columns.
-     * @param array<int, string>|null $campuses Companies of the courses ({@see iomad::course_companies()}); null without
-     *     the column of the campus.
+     * @param array|null $campuses Companies of the courses, by course ({@see iomad::course_companies()}); null without it.
      * @return array
      */
     public static function download_row(?\stdClass $record, ?array $campuses = null): array {
