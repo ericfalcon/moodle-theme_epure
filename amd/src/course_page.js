@@ -278,6 +278,11 @@ const refreshBanner = (percent, labels) => {
     if (!box) {
         return;
     }
+    // « No activity completed » gives way to the bar once an activity is marked.
+    if (box.hidden && percent > 0) {
+        box.hidden = false;
+        box.parentElement.querySelector('.epure-progress-none')?.remove();
+    }
     const value = box.querySelector('.epure-course-banner-progress-label span:last-child');
     if (value) {
         value.textContent = percent === 100 ? labels.completed : `${percent} %`;
