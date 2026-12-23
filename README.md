@@ -2,6 +2,14 @@
 
 A modern, clean and accessible theme for **Moodle 4.5 LTS to 5.3**, ready for **Moodle 6.0** (tested every week on its development version), and **IOMAD 4.5 to 5.2**. It is a child of Boost: it keeps Moodle's pages and adds what learners, teachers and administrators miss, with three small tables of its own (the strings written by the vocabulary, the « My summary » documents issued, the points of accessibility confirmed by the teachers). Documentation in French: [README.fr.md](README.fr.md).
 
+## In three promises
+
+- **One colour is enough.** Give the colour of your brand, or click one in your logo: the theme draws the whole palette from it, readable at 4.5:1 in light and dark mode, whatever the colour.
+- **Accessibility built in.** Display preferences for everyone (« Aa »: text size, fonts for dyslexia, contrast, reading aloud), an accessibility statement filled in step by step, and a guide that helps teachers make their courses accessible, correcting for them what can be.
+- **The learner guided.** Where to resume, what is due this week, what is late, what is left in each course: on the dashboard, in My courses and on each course, without looking for it.
+
+The detail follows.
+
 ## Overview
 
 ![The learner's dashboard: where to resume, this week, completed, badges](screenshots/learner-dashboard.webp)
