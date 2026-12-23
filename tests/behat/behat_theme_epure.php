@@ -533,12 +533,55 @@ class behat_theme_epure extends behat_base {
                 return null;
             } catch (\Exception $e) {
                 if (!preg_match('/^No data$|axe is not defined/', trim($e->getMessage()))) {
-                    return trim($e->getMessage()) . $this->page_error();
+                    return trim($e->getMessage()) . $this->page_error() . $this->obscured_targets($e->getMessage());
                 }
                 $this->getSession()->wait(1000);
             }
         }
         return $this->axe_violations(true);
+    }
+
+    /**
+     * What covers the targets that axe finds partially obscured: the elements over them, with their place and their
+     * position, to find the cause (Moodle's step names the target only).
+     *
+     * @param string $message The message of Moodle's step.
+     * @return string The elements over each target, or nothing.
+     */
+    protected function obscured_targets(string $message): string {
+        if (!str_contains($message, 'partially obscured')) {
+            return '';
+        }
+        $script = <<<'JS'
+            return axe.run(document, {runOnly: {type: 'rule', values: ['target-size']}}).then((r) => {
+                const name = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '')
+                    + (e.className && typeof e.className === 'string'
+                        ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+                const box = (e) => {
+                    const b = e.getBoundingClientRect();
+                    return '[' + [b.left, b.top, b.right, b.bottom].map(Math.round).join(',') + ' '
+                        + getComputedStyle(e).position + ']';
+                };
+                window.epureObscured = r.violations.flatMap((v) => v.nodes).map((n) => {
+                    const target = document.querySelector(n.target[0]);
+                    const over = [...n.any, ...n.all, ...n.none].flatMap((c) => c.relatedNodes || [])
+                        .map((related) => document.querySelector(related.target[0])).filter(Boolean)
+                        .map((e) => {
+                            const path = [];
+                            for (let node = e; node && node !== document.body && path.length < 4; node = node.parentElement) {
+                                path.push(name(node) + ' ' + box(node));
+                            }
+                            return path.join(' < ');
+                        });
+                    return (target ? name(target) + ' ' + box(target) : n.target[0]) + ' under ' + (over.join(' | ') || '?')
+                        + ' (scrolled ' + Math.round(window.scrollY) + ')';
+                }).join('; ');
+            });
+        JS;
+        $this->getSession()->executeScript('window.epureObscured = null; (() => { ' . $script . ' })();');
+        $this->getSession()->wait(30000, 'window.epureObscured !== null');
+        $found = $this->getSession()->evaluateScript('return window.epureObscured;');
+        return $found ? "\n          Obscured: " . $found : '';
     }
 
     /**
