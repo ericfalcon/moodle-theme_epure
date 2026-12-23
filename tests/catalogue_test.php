@@ -125,4 +125,36 @@ final class catalogue_test extends \advanced_testcase {
         set_config('catalogue', '0', 'theme_epure');
         $this->assertFalse(course_presentation::applies($page));
     }
+
+    /**
+     * The list of the categories of the catalogue starts with « The whole catalogue », chosen at the top of the catalogue,
+     * where the browser showed the first category as chosen; in a category, the category stays chosen.
+     */
+    public function test_catalogue_option(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $first = $this->getDataGenerator()->create_category(['name' => 'Management']);
+        $this->getDataGenerator()->create_category(['name' => 'Safety']);
+        $method = new \ReflectionMethod(\theme_epure\output\core\course_renderer::class, 'catalogue_option');
+        $method->setAccessible(true);
+        $select = function (int $categoryid) use ($PAGE): object {
+            $PAGE->set_url('/course/index.php', $categoryid ? ['categoryid' => $categoryid] : []);
+            $category = $categoryid ? \core_course_category::get($categoryid) : \core_course_category::user_top();
+            $bar = new \core_course\output\category_action_bar($PAGE, $category);
+            return $bar->export_for_template($PAGE->get_renderer('core'))['categoryselect'];
+        };
+
+        $top = $method->invoke(null, $select(0));
+        $this->assertSame(get_string('catalogue_all', 'theme_epure'), $top->options[0]['name']);
+        $this->assertTrue($top->options[0]['selected']);
+        $this->assertSame(1, count(array_filter(array_column($top->options, 'selected'))));
+        $this->assertStringEndsWith('/course/index.php', $top->options[0]['value']);
+
+        $inside = $method->invoke(null, $select((int) $first->id));
+        $this->assertFalse($inside->options[0]['selected']);
+        $chosen = array_values(array_filter($inside->options, fn($option) => $option['selected']));
+        $this->assertCount(1, $chosen);
+        $this->assertSame('Management', $chosen[0]['name']);
+        $this->assertNull($method->invoke(null, null));
+    }
 }

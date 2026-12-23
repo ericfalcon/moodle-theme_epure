@@ -82,6 +82,12 @@ final class mycourses_test extends \advanced_testcase {
         $this->assertSame(50, $learning['progress']);
         $this->assertSame('Second', $learning['next']['name']);
         $this->assertSame(get_string('mycourses_continue', 'theme_epure'), $learning['action']);
+        // Two roles: each card says which.
+        $this->assertSame(get_string('defaultcourseteacher'), $teaching['rolename']);
+        $this->assertSame(get_string('defaultcoursestudent'), $learning['rolename']);
+        // Something done: the bar and its detail, not « Not started yet ».
+        $this->assertFalse($learning['notstarted']);
+        $this->assertSame(get_string('detail_done_one', 'theme_epure', 1), $learning['detail']);
     }
 
     /**
@@ -135,6 +141,8 @@ final class mycourses_test extends \advanced_testcase {
         $this->assertFalse($data['showheadings']);
         $this->assertCount(1, $data['sections']);
         $this->assertSame([(int) $shown->id], array_column($data['sections'][0]['courses'], 'id'));
+        // One role: the cards do not repeat it.
+        $this->assertSame('', $data['sections'][0]['courses'][0]['rolename']);
     }
 
     /**

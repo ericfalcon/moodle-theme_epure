@@ -1,5 +1,18 @@
 # Changes
 
+## 1.59.9 — a review of the design: the list of the catalogue, « Display », what is late, the courses not started
+
+A review of the design of the demonstration, as a novice would see it, found what follows.
+
+- The catalogue: at its top, which shows the courses of all the categories, the list of the categories showed the first one as chosen (Moodle's list has no choice for all of them). It starts with « The whole catalogue », chosen there.
+- The button « Aa », one of the best functions of the theme, did not say what it opens. On computers (1200 pixels and wider), « Display » is written beside it; its name, read by screen readers, stays « Display preferences ».
+- The shortcut « Ctrl K » in the button of the quick search speaks to the regulars more than to the learners: it shows when the pointer or the keyboard is on the button, in its place kept, so that the header does not move.
+- The detail of the progress (« 3 completed · 1 overdue »): the activities late and not passed were in the grey of the rest, beside the red label « Overdue ». They are in the colour of their state, with its icon.
+- A course where nothing is done nor started yet: « Not started yet » in place of an empty bar at 0 %, which read as late, on the dashboard, in My courses and in the banner of the course.
+- My courses: the role (« Student ») was repeated on each card without telling anything apart. It shows only for a user who has several roles in their courses (teaches a course and takes another).
+- The dashboard on phones: the image of the course to resume is a band (4 rem rather than 7), and « Continue » comes higher.
+- No new setting.
+
 ## 1.59.8 — the corrections of the guide written as by hand: the time of the change, the logs, the mobile app
 
 - The corrections that the guide « Accessibility of the course » writes into the texts of the course (the text alternatives of the images, the titles of the frames, the headers of the tables, the texts of the links, the order of the titles, the colours, the lists) were written straight into the database: no time of change, no event. The logs kept no trace of them, and the mobile app, which reads the time of change of an activity, could keep the old text. They are now written as Moodle writes a change made by hand, as the guide already did for the instructions: the time of the change of the text, a new revision for a page and a book (the addresses of their files), and the event of the place (course updated, section updated, chapter updated, course module updated).

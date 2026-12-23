@@ -111,6 +111,30 @@
     font-size: .8125rem;
 }
 
+// The activities late and not passed in the detail: in the colour and with the icon of their state, as the label
+// « Overdue » beside them, rather than in the grey of the rest.
+.epure-progress-detail-alert {
+    color: var(--epure-state-late);
+    font-weight: 600;
+    white-space: nowrap;
+
+    .icon {
+        margin: 0 .125rem 0 0;
+        font-size: .875em;
+        color: inherit;
+    }
+}
+
+// A course where nothing is done nor started yet: « Not started yet » in place of an empty bar at 0 %.
+.epure-progress-notstarted {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    margin: .25rem 0 .5rem;
+    color: var(--epure-ink-muted);
+    font-size: .875rem;
+}
+
 // On phones, the button « Continue » of the course stays at the bottom of the screen, above the navigation bar, once
 // the banner and its own button are scrolled away.
 .epure-course-continue-sticky {

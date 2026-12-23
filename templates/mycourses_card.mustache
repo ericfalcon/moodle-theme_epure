@@ -31,7 +31,7 @@
     <div class="epure-course-card-image" style="background-image: url('{{image}}');"></div>
     <div class="epure-course-card-body">
         <div class="epure-course-card-meta">
-            <span class="epure-course-card-role">{{rolename}}</span>
+            {{#rolename}}<span class="epure-course-card-role">{{rolename}}</span>{{/rolename}}
             {{#favourite}}<span class="epure-course-card-star"><i class="fa fa-star" aria-hidden="true"></i><span class="sr-only visually-hidden">{{#str}}favourites, block_myoverview{{/str}}</span></span>{{/favourite}}
             {{#hidden}}<span class="epure-course-card-hidden">{{#str}}hiddenfromstudents{{/str}}</span>{{/hidden}}
         </div>
@@ -62,7 +62,10 @@
         {{/teaching}}
 
         {{^teaching}}
-            {{#hasprogress}}
+            {{#notstarted}}
+                <p class="epure-progress-notstarted"><i class="fa-regular fa-circle fa-fw" aria-hidden="true"></i>{{#str}}mycourses_notstarted, theme_epure{{/str}}</p>
+            {{/notstarted}}
+            {{#hasprogress}}{{^notstarted}}
                 <div class="epure-course-card-progress">
                     <div class="epure-course-card-progress-label">
                         <span>{{#str}}mycourses_progress, theme_epure{{/str}}</span>
@@ -73,7 +76,7 @@
                         <div class="progress-bar" style="width: {{progress}}%"></div>
                     </div>
                 </div>
-            {{/hasprogress}}
+            {{/notstarted}}{{/hasprogress}}
             {{#newtext}}
                 <p class="epure-course-card-new"><span class="epure-new">{{newtext}}</span></p>
             {{/newtext}}

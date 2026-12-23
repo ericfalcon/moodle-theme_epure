@@ -185,6 +185,15 @@ class mycourses {
             }
             $result[] = $section;
         }
+        // The role of the user on each card only when they have several: a learner who teaches no course does not read
+        // « Student » on each of their cards, which tells nothing apart.
+        if (count($result) < 2) {
+            foreach ($result as $i => $section) {
+                foreach ($section['courses'] as $j => $card) {
+                    $result[$i]['courses'][$j]['rolename'] = '';
+                }
+            }
+        }
         // IOMAD: the courses the user can start (company courses, licences), not enrolled yet.
         $available = [];
         foreach ($iomad['available'] ?? [] as $course) {
@@ -589,6 +598,7 @@ class mycourses {
         } else {
             $action = get_string('mycourses_start', 'theme_epure');
         }
+        $detail = activity_state::detail_parts((int) ($data['completedcount'] ?? 0), $data['pending'] ?? []);
         return [
             'hasprogress' => $progress !== null,
             'progress' => (int) $progress,
@@ -597,8 +607,12 @@ class mycourses {
             'deadline' => $deadline,
             // What is left to do (« 3 activities left · due tomorrow »), under the activity to continue.
             'summary' => activity_state::summary((int) ($data['remaining'] ?? 0), $data['due'] ?? null),
-            // Detail of the progress (« 8 completed · 2 in progress · 1 overdue »), under its bar.
-            'detail' => activity_state::detail((int) ($data['completedcount'] ?? 0), $data['pending'] ?? []),
+            // Detail of the progress (« 8 completed · 2 in progress · 1 overdue »), under its bar: as a text, and in
+            // parts for the templates, which show the activities late in the colour of their state.
+            'detail' => implode(' · ', array_column($detail, 'text')),
+            'detailparts' => $detail,
+            // Nothing done nor started yet: « Not started yet » rather than an empty bar at 0 %, which reads as late.
+            'notstarted' => $progress !== null && !$progress && !$completed && !$detail,
             'urgent' => $urgent,
             // Deadlines and activities finished, for the week of the dashboard ({@see learner_dashboard::week()}).
             'dated' => $data['dated'] ?? [],

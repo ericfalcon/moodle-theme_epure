@@ -207,6 +207,26 @@ html.epure-a11y-focusring :focus-visible {
     border: 0;
 }
 
+// « Display » beside « Aa » on computers, where there is room: a novice does not guess what « Aa » opens. The name of
+// the button, read by screen readers, stays « Display preferences », which contains the word shown.
+.epure-a11y-toggle-label {
+    display: none;
+}
+
+@media (min-width: 1200px) {
+    .epure-a11y-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: .375rem;
+    }
+
+    .epure-a11y-toggle-label {
+        display: inline;
+        font-size: .875rem;
+        font-weight: 600;
+    }
+}
+
 .epure-a11y-panel {
     position: absolute;
     top: 100%;
