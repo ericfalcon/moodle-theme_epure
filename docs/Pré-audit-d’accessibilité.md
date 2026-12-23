@@ -1,4 +1,28 @@
-Pré-audit RGAA de référence d'Épure 1.52.0 (23 novembre 2026), sur les 106 critères, refait sur Épure 1.59.5 le 22 décembre 2026 (corrections dans la 1.59.6). Pré-audit continu d'Épure 0.56.2 (31 octobre 2026), étendu aux widgets de Moodle en 1.17.0 (12 novembre 2026), aux couleurs jaune sur noir et crème et au texte à 200 % en 1.36.0, et complété par les défauts de Moodle relevés par un audit RGAA d'une plateforme Moodle en 1.43.0 (19 novembre 2026). Il s'agit d'un **contrôle automatisé et de vérifications au clavier**, pas d'un audit RGAA complet : il prépare l'audit manuel, qui reste nécessaire avant de déclarer la conformité. Il remplace le pré-audit de la 0.21.0 (5 octobre 2026), qui ne valait plus pour la version courante.
+Pré-audit RGAA de référence d'Épure 1.52.0 (23 novembre 2026), sur les 106 critères, refait sur Épure 1.59.5 le 22 décembre 2026 (corrections dans la 1.59.6), puis sur un cours en Section tabs avec Épure 1.59.6 le 23 décembre 2026 (corrections dans la 1.59.7). Pré-audit continu d'Épure 0.56.2 (31 octobre 2026), étendu aux widgets de Moodle en 1.17.0 (12 novembre 2026), aux couleurs jaune sur noir et crème et au texte à 200 % en 1.36.0, et complété par les défauts de Moodle relevés par un audit RGAA d'une plateforme Moodle en 1.43.0 (19 novembre 2026). Il s'agit d'un **contrôle automatisé et de vérifications au clavier**, pas d'un audit RGAA complet : il prépare l'audit manuel, qui reste nécessaire avant de déclarer la conformité. Il remplace le pré-audit de la 0.21.0 (5 octobre 2026), qui ne valait plus pour la version courante.
+
+## Pré-audit combiné Épure et Section tabs (1.59.6, corrigé en 1.59.7)
+
+Le 23 décembre 2026, sur un Moodle 4.5.17 et un Moodle 5.3.2 avec le contenu de la démo, Épure 1.59.6 et Section tabs 1.4.6, toutes ses options activées (onglets, menu latéral, sous-onglets, reprise, progression, barre des sections précédente et suivante).
+
+**Échantillon** : le cours « First aid » en Section tabs : sa page, la page de chacune de ses cinq sections et ses quatre activités (page, glossaire, leçon, test), en apprenant et en enseignant en mode édition.
+
+**Contrôles** : axe (WCAG 2.0 à 2.2, A et AA), les débordements de côté, la taille des cibles du format (onglets, menu latéral, sous-onglets, barre de navigation, reprise) ; avec Épure, dans les six affichages à 1300 et à 390 pixels réels, en clair et en sombre à 320 pixels, et en clair, sombre et contraste renforcé à 320 pixels avec le texte à 200 % : 680 contrôles. Avec Boost : en clair sur Moodle 4.5, en clair et en **mode sombre de Boost** (Moodle 5.3, `theme_boost/enablecolourmodes`), à 1300, 390 et 320 pixels : 180 contrôles. Puis un parcours au clavier des onglets sur téléphone, avec Épure et avec Boost.
+
+**Section tabs** : aucune erreur d'axe, avec Épure comme avec Boost, en clair comme en sombre ; aucun débordement à 320 pixels, même avec le texte à 200 % ; toutes ses cibles font 24 pixels au moins. Sur téléphone, sa barre d'onglets défile de côté, comme prévu ; au clavier, un onglet qui reçoit le focus peut y rester en partie caché (le défilement s'aligne sur le début des onglets) : le focus reste visible (WCAG 2.4.11, AA), mais pas en entier (2.4.12, AAA). À corriger dans Section tabs.
+
+**Épure**, avec Section tabs et en mode édition, corrigé dans la 1.59.7 :
+
+| Défaut | Critère | Où | Correction |
+|---|---|---|---|
+| Sections précédente et suivante affichées deux fois : la barre du format, puis les cartes d'Épure | Navigation (RGAA 12) | Page d'une section en Section tabs | Avec la barre de Section tabs, Épure ne montre que l'activité suivante |
+| « Ajouter une section » en gris fixe, illisible en mode sombre (2,1:1) | 1.4.3 | Fin du cours en mode édition, Moodle 5.3 | Couleurs de « Ajouter une section » de Moodle 4.5 |
+| Zone sous le résumé d'une section en gris clair fixe : une bande blanche en mode sombre | 1.4.3 | Sections en mode édition, Moodle 5.3 | Surface du thème |
+| Mode de groupe d'une activité (« Groupes séparés ») dans la couleur fixe du texte de Boost, illisible en mode sombre (1,1:1) | 1.4.3 | Téléphone en mode édition, Moodle 4.5 | Couleur du texte du thème |
+| Crayon pour renommer une activité de 20 pixels de haut (Boost compris) | 2.5.8 | Téléphone en mode édition | 24 pixels au moins |
+| Logo de l'en-tête rétréci à un lien de 11 pixels pour laisser la place à l'interrupteur du mode édition | 2.5.8 | Téléphone de 320 pixels, enseignant, Moodle 4.5 | Sous 24 pixels, le logo quitte l'en-tête |
+| Barre de modification groupée masquée par Moodle pendant le défilement, sous la barre de navigation d'Épure, mais encore atteinte au clavier (Boost compris, sous l'écran) | 2.4.11 | Téléphone, modification groupée | Hors d'atteinte tant qu'elle est masquée |
+
+**Boost en mode sombre (Moodle 5.3)** : le contrôle demandé, impossible en 5.2 dont Boost n'a pas de mode sombre. Avec Section tabs, aucune erreur d'axe ; seul le crayon de Moodle pour renommer une activité est sous 24 pixels à 320 pixels, en clair comme en sombre (vient de Moodle).
 
 ## Pré-audit de référence de décembre (1.59.5, corrigé en 1.59.6)
 

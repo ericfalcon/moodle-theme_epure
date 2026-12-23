@@ -190,7 +190,10 @@
 }
 
 // « Add section » at the bottom of the course: its label in the readable brand colour, its frame in the brand colour.
-.course-content .btn.add-section {
+// From Moodle 5.3, the button of the end of the course (.btn-add-content) takes a fixed grey, unreadable in dark mode
+// (2.1:1): the same here.
+.course-content .btn.add-section,
+#course-addsection .btn-add-content {
     color: var(--epure-brand-text);
     font-weight: 600;
     border: 2px dashed var(--epure-brand);
@@ -208,4 +211,28 @@
     color: var(--epure-ink);
     background-color: var(--epure-surface-muted);
     border: 1px solid var(--epure-border);
+}
+
+// Moodle 5.3: the area under the summary of a section, on a fixed light grey; a white band in dark mode. On the
+// surface of the theme instead.
+.course-section .section-item .course-content-item-content .section-content-inner {
+    background-color: var(--epure-surface-muted);
+    border-top-color: var(--epure-border);
+}
+
+// Moodle 4.5: the button of the group mode of an activity, with its label on phones, in the fixed colour of the text
+// of Boost; unreadable in dark mode (1.1:1). In the colour of the text of the theme.
+.activity-groupmode-info .groupmode-information {
+    color: var(--epure-ink);
+}
+
+// The pencil to rename an activity in edit mode, an icon alone in its link: 20 pixels high, next to the name and the
+// other buttons on phones (WCAG 2.5.8). 24 pixels at least. A link around the whole name keeps its flow.
+.course-content .inplaceeditable .quickeditlink:not(:has(> :not(.quickediticon))) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    vertical-align: middle;
 }
