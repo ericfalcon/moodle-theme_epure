@@ -41,6 +41,13 @@
             bottom: var(--epure-mobilenav-height);
         }
 
+        // The bar at the bottom of the page that Moodle hides on phones while the page scrolls down (bulk edit):
+        // pushed down under the navigation of Épure, its buttons were still reached by the keyboard, unseen
+        // (WCAG 2.4.11). Out of reach while hidden. Behat shows the bar without the class of the body.
+        &:not(.hasstickyfooter):not(.behat-site) #sticky-footer.stickyfooter {
+            visibility: hidden;
+        }
+
         // The buttons fixed at the bottom of the screen go above the bar.
         .btn-footer-popover {
             bottom: calc(1rem + var(--epure-mobilenav-height));

@@ -151,10 +151,11 @@ class activity_page {
     /**
      * Context of the template theme_epure/activity_navigation for the page of a section: the previous and next sections
      * the user can see (the subsections, shown inside their section, left out), and after the last one, back to the course.
+     * With Section tabs, which shows the previous and next sections itself, the next activity only.
      *
      * @param \stdClass $course Course.
      * @param int $sectionid Section shown.
-     * @return array|null Null when the section is not in the course.
+     * @return array|null Null when the section is not in the course, or when there is nothing left to show.
      */
     public static function section_navigation(\stdClass $course, int $sectionid): ?array {
         $modinfo = get_fast_modinfo($course);
@@ -190,7 +191,14 @@ class activity_page {
                 break;
             }
         }
+        // Section tabs draws the previous and next sections at the end of the section already: only the next activity
+        // is left to show, not the same links twice.
+        $formatnav = $format->get_format() === 'sectiontabs' && !empty($format->get_format_options()['gtabsnav']);
+        if ($formatnav && !$nextactivity) {
+            return null;
+        }
         return [
+            'formatnav' => $formatnav,
             'previous' => $card($sections[$position - 1] ?? null),
             'next' => $card($sections[$position + 1] ?? null),
             'nextactivity' => $nextactivity,

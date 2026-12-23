@@ -1,5 +1,17 @@
 # Changes
 
+## 1.59.7 — the combined pre-audit of Épure and Section tabs: edit mode in dark mode, the logo of the header on small phones, the bar of the bulk edit
+
+A pre-audit of a course in Section tabs (1.4.6) with Épure, on Moodle 4.5 and 5.3, as a learner and as a teacher in edit mode, in the six displays, at 1300, 390 and 320 pixels and with the text at 200 % (680 checks), and with Boost in light and dark mode (Moodle 5.3), found what follows. Section tabs itself had no error, with Épure or with Boost.
+
+- The page of a section in Section tabs showed the previous and next sections twice: the bar of the format at the end of the section, then the cards of Épure. With the bar of Section tabs turned on, Épure now shows only the card of the next activity, and nothing after the last one.
+- Edit mode in dark mode, Moodle 5.3: the button « Add section » at the end of the course, in a fixed grey, could not be read (2.1:1, WCAG 1.4.3), and the area under the summary of each section stayed light grey, a white band in the page. The button takes the colours of « Add section » of Moodle 4.5, the area the surface of the theme.
+- Edit mode in dark mode on phones, Moodle 4.5: the label of the group mode of an activity (« Separate groups »), in the fixed colour of the text of Boost, could not be read (1.1:1). It takes the colour of the text of the theme.
+- Edit mode on phones: the pencil that renames an activity, alone in its link, was 20 pixels high, next to other buttons (WCAG 2.5.8). It is 24 pixels at least. Boost has it too.
+- On phones of 320 pixels, a teacher with a logo in the header: the logo, giving way to the switch of the edit mode and to the other buttons, narrowed to an 11 pixel link (WCAG 2.5.8). Narrower than 24 pixels, it now leaves the header, until there is room again.
+- The bar of the bulk edit on phones: Moodle hides it while the page scrolls down, under the bottom of the screen, under the navigation bar of Épure; its buttons were still reached by the keyboard, unseen (WCAG 2.4.11). They are out of reach while the bar is hidden. Boost has it too, below the screen.
+- No new setting.
+
 ## 1.59.6 — phones of 320 pixels with a large text; the login with a password filled in early; the reference pre-audit of December
 
 A new pre-audit of reference (RGAA 4.1.2, WCAG 2.2 AA), on Moodle 4.5 and 5.3, found what follows.

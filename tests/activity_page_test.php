@@ -136,6 +136,34 @@ final class activity_page_test extends \advanced_testcase {
     }
 
     /**
+     * With Section tabs, which shows the previous and next sections at the end of the section, the page of a section
+     * leads to the next activity only; nothing when there is none.
+     */
+    public function test_section_navigation_sectiontabs(): void {
+        global $CFG, $DB;
+        if (!file_exists($CFG->dirroot . '/course/format/sectiontabs/lib.php')) {
+            $this->markTestSkipped('Section tabs (format_sectiontabs) is not installed.');
+        }
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['numsections' => 2, 'format' => 'sectiontabs'], ['createsections' => true]);
+        $ids = $DB->get_records_menu('course_sections', ['course' => $course->id], 'section', 'section, id');
+        $generator->create_module('page', ['course' => $course->id, 'name' => 'Rules', 'section' => 2]);
+        $this->setUser($generator->create_and_enrol($course, 'student'));
+        $navigation = activity_page::section_navigation($course, (int) $ids[1]);
+        $this->assertTrue($navigation['formatnav']);
+        $this->assertSame('Rules', $navigation['nextactivity']['name']);
+        // The last section: no next activity, nothing to show.
+        $this->assertNull(activity_page::section_navigation($course, (int) $ids[2]));
+        // The bar of the format turned off: the previous and next sections of Épure again.
+        course_get_format($course)->update_course_format_options(['gtabsnav' => 0]);
+        $course = get_course($course->id);
+        $navigation = activity_page::section_navigation($course, (int) $ids[2]);
+        $this->assertFalse($navigation['formatnav']);
+        $this->assertStringContainsString('id=' . $ids[1], $navigation['previous']['url']);
+    }
+
+    /**
      * The strip gives the position of the activity and, to a learner, their progress.
      */
     public function test_strip(): void {
