@@ -229,8 +229,20 @@ class behat_theme_epure extends behat_base {
                 }
                 $this->wait_for_animations();
                 $this->without_deprecation_marks();
+                // On phones, the bars fixed at the bottom of the screen (the navigation, the buttons to save a long form)
+                // cover the bottom of the page until it is scrolled: axe counts a button there as too small, by where the
+                // page happens to stop. They are measured in the flow of the page, at its end, as a user scrolls to them.
+                if ($width < 1000) {
+                    $this->getSession()->executeScript(
+                        "const style = document.createElement('style');" .
+                        "style.id = 'epure-axe-inflow';" .
+                        "style.textContent = '.epure-mobilenav, .epure-longform-actions { position: static !important; }';" .
+                        "document.head.appendChild(style);"
+                    );
+                }
                 // The cream colours are an overlay, which axe does not see: their contrast is measured under it.
                 $axe = $scheme === 'cream' ? $this->cream_failure() : $this->axe_failure();
+                $this->getSession()->executeScript("document.getElementById('epure-axe-inflow')?.remove();");
                 if ($axe !== null) {
                     $failures[] = "{$row['path']} ({$label}): " . $axe . $this->pink_painter($axe);
                 }

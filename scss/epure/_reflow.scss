@@ -420,3 +420,14 @@ body:has(.epure-longform-actions) #page.drawers {
         }
     }
 }
+
+// The menu bar of the editor (TinyMCE 8, Moodle 5.3) on phones: TinyMCE keeps it on one line and scrolls it across
+// below 480 pixels, but its menus take the focus with the arrows only, so the keyboard cannot scroll it (WCAG 2.1.1,
+// axe scrollable-region-focusable): the menus past the edge were out of reach. Boost has it too. It goes on two lines,
+// as on a larger screen.
+@media (max-width: 480px) {
+    body .tox:not(.tox-tinymce-inline) .tox-menubar {
+        flex-wrap: wrap;
+        overflow: visible;
+    }
+}
