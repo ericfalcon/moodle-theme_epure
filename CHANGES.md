@@ -1,5 +1,10 @@
 # Changes
 
+## 1.59.8 — the corrections of the guide written as by hand: the time of the change, the logs, the mobile app
+
+- The corrections that the guide « Accessibility of the course » writes into the texts of the course (the text alternatives of the images, the titles of the frames, the headers of the tables, the texts of the links, the order of the titles, the colours, the lists) were written straight into the database: no time of change, no event. The logs kept no trace of them, and the mobile app, which reads the time of change of an activity, could keep the old text. They are now written as Moodle writes a change made by hand, as the guide already did for the instructions: the time of the change of the text, a new revision for a page and a book (the addresses of their files), and the event of the place (course updated, section updated, chapter updated, course module updated).
+- No new setting.
+
 ## 1.59.7 — the combined pre-audit of Épure and Section tabs: edit mode in dark mode, the logo of the header on small phones, the bar of the bulk edit
 
 A pre-audit of a course in Section tabs (1.4.6) with Épure, on Moodle 4.5 and 5.3, as a learner and as a teacher in edit mode, in the six displays, at 1300, 390 and 320 pixels and with the text at 200 % (680 checks), and with Boost in light and dark mode (Moodle 5.3), found what follows. Section tabs itself had no error, with Épure or with Boost.
