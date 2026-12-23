@@ -226,6 +226,7 @@ Les défauts de Moodle trouvés par le pré-audit sont signalés au suivi de Moo
 | [MDL-90603](https://moodle.atlassian.net/browse/MDL-90603) | Menus du site et de la page sans nom | `amd/src/aria_repair.js` (`nameMenus`) | Corrigé dans Moodle 5.3 ; reste en 4.5 à 5.2 |
 | [MDL-90604](https://moodle.atlassian.net/browse/MDL-90604) | Forum : champ de réponse rapide nommé seulement par son titre | Aucun (bonne pratique, pas un critère WCAG du pré-audit) | Correctif proposé |
 | [MDL-90605](https://moodle.atlassian.net/browse/MDL-90605) | Page de cours qu'on ne peut plus faire défiler sans styles (index du cours) | `amd/src/courseindex_scroll.js` (1.15.2) | Correctif proposé |
+| [MDL-91075](https://moodle.atlassian.net/browse/MDL-91075) | Connexion : le mot de passe tapé pendant le chargement de la page, ou rempli par un gestionnaire de mots de passe, est perdu (`core/togglesensitive` redessine le champ sans sa valeur) | `amd/src/aria_repair.js` (`keepPasswords`, 1.59.6) | Signalé le 23 décembre 2026 |
 
 Sans ticket : la poignée de redimensionnement de TinyMCE sans rôle, propre à la version de TinyMCE de Moodle 5.0 (les versions suivantes lui donnent son rôle), contournée par `amd/src/aria_repair.js` (`resizeHandles`).
 
