@@ -218,9 +218,13 @@
     }
 
     // The active tab of the course format Section tabs (format_sectiontabs) keeps its text, chosen for its own
-    // background (the rule of the links below, with its id, would give it the brand text).
-    #page .gtabs a.gtabs-tab.gtabs-active {
-        color: var(--gtabs-on, var(--gtabs-active-text, #1d2125)) !important; // stylelint-disable-line declaration-no-important
+    // background (the rule of the links below, with its id, would give it the brand text). Not in the Windows contrast
+    // themes: from Section tabs 1.4.6, the active tab takes the colours of the selection of the system there, its text
+    // HighlightText, which this rule, with its id, would outweigh.
+    @media (forced-colors: none) {
+        #page .gtabs a.gtabs-tab.gtabs-active {
+            color: var(--gtabs-on, var(--gtabs-active-text, #1d2125)) !important; // stylelint-disable-line declaration-no-important
+        }
     }
 
     // Links of the page and the drawers; the header has its own colours.

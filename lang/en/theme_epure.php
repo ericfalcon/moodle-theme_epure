@@ -1267,6 +1267,7 @@ $string['footersettings'] = 'Footer';
 $string['footertext'] = 'Text';
 $string['footertext_desc'] = 'For example the address of the organisation, the links of its networks, in columns if you wish: written in the editor of Moodle, as any text of the site.';
 $string['formsections'] = 'Sections of the form';
+$string['gradertitle'] = 'Grading: {$a}';
 $string['gradesgraded'] = '{$a->graded} of {$a->total} items graded';
 $string['headerstyle'] = 'Header colour';
 $string['headerstyle_desc'] = 'White header with a brand-coloured underline, a header filled with the brand colour, or a gradient from the brand colour to the accent colour (Identity tab). Text and icons switch to the colour that reads best on it; on a gradient, to the one that reads on both ends, which are adjusted as little as needed to reach 4.5:1.';

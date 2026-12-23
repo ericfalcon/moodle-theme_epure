@@ -63,6 +63,18 @@ export const init = () => {
         }
     }));
     update();
+    // The names of the sections go on several lines rather than being cut: the bar is then higher than the room kept
+    // under the page and above it for the buttons fixed there (--epure-mobilenav-height). The room follows the bar.
+    const bar = row.closest('.epure-mobilenav');
+    if (bar && window.ResizeObserver) {
+        new ResizeObserver(() => {
+            if (bar.offsetHeight && !row.hidden) {
+                document.body.style.setProperty('--epure-mobilenav-height', `${bar.offsetHeight}px`);
+            } else {
+                document.body.style.removeProperty('--epure-mobilenav-height');
+            }
+        }).observe(bar);
+    }
     new MutationObserver(update).observe(nav, {
         subtree: true,
         childList: true,

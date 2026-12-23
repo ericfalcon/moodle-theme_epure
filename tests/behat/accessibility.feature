@@ -179,7 +179,7 @@ Feature: Accessibility of the Épure theme
     And the following "course enrolments" exist:
       | user     | course | role    |
       | learner1 | SAFE   | student |
-    And I change viewport size to "390x900"
+    And the page of Epure is 390 pixels wide
     When I am on the "Welcome" "page activity" page logged in as "learner1"
     Then ".course-linear-navigation" "css_element" should be visible
     And ".epure-activity-nav" "css_element" should not exist

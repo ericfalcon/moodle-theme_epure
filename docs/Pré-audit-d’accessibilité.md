@@ -1,4 +1,28 @@
-Pré-audit RGAA de référence d'Épure 1.52.0 (23 novembre 2026), sur les 106 critères. Pré-audit continu d'Épure 0.56.2 (31 octobre 2026), étendu aux widgets de Moodle en 1.17.0 (12 novembre 2026), aux couleurs jaune sur noir et crème et au texte à 200 % en 1.36.0, et complété par les défauts de Moodle relevés par un audit RGAA d'une plateforme Moodle en 1.43.0 (19 novembre 2026). Il s'agit d'un **contrôle automatisé et de vérifications au clavier**, pas d'un audit RGAA complet : il prépare l'audit manuel, qui reste nécessaire avant de déclarer la conformité. Il remplace le pré-audit de la 0.21.0 (5 octobre 2026), qui ne valait plus pour la version courante.
+Pré-audit RGAA de référence d'Épure 1.52.0 (23 novembre 2026), sur les 106 critères, refait sur Épure 1.59.5 le 22 décembre 2026 (corrections dans la 1.59.6). Pré-audit continu d'Épure 0.56.2 (31 octobre 2026), étendu aux widgets de Moodle en 1.17.0 (12 novembre 2026), aux couleurs jaune sur noir et crème et au texte à 200 % en 1.36.0, et complété par les défauts de Moodle relevés par un audit RGAA d'une plateforme Moodle en 1.43.0 (19 novembre 2026). Il s'agit d'un **contrôle automatisé et de vérifications au clavier**, pas d'un audit RGAA complet : il prépare l'audit manuel, qui reste nécessaire avant de déclarer la conformité. Il remplace le pré-audit de la 0.21.0 (5 octobre 2026), qui ne valait plus pour la version courante.
+
+## Pré-audit de référence de décembre (1.59.5, corrigé en 1.59.6)
+
+Le 22 décembre 2026, sur un Moodle 4.5.17 et un Moodle 5.3.2 neufs avec le contenu de la démo, sans Section tabs, avec Épure 1.59.5.
+
+**Échantillon (66 pages)** : celui de novembre, plus ce qui est arrivé depuis : tableau de bord de gestion, guide « Accessibilité du cours », vocabulaire, entités, nouveautés, pense-bête, écran de notation d'un devoir, sondage, feedback et sa page de réponse.
+
+**Contrôles** : axe (WCAG 2.0 à 2.2, A et AA) et le script RGAA de novembre sur chaque page ; en 5.3, dans les six affichages (clair, sombre, jaune sur noir, crème, contraste renforcé en clair et en sombre), 396 contrôles ; en 4.5, en clair et en sombre, 132 contrôles ; puis chaque page à **320 pixels réels**, en taille normale et avec le texte à 200 %, dans Chromium (Playwright).
+
+**Ce que le pré-audit a montré du pré-audit continu.** Ses contrôles « sur téléphone » se faisaient en réalité à 500 pixels : Chrome, dans la fenêtre de Selenium, ne descend pas plus bas, et les images de référence du test visuel sur téléphone faisaient 500 pixels de large au lieu de 390. Depuis la 1.59.6, sous la largeur de la fenêtre, les tests fixent la largeur de la page par les outils de développement de Chrome, comme un téléphone, et la vérifient avant chaque contrôle. Avec Firefox, qui ne le permet pas, les contrôles sur téléphone sont sautés plutôt que faits plus larges. Les contrôles « 390 et 320 pixels » des versions antérieures à la 1.59.6 valent donc pour 500 pixels.
+
+**Résultat en couleurs et au clavier** : aucune erreur d'axe imputable à Épure dans les six affichages. Le script RGAA a relevé trois défauts, tous corrigés dans la 1.59.6 :
+
+| Défaut | Critère | Où | Correction |
+|---|---|---|---|
+| Pas de titre de niveau 1 (vient de Moodle, Boost compris) | RGAA 9.1 | Écran de notation d'un devoir | Titre « Notation : » et le nom du devoir, pour les lecteurs d'écran |
+| Même identifiant pour la liste « Choisir la licence » de chaque gestionnaire de fichiers ; à partir du deuxième, la liste n'a plus d'étiquette (vient de Moodle, Boost compris) | RGAA 8.2, 11.1 | Pages et formulaires avec plusieurs gestionnaires de fichiers | Un identifiant par liste, et son étiquette |
+| Trois choix pour marquer un tableau, de 13 pixels, trop serrés (Moodle 4.5) | 2.5.8 | Guide « Accessibilité du cours » | 24 pixels |
+
+**Résultat à 320 pixels réels.** En taille normale : l'en-tête avec un logo mettait le menu utilisateur hors de l'écran, et la barre d'enregistrement du guide « Accessibilité du cours » dépassait de 8 pixels. Avec le texte à 200 %, une douzaine de pages défilaient de côté : titres des sections des formulaires, noms des sections du cours, catégories du catalogue, frise chronologique, navigation entre discussions, dates de Ma synthèse, boutons « Déplacer » de la gestion des cours, actions des questions d'un test et filtres de la banque de questions (Moodle 4.5). La première intégration continue à la vraie largeur a trouvé en plus, sur son propre contenu : les boutons des notifications et des messages de l'en-tête sous 24 pixels sur téléphone (19 avec le texte à 200 %), « Vous en êtes ici », la position de l'activité et les mois du calendrier sur une ligne à 200 %, et la barre de menus de l'éditeur de Moodle 5.3 qui défile de côté sous 480 pixels sans que le clavier puisse la faire défiler (WCAG 2.1.1, Boost compris). Tout est corrigé dans la 1.59.6 : seul le carnet de notes, un tableau à deux dimensions, défile encore de côté (exception admise par WCAG 1.4.10).
+
+**Trouvé en chemin** : sur la page de connexion, Moodle redessine le champ du mot de passe (le bouton qui affiche le mot de passe) sans sa valeur ; ce qui était tapé pendant le chargement de la page, ou rempli par un gestionnaire de mots de passe, était perdu (Moodle 4.5 à 6.0, Boost compris). Épure garde la valeur depuis la 1.59.6.
+
+**La grille des 106 critères** de novembre reste valable : **80 conformes, 0 non conforme, 9 à vérifier, 17 non applicables**. Les défauts ci-dessus touchaient des critères conformes sur l'échantillon de novembre (9.1, 8.2, 11.1, 2.5.8 et 1.4.10 hors de ses pages ou hors de sa largeur réelle) ; corrigés, ils le restent.
 
 ## Pré-audit RGAA de référence (1.52.0)
 
@@ -53,7 +77,7 @@ Le pré-audit fait partie des tests du thème : chaque modification le refait, �
 | Pages | 53 | les 53 pages de Moodle et 24 pages d'IOMAD |
 | Contrôles par version | 371 | 539 |
 
-Chaque page est contrôlée dans **sept affichages** : clair, sombre, jaune sur noir et crème (les couleurs de « Aa ») sur ordinateur (1300 px), clair sur téléphone (390 et 320 px), et texte à 200 % sur le plus petit téléphone (320 px). Chaque contrôle :
+Chaque page est contrôlée dans **sept affichages** : clair, sombre, jaune sur noir et crème (les couleurs de « Aa ») sur ordinateur (1300 px), clair sur téléphone (390 et 320 px), et texte à 200 % sur le plus petit téléphone (320 px). Avant la 1.59.6, les affichages sur téléphone étaient en réalité mesurés à 500 px (voir le pré-audit de décembre). Chaque contrôle :
 
 - passe l'audit **axe-core** de Moodle, règles WCAG 2.0, 2.1 et 2.2, niveaux A et AA ; en crème, une surcouche qu'axe ne voit pas, le contraste de chaque texte est mesuré tel que la surcouche le dessine ;
 - sur téléphone, vérifie que la page **ne défile pas de côté** (WCAG 1.4.10). Seuls le carnet de notes et l'aperçu de l'achèvement d'IOMAD, des tableaux à deux dimensions, peuvent défiler de côté.

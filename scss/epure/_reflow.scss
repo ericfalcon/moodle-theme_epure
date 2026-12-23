@@ -234,6 +234,23 @@ body:has(.epure-longform-actions) #page.drawers {
     .navbar.fixed-top .editmode-switch-form {
         margin-left: .25rem;
     }
+
+    // Its buttons keep their size, 28 px wide at least (WCAG 2.5.8), closer together; the logo gives way to them, down
+    // to nothing if it must. Else, with a logo, the user menu went past the edge of the screen (WCAG 1.4.10), at the
+    // size of text of the browser and more so with a larger one in « Aa ».
+    .navbar.fixed-top #usernavigation {
+        flex-shrink: 0;
+
+        .nav-link,
+        .usermenu .dropdown-toggle {
+            padding-right: .25rem;
+            padding-left: .25rem;
+        }
+    }
+
+    body.epure-has-mobilelogo .navbar .navbar-brand {
+        min-width: 0;
+    }
 }
 
 // On phones, the header keeps room for the user menu and the switch of the edit mode, whatever the plugins add to
@@ -248,6 +265,14 @@ body:has(.epure-longform-actions) #page.drawers {
 
     .navbar.fixed-top .usermenu .dropdown-toggle::after {
         display: none;
+    }
+
+    // The buttons of the notifications and of the messages, 28 pixels wide at least, as the others (WCAG 2.5.8): an
+    // icon and little padding, they went under 24 pixels, the more with the header made smaller for a large text in
+    // « Aa » (the rem grows with the text as the zoom of the header shrinks, so the width shown stays the same).
+    .navbar.fixed-top [data-region="popover-region-toggle"] {
+        min-width: 1.75rem;
+        text-align: center;
     }
 }
 
@@ -318,4 +343,98 @@ body:has(.epure-longform-actions) #page.drawers {
 [data-fieldtype="date_selector"],
 [data-fieldtype="date_time_selector"] {
     row-gap: .5rem;
+}
+
+// From 150 % of « Aa » on phones, at 320 pixels, nothing goes past the edge of the screen (WCAG 1.4.10 with 1.4.4): a long
+// word (a heading of a form, the name of a section or of a category) breaks where it must, so that the boxes around it
+// narrow; the texts that Moodle keeps on one line, or cuts with « … » (the timeline of the dashboard, the buttons), go on
+// several lines, whole.
+@media (max-width: 575.98px) {
+    html.epure-a11y-text-150,
+    html.epure-a11y-text-175,
+    html.epure-a11y-text-200 {
+        // On every element: Moodle and Bootstrap give many of them overflow-wrap: break-word, which does not let a box
+        // narrow below its longest word.
+        #page,
+        #page * {
+            overflow-wrap: anywhere;
+        }
+
+        #page .text-truncate,
+        #page .text-nowrap,
+        #page .nowrap,
+        #page .input-group-text,
+        #page .btn {
+            overflow: visible;
+            white-space: normal !important; // stylelint-disable-line declaration-no-important
+            text-overflow: clip;
+        }
+
+        // The button of an event of the timeline, under its name rather than past the room of its date.
+        .block_timeline .event-action {
+            padding-left: 0;
+        }
+
+        // Rows of buttons, of a list and its button, of a name and its date: they go on two lines.
+        .discussion-nav,
+        .discussion-nav .d-flex,
+        [data-for="course-linear-navigation-footer"],
+        .block_timeline .timeline-event-list-item .d-flex,
+        .epure-summary-activities > li,
+        #course-category-listings .pair-value > .d-flex,
+        .epure-a11yguide-save,
+        #page-mod-quiz-edit .slot span.actions,
+        .calendar-controls {
+            flex-wrap: wrap;
+        }
+
+        // The texts of the theme kept on one line: « You are here », the progress of a section, the position of the
+        // activity in the strip at the top of its page, the months of the navigation of the calendar.
+        .epure-current-label,
+        .epure-section-progress,
+        .epure-activity-strip-position,
+        .epure-activity-strip-progress,
+        .calendar-controls .arrow_link,
+        .calendar-controls .arrow_text {
+            max-width: 100%;
+            white-space: normal;
+        }
+
+        // The tabs of the secondary navigation (Moodle 5.0 to 5.2): with a large text, « More » alone no longer fits
+        // beside the first tab and goes on a second line, but the bar keeps the height of one line: the second line
+        // went over the page, under its first buttons (« Add a new user » of the users of the administration).
+        .moremenu.navigation {
+            height: auto;
+        }
+
+        // The label before a field in a group (the choice of the text format of the question bank in Moodle 4.5).
+        .input-group > .input-group-prepend {
+            min-width: 0;
+        }
+
+        // The actions of a question of a test (Moodle 4.5): preview, mark, delete, beside the question on one line.
+        #page-mod-quiz-edit .slot span.actions {
+            min-width: 0;
+            white-space: normal;
+        }
+
+        // The fields with suggestions (the filters of the question bank in Moodle 4.5, whose script gives them a minimum
+        // width of 17 characters in their style attribute), no wider than the screen.
+        .form-autocomplete-input,
+        .form-autocomplete-input input.form-control {
+            min-width: 0 !important; // stylelint-disable-line declaration-no-important
+            max-width: 100%;
+        }
+    }
+}
+
+// The menu bar of the editor (TinyMCE 8, Moodle 5.3) on phones: TinyMCE keeps it on one line and scrolls it across
+// below 480 pixels, but its menus take the focus with the arrows only, so the keyboard cannot scroll it (WCAG 2.1.1,
+// axe scrollable-region-focusable): the menus past the edge were out of reach. Boost has it too. It goes on two lines,
+// as on a larger screen.
+@media (max-width: 480px) {
+    body .tox:not(.tox-tinymce-inline) .tox-menubar {
+        flex-wrap: wrap;
+        overflow: visible;
+    }
 }

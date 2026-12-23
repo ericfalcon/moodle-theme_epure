@@ -139,6 +139,7 @@ La même liste s'affiche sur la page du vocabulaire et dans l'onglet Identité d
 
 Ce qui change pour un site existant, version par version (tous les changements sont dans [CHANGES.md](CHANGES.md), en anglais) :
 
+- **1.59.6** : aucun nouveau réglage. Téléphones de 320 pixels : l'en-tête avec un logo et les pages avec un grand texte dans « Aa » ne défilent plus de côté ; le mot de passe tapé ou rempli pendant le chargement de la page de connexion est gardé ; un titre sur l'écran de notation, une étiquette pour chaque liste de licence du sélecteur de fichiers, des choix plus grands dans le guide « Accessibilité du cours ». Le pré-audit continu mesure maintenant les téléphones à leur vraie largeur.
 - **1.59.5** : aucun nouveau réglage. Les tableaux du tableau de bord de gestion donnent le nom abrégé et la catégorie des cours, le chemin des catégories, et avec IOMAD l'entreprise (le campus) de chacun ; les « & » des noms ne s'affichent plus « &amp; ».
 - **1.59.4** : aucun nouveau réglage. La fenêtre de choix du type d'une nouvelle question tient entière dans l'écran, ses boutons à portée, sur ordinateur comme sur téléphone.
 - **1.59.3** : aucun nouveau réglage. Avec IOMAD, quand le site n'utilise pas Épure, la fiche d'une entreprise rappelle que les réglages d'Épure du site s'appliquent aussi à une entreprise en Épure, avec un lien vers ces réglages. Les logos blancs restent visibles dans le menu des entreprises de l'en-tête et sur la page de connexion, et le menu principal de l'en-tête ne déborde plus sous l'en-tête.

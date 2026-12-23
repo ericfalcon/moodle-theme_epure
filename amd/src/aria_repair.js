@@ -1088,6 +1088,50 @@ const findAgain = (control) => {
 };
 
 /**
+ * Keeps what was typed in a password field that Moodle draws again: the button that shows the password
+ * (core/togglesensitive, the login form) replaces the field with a copy made from its HTML, without its value. What the
+ * person had typed, or what their password manager had filled in, while the page was loading, was lost, and the login
+ * failed with an empty password.
+ */
+const keepPasswords = () => {
+    new MutationObserver((mutations) => mutations.forEach((mutation) => mutation.removedNodes.forEach((node) => {
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+            return;
+        }
+        const fields = node.matches('input[type="password"]') ? [node] : [...node.querySelectorAll('input[type="password"]')];
+        fields.filter((field) => field.id && field.value).forEach((field) => {
+            const copy = document.getElementById(field.id);
+            if (copy && copy !== field && copy.tagName === 'INPUT' && !copy.value) {
+                copy.value = field.value;
+                copy.dispatchEvent(new Event('input', {bubbles: true}));
+            }
+        });
+    }))).observe(document.body, {childList: true, subtree: true});
+};
+
+/**
+ * Gives its own identifier to the list « Choose licence » of each file manager, and points its label at it: Moodle draws
+ * the form of a chosen file once, with one identifier, then copies it for every file manager of the page
+ * (lib/form/filemanager.js), whose generateID() keeps the identifier there. From the second file manager, the list had
+ * no label for screen readers (RGAA 8.2, 11.1; WCAG 1.3.1, 4.1.2), and its label led to the list of the first one.
+ */
+const licenceLists = () => {
+    const seen = new Set();
+    document.querySelectorAll('.fp-license select[id]').forEach((select, index) => {
+        if (!seen.has(select.id)) {
+            seen.add(select.id);
+            return;
+        }
+        const label = select.closest('.fp-license').querySelector(`label[for="${CSS.escape(select.id)}"]`);
+        select.id = `${select.id}-${index}`;
+        seen.add(select.id);
+        if (label) {
+            label.htmlFor = select.id;
+        }
+    });
+};
+
+/**
  * The keyboard focus back after a window of Moodle closes (RGAA 7.3, 12.8): Moodle gives it back to the control that
  * opened it, but when the page replaced this control meanwhile (an action that reloads a part of the page), the focus
  * falls to the top of the page. Then, to the same control drawn again, else to the title of the page.
@@ -1155,6 +1199,7 @@ const later = (texts) => {
         sessionNote(texts.session);
         codeRepairs(texts);
         pluginRepairs(texts);
+        licenceLists();
     };
     run();
     // The size of the text changed in « Aa », or the window: the tables that scroll now.
@@ -1192,6 +1237,7 @@ export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
     clearChoices();
     later(texts);
     modalFocus();
+    keepPasswords();
     window.addEventListener('keydown', spaceKey);
     window.addEventListener('load', () => {
         repair(document, names);
