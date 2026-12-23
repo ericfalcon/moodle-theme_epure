@@ -147,7 +147,7 @@ final class activity_page_test extends \advanced_testcase {
         $this->resetAfterTest();
         $generator = $this->getDataGenerator();
         $course = $generator->create_course(['numsections' => 2, 'format' => 'sectiontabs'], ['createsections' => true]);
-        $ids = $DB->get_records_menu('course_sections', ['course' => $course->id], 'section, id');
+        $ids = $DB->get_records_menu('course_sections', ['course' => $course->id], 'section', 'section, id');
         $generator->create_module('page', ['course' => $course->id, 'name' => 'Rules', 'section' => 2]);
         $this->setUser($generator->create_and_enrol($course, 'student'));
         $navigation = activity_page::section_navigation($course, (int) $ids[1]);
