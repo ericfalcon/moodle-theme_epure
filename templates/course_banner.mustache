@@ -37,8 +37,8 @@
         {{#haslearnerpanel}}
             <div class="epure-course-banner-panel">
                 <div class="epure-course-banner-status">
-                    {{#notstarted}}<p class="epure-progress-notstarted"><i class="fa-regular fa-circle fa-fw" aria-hidden="true"></i>{{#str}}mycourses_notstarted, theme_epure{{/str}}</p>{{/notstarted}}
-                    {{#hasprogress}}{{^notstarted}}
+                    {{#progressnone}}<p class="epure-progress-none"><i class="fa-regular fa-circle fa-fw" aria-hidden="true"></i>{{progressnone}}</p>{{/progressnone}}
+                    {{#hasprogress}}{{^progressnone}}
                         <div class="epure-course-banner-progress">
                             <div class="epure-course-banner-progress-label">
                                 <span>{{#str}}mycourses_progress, theme_epure{{/str}}</span>
@@ -50,7 +50,7 @@
                             </div>
                             {{> theme_epure/progress_detail }}
                         </div>
-                    {{/notstarted}}{{/hasprogress}}
+                    {{/progressnone}}{{/hasprogress}}
                     {{#next}}
                         <p class="epure-course-banner-next">{{#str}}mycourses_next, theme_epure{{/str}} <a href="{{url}}">{{name}}</a>{{#state}} {{>theme_epure/activity_state}}{{/state}}</p>
                     {{/next}}

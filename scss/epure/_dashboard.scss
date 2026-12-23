@@ -181,7 +181,7 @@ a.epure-learner-more {
 }
 
 // « Not started yet » in place of the bar and the percentage.
-.epure-learner-course-notstarted {
+.epure-learner-course-none {
     grid-column: 2 / -1;
     margin: 0;
 }
@@ -420,7 +420,7 @@ p.epure-learner-more {
         grid-template-columns: minmax(0, 1fr) 3rem;
 
         .progress,
-        .epure-learner-course-notstarted {
+        .epure-learner-course-none {
             grid-column: 1 / -1;
             grid-row: 2;
         }

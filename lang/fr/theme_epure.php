@@ -1420,6 +1420,7 @@ $string['mycourses_next'] = 'À faire :';
 $string['mycourses_nocompletion'] = 'Achèvement non suivi';
 $string['mycourses_nodeadline'] = 'Aucune échéance à venir';
 $string['mycourses_nomatch'] = 'Aucun cours ne correspond à la recherche.';
+$string['mycourses_nonecompleted'] = 'Aucune activité terminée';
 $string['mycourses_notstarted'] = 'Pas encore commencé';
 $string['mycourses_participants'] = 'Participants';
 $string['mycourses_place'] = 'Vous en étiez à :';

@@ -85,8 +85,8 @@ final class mycourses_test extends \advanced_testcase {
         // Two roles: each card says which.
         $this->assertSame(get_string('defaultcourseteacher'), $teaching['rolename']);
         $this->assertSame(get_string('defaultcoursestudent'), $learning['rolename']);
-        // Something done: the bar and its detail, not « Not started yet ».
-        $this->assertFalse($learning['notstarted']);
+        // Something done: the bar and its detail, no text in its place.
+        $this->assertSame('', $learning['progressnone']);
         $this->assertSame(get_string('detail_done_one', 'theme_epure', 1), $learning['detail']);
     }
 
@@ -143,6 +143,31 @@ final class mycourses_test extends \advanced_testcase {
         $this->assertSame([(int) $shown->id], array_column($data['sections'][0]['courses'], 'id'));
         // One role: the cards do not repeat it.
         $this->assertSame('', $data['sections'][0]['courses'][0]['rolename']);
+    }
+
+    /**
+     * A course where nothing is completed nor in progress: no empty bar, but « Not started yet » while the learner never
+     * opened it, then « No activity completed » once they did, which stays true.
+     */
+    public function test_progress_none(): void {
+        global $CFG, $DB, $PAGE;
+        $this->resetAfterTest();
+        $CFG->enablecompletion = true;
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['enablecompletion' => 1]);
+        $generator->create_module('page', ['course' => $course->id, 'completion' => COMPLETION_TRACKING_MANUAL]);
+        $learner = $generator->create_and_enrol($course, 'student');
+        $this->setUser($learner);
+
+        $card = mycourses::export($PAGE->get_renderer('core'))['sections'][0]['courses'][0];
+        $this->assertSame(0, $card['progress']);
+        $this->assertSame(get_string('mycourses_notstarted', 'theme_epure'), $card['progressnone']);
+
+        // The learner opened the course, and viewed the page without marking it as done.
+        $DB->insert_record('user_lastaccess', ['userid' => $learner->id, 'courseid' => $course->id, 'timeaccess' => time()]);
+        $card = mycourses::export($PAGE->get_renderer('core'))['sections'][0]['courses'][0];
+        $this->assertSame(get_string('mycourses_nonecompleted', 'theme_epure'), $card['progressnone']);
+        $this->assertSame(get_string('mycourses_continue', 'theme_epure'), $card['action']);
     }
 
     /**

@@ -591,9 +591,10 @@ class mycourses {
 
         // Start only for a course never opened, where nothing was done yet.
         // Continue as soon as the learner visited it or did something in it, even with a progress of 0 %.
+        $begun = $progress || !empty($data['started']) || self::visited((int) $user->id, (int) $course->id);
         if ($completed) {
             $action = get_string('mycourses_review', 'theme_epure');
-        } else if ($progress || !empty($data['started']) || self::visited((int) $user->id, (int) $course->id)) {
+        } else if ($begun) {
             $action = get_string('mycourses_continue', 'theme_epure');
         } else {
             $action = get_string('mycourses_start', 'theme_epure');
@@ -611,8 +612,11 @@ class mycourses {
             // parts for the templates, which show the activities late in the colour of their state.
             'detail' => implode(' · ', array_column($detail, 'text')),
             'detailparts' => $detail,
-            // Nothing done nor started yet: « Not started yet » rather than an empty bar at 0 %, which reads as late.
-            'notstarted' => $progress !== null && !$progress && !$completed && !$detail,
+            // Nothing completed, nothing in progress, late or failed: a text rather than an empty bar at 0 %, which reads as
+            // late. « Not started yet » only for a course never opened; once the learner opened it or viewed activities
+            // in it, « No activity completed yet », which stays true.
+            'progressnone' => $progress !== null && !$progress && !$completed && !$detail
+                ? get_string($begun ? 'mycourses_nonecompleted' : 'mycourses_notstarted', 'theme_epure') : '',
             'urgent' => $urgent,
             // Deadlines and activities finished, for the week of the dashboard ({@see learner_dashboard::week()}).
             'dated' => $data['dated'] ?? [],

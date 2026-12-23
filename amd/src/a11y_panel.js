@@ -185,6 +185,39 @@ const mark = (region, choices) => {
 };
 
 /**
+ * « Display preferences » in the menu of the phones (the primary drawer of Boost), in words: narrower than 576 pixels,
+ * the button of the header shows only « Aa ». It closes the menu and opens the panel.
+ *
+ * @param {HTMLElement} region The region of the panel.
+ * @param {Function} open Opens the panel.
+ */
+const drawerItem = (region, open) => {
+    const list = document.querySelector('#theme_boost-drawers-primary .list-group');
+    if (!list || list.querySelector('.epure-a11y-drawer-item')) {
+        return;
+    }
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action epure-a11y-drawer-item';
+    const aa = document.createElement('span');
+    aa.className = 'epure-a11y-drawer-aa';
+    aa.setAttribute('aria-hidden', 'true');
+    aa.textContent = 'Aa';
+    item.append(aa, document.createTextNode(region.dataset.label));
+    item.addEventListener('click', (e) => {
+        // The click must not reach the document, which closes the panel on a click outside it.
+        e.stopPropagation();
+        const closer = document.querySelector('#theme_boost-drawers-primary [data-action="closedrawer"]');
+        if (closer) {
+            closer.click();
+        }
+        // Once the menu is closed, which gives the focus back to its button.
+        setTimeout(open, 350);
+    });
+    list.append(item);
+};
+
+/**
  * Starts the panel.
  */
 export const init = () => {
@@ -216,6 +249,7 @@ export const init = () => {
     };
 
     toggle.addEventListener('click', () => (panel.hidden ? open() : close()));
+    drawerItem(region, open);
     region.querySelector('[data-action="close"]').addEventListener('click', () => close());
     panel.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
