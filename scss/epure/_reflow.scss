@@ -400,6 +400,13 @@ body:has(.epure-longform-actions) #page.drawers {
             white-space: normal;
         }
 
+        // The tabs of the secondary navigation (Moodle 5.0 to 5.2): with a large text, « More » alone no longer fits
+        // beside the first tab and goes on a second line, but the bar keeps the height of one line: the second line
+        // went over the page, under its first buttons (« Add a new user » of the users of the administration).
+        .moremenu.navigation {
+            height: auto;
+        }
+
         // The label before a field in a group (the choice of the text format of the question bank in Moodle 4.5).
         .input-group > .input-group-prepend {
             min-width: 0;
