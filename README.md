@@ -139,6 +139,7 @@ The same list is shown on the vocabulary page and in the Identity tab of the the
 
 What changes for an existing site, version by version (every change is in [CHANGES.md](CHANGES.md)):
 
+- **1.59.6**: no new setting. Phones of 320 pixels: the header with a logo, and the pages with a large text in « Aa », no longer scroll across; the password typed or filled in while the login page loads is kept; a heading on the grading screen, a label for each licence list of the file pickers, larger choices in the guide « Accessibility of the course ». The continuous pre-audit now measures phones at their real width.
 - **1.59.5**: no new setting. The tables of the management dashboard show the short name and the category of the courses, the path of the categories, and with IOMAD the company (campus) of each; the « & » of the names no longer show as « &amp; ».
 - **1.59.4**: no new setting. The window to choose the type of a new question stays whole on the screen, its buttons in reach, on computers and on phones.
 - **1.59.3**: no new setting. With IOMAD, when the site does not use Épure, the form of a company says that the settings of Épure of the site apply to a company in Épure too, with a link to these settings. White logos stay visible in the menu of the companies of the header and on the login page, and the main menu of the header no longer runs below the header.
