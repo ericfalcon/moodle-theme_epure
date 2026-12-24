@@ -44,6 +44,10 @@ Les formats de cours, activités et plugins vérifiés avec Épure sont dans [Pl
 
 Une mise à jour d'Épure peut donc modifier la base de données : faites-la comme celle d'un plugin, selon [Mise en production](Mise-en-production.md).
 
+## Quitter Épure
+
+Revenir à Boost se fait en deux temps, le premier réversible. **Choisir Boost** (Administration du site › Présentation › Thèmes, et pour les catégories, cohortes ou entreprises IOMAD dont le thème est Épure) ne touche ni aux cours, ni aux activités, ni aux notes ; les corrections acceptées dans le guide d'accessibilité restent dans les textes des cours, et le vocabulaire reste en place, écrit dans la personnalisation de la langue. On perd ce que le thème affiche : les tableaux de bord de l'apprenant et de l'enseignant, le panneau « Aa » et ses préférences, la page de connexion et le pied de page, les entités, le guide « Accessibilité du cours » et ses scores, « Ma synthèse ». Les réglages et les données d'Épure sont gardés : le choisir de nouveau rend tout. **Désinstaller** ensuite (Administration du site › Plugins › Vue d'ensemble des plugins) retire définitivement ses réglages et ses tables et rend à Moodle ses chaînes d'origine ; désactivez d'abord l'application web installable si vous l'aviez activée ([Installation](Installation.md#désinstaller)). Pour garder le guide d'accessibilité avec Boost, installez avant le plugin [local_epurea11y](https://github.com/ericfalcon/moodle-local_epurea11y), qui reprend les confirmations et les scores.
+
 ## Ce qui est ouvert sans connexion
 
 Sur un site où la connexion n'est pas obligatoire, deux fonctions d'Épure répondent aux visiteurs :
