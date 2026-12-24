@@ -133,8 +133,13 @@ final class catalogue_test extends \advanced_testcase {
     public function test_catalogue_option(): void {
         global $PAGE;
         $this->resetAfterTest();
+        // An administrator: with IOMAD, a user of no company has no top category of the catalogue.
+        $this->setAdminUser();
         $first = $this->getDataGenerator()->create_category(['name' => 'Management']);
         $this->getDataGenerator()->create_category(['name' => 'Safety']);
+        if (!\core_course_category::user_top()) {
+            $this->markTestSkipped('No top category of the catalogue for the administrator (IOMAD).');
+        }
         $method = new \ReflectionMethod(\theme_epure\output\core\course_renderer::class, 'catalogue_option');
         $method->setAccessible(true);
         $select = function (int $categoryid) use ($PAGE): object {
