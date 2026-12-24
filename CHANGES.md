@@ -11,6 +11,7 @@ A review of the design of the demonstration, as a novice would see it, found wha
 - A course where nothing is completed nor in progress: a text in place of an empty bar at 0 %, which read as late, on the dashboard, in My courses and in the banner of the course. « Not started yet » while the learner never opened the course; « No activity completed » once they did, which stays true when they viewed activities without completing any.
 - My courses: the role (« Student ») was repeated on each card without telling anything apart. It shows only for a user who has several roles in their courses (teaches a course and takes another).
 - The dashboard on phones: the image of the course to resume is a band (4 rem rather than 7), and « Continue » comes higher.
+- The quick search of the visitors, open without logging in on a site that does not require it, answers the same query from Moodle's cache for five minutes (a new cache, « Results of the quick search of the visitors »): a robot going through the catalogue costs a read of the cache rather than a search.
 - No new setting.
 
 ## 1.59.8 — the corrections of the guide written as by hand: the time of the change, the logs, the mobile app

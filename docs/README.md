@@ -27,8 +27,9 @@
 10. [Accessibilité](Accessibilit%C3%A9.md), [rapport de pré-audit](Pr%C3%A9-audit-d%E2%80%99accessibilit%C3%A9.md) et [réparations de Moodle](R%C3%A9parations-de-Moodle.md)
 11. [Tableau de bord de gestion](Tableau-de-bord-de-gestion.md)
 12. [Données personnelles](Donn%C3%A9es-personnelles.md)
-13. [Questions fréquentes](FAQ.md)
-14. [Développement](D%C3%A9veloppement.md), [variables CSS `--epure-*`](Variables-CSS.md) et [guide de contribution](../CONTRIBUTING.md)
+13. [Support et sécurité](Support-et-s%C3%A9curit%C3%A9.md) : compatibilité, versions, ce que le thème embarque, signaler un problème
+14. [Questions fréquentes](FAQ.md)
+15. [Développement](D%C3%A9veloppement.md), [variables CSS `--epure-*`](Variables-CSS.md) et [guide de contribution](../CONTRIBUTING.md)
 
 La documentation en anglais est dans le [README du thème](../README.md).
 

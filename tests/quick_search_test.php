@@ -184,6 +184,29 @@ final class quick_search_test extends \advanced_testcase {
     }
 
     /**
+     * The same query of a visitor is answered from the cache for five minutes, and a guest has their own answer.
+     */
+    public function test_visitor_cache(): void {
+        global $CFG;
+        $this->resetAfterTest();
+        $CFG->forcelogin = 0;
+        $this->setUser(0);
+        $this->assertEquals([get_string('login')], $this->search_public('log in')['public']);
+        $cache = \cache::make('theme_epure', 'publicsearch');
+        $key = sha1(implode('|', [current_language(), 'visitor', 'log in']));
+        $this->assertNotFalse($cache->get($key));
+        // A changed answer in the cache is the one given: the query is not searched again.
+        $cache->set($key, []);
+        $this->assertEquals([], $this->search_public('log in'));
+        $this->assertEquals([], $this->search_public(' log   in '));
+        // The query as typed is part of the key: the link to all the courses found repeats it.
+        $this->assertEquals([get_string('login')], $this->search_public('LOG IN')['public']);
+        // A guest, who is offered to log in too, has their own answer.
+        $this->setGuestUser();
+        $this->assertEquals([get_string('login')], $this->search_public('log in')['public']);
+    }
+
+    /**
      * The names that match best come first: the name itself, then a name that starts with the query, then a name
      * whose words start with the words of the query, then a name that only contains them.
      */

@@ -10,7 +10,7 @@ Open an [issue](https://github.com/ericfalcon/moodle-theme_epure/issues) with:
 - the page, the role of the user and the display (light or dark, « Aa » preferences, phone or computer);
 - what you expected and what you saw; for an accessibility problem, the criterion (RGAA, WCAG) when you know it.
 
-A security problem is not reported in an issue: write to the maintainer through the contact on the Moodle Marketplace page of Épure.
+A security problem is not reported in an issue: report it privately on GitHub (**Security** › **Report a vulnerability**), as [SECURITY.md](SECURITY.md) says.
 
 ## Propose a change
 

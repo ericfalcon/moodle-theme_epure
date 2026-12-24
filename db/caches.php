@@ -59,6 +59,14 @@ $definitions = [
         'simplekeys' => true,
         'simpledata' => true,
     ],
+    // The results of the quick search of the visitors, by language, kind of visitor and query: five minutes, so that
+    // the same query asked again and again costs a read of the cache rather than a search.
+    'publicsearch' => [
+        'mode' => cache_store::MODE_APPLICATION,
+        'simplekeys' => true,
+        'simpledata' => true,
+        'ttl' => 300,
+    ],
     // The codes of « My summary » not found on the page of verification, by address: ten minutes to forget them.
     'verifyattempts' => [
         'mode' => cache_store::MODE_APPLICATION,

@@ -294,6 +294,7 @@ $string['cachedef_courseaccessibility'] = 'Ce que le guide « Accessibilité du 
 $string['cachedef_documentcheck'] = 'Ce qui est trouvé dans chaque document bureautique ou PDF';
 $string['cachedef_documenttext'] = 'Le texte de chaque document bureautique, pour l\'aperçu des fichiers';
 $string['cachedef_learnerprogress'] = 'Progression des apprenants dans leurs cours';
+$string['cachedef_publicsearch'] = 'Résultats de la recherche rapide des visiteurs';
 $string['cachedef_pdftagged'] = 'Si chaque fichier PDF a une structure (balisé)';
 $string['cachedef_verifyattempts'] = 'Codes de « Ma synthèse » introuvables sur la page de vérification, par adresse';
 $string['catalogue'] = 'Catalogue des cours';
