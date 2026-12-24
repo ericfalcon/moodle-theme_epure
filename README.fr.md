@@ -12,7 +12,7 @@ Le détail suit.
 
 ## Présentation
 
-![Le tableau de bord de l'apprenant : où reprendre, cette semaine, terminé, badges](screenshots/learner-dashboard.webp)
+![Le tableau de bord de l'apprenant : où reprendre, la progression, ce qui est en retard, les formations en cours](screenshots/learner-dashboard.webp)
 
 ### Une couleur, une palette accessible
 
