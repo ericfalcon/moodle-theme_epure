@@ -123,6 +123,7 @@ An automated pre-audit does not replace a manual accessibility audit: the result
 
 - Documentation (in French): [docs](docs/README.md); roadmap (in French): [ROADMAP.md](ROADMAP.md)
 - Changes of each version: [CHANGES.md](CHANGES.md); what to do when upgrading: [Upgrading](#upgrading)
+- Support and security (in French): what is supported, how releases are made, what the theme brings besides the look and what it opens without logging in, [docs/Support-et-sécurité.md](docs/Support-et-s%C3%A9curit%C3%A9.md); security policy: [SECURITY.md](SECURITY.md)
 - Bug reports: <https://github.com/ericfalcon/moodle-theme_epure/issues>
 
 ## Installation
@@ -147,6 +148,7 @@ The same list is shown on the vocabulary page and in the Identity tab of the the
 
 What changes for an existing site, version by version (every change is in [CHANGES.md](CHANGES.md)):
 
+- **1.59.9**: no new setting. The list of the catalogue starts with « The whole catalogue »; « Display » beside « Aa » down to 576 pixels, and in the menu of the phones; « Ctrl K » shown on the button of the search only under the pointer or the keyboard; the activities late in red in the detail of the progress; « Not started yet » or « No activity completed » rather than a bar at 0 %; the role on the cards of My courses only with several roles; the image of the dashboard as a band on phones; the quick search of the visitors answers the same query from the cache for five minutes.
 - **1.59.8**: no new setting. The corrections written by the guide « Accessibility of the course » (text alternatives, frames, tables, links, titles, colours, lists) are written as a change made by hand: the time of the change, the logs and the mobile app see them.
 - **1.59.7**: no new setting. Section tabs: the previous and next sections are no longer shown twice on the page of a section. Edit mode: « Add section », the area under the summary of a section (Moodle 5.3) and the group mode of an activity on phones (Moodle 4.5) readable in dark mode; the pencil to rename an activity 24 pixels at least. On small phones, the logo of the header leaves it rather than shrinking to a target too small to reach; the hidden bar of the bulk edit is no longer reached by the keyboard.
 - **1.59.6**: no new setting. Phones of 320 pixels: the header with a logo, and the pages with a large text in « Aa », no longer scroll across; the password typed or filled in while the login page loads is kept; a heading on the grading screen, a label for each licence list of the file pickers, larger choices in the guide « Accessibility of the course ». The continuous pre-audit now measures phones at their real width.

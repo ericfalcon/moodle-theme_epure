@@ -207,6 +207,28 @@ html.epure-a11y-focusring :focus-visible {
     border: 0;
 }
 
+// « Display » beside « Aa » wherever the header has room for it, down to 576 pixels: a novice does not guess what « Aa »
+// opens, and a browser zoomed in (200 % on a screen of 1280 pixels leaves 640) keeps the word, for those who need it
+// most. Narrower, the button stays « Aa », and the menu of the phones offers « Display preferences » in words. The name
+// of the button, read by screen readers, stays « Display preferences », which contains the word shown.
+.epure-a11y-toggle-label {
+    display: none;
+}
+
+@media (min-width: 576px) {
+    .epure-a11y-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: .375rem;
+    }
+
+    .epure-a11y-toggle-label {
+        display: inline;
+        font-size: .875rem;
+        font-weight: 600;
+    }
+}
+
 .epure-a11y-panel {
     position: absolute;
     top: 100%;
@@ -796,3 +818,18 @@ body:has(.epure-a11y-speechbar) #page-footer {
 .epure-profilesguide-note {
     color: var(--epure-ink-muted);
 }
+
+// « Display preferences » in the menu of the phones (the primary drawer of Boost), which opens the panel « Aa »: the
+// button of the header, narrower than 576 pixels, shows only « Aa ».
+.epure-a11y-drawer-item {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    width: 100%;
+    text-align: start;
+
+    .epure-a11y-drawer-aa {
+        font-weight: 700;
+    }
+}
+

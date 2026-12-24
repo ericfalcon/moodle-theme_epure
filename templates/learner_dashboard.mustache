@@ -45,7 +45,8 @@
                     <h2 class="epure-learner-heading" id="epure-learner-resume-title">{{heading}}</h2>
                     {{#category}}<p class="epure-learner-resume-category">{{category}}</p>{{/category}}
                     <h3 class="epure-learner-resume-name"><a href="{{url}}">{{name}}</a></h3>
-                    {{#hasprogress}}
+                    {{#progressnone}}<p class="epure-progress-none"><i class="fa-regular fa-circle fa-fw" aria-hidden="true"></i>{{progressnone}}</p>{{/progressnone}}
+                    {{#hasprogress}}{{^progressnone}}
                         <div class="epure-learner-progress">
                             <div class="epure-learner-progress-label">
                                 <span>{{#str}}mycourses_progress, theme_epure{{/str}}</span><span>{{progress}} %</span>
@@ -54,9 +55,9 @@
                                 aria-valuenow="{{progress}}" aria-valuemin="0" aria-valuemax="100">
                                 <div class="progress-bar" style="width: {{progress}}%"></div>
                             </div>
-                            {{#detail}}<p class="epure-progress-detail">{{detail}}</p>{{/detail}}
+                            {{> theme_epure/progress_detail }}
                         </div>
-                    {{/hasprogress}}
+                    {{/progressnone}}{{/hasprogress}}
                     {{#next}}<p class="epure-learner-resume-next">{{#str}}mycourses_next, theme_epure{{/str}} {{name}}{{#state}} {{>theme_epure/activity_state}}{{/state}}</p>{{/next}}
                     {{#place}}<p class="epure-learner-resume-next">{{#str}}mycourses_place, theme_epure{{/str}} {{place}}</p>{{/place}}
                     {{#summary}}<p class="epure-continue-summary">{{summary}}</p>{{/summary}}
@@ -80,13 +81,14 @@
                                 <a class="epure-learner-course-name" href="{{actionurl}}">{{name}}</a>
                                 {{#urgentstate}}{{>theme_epure/activity_state}}{{/urgentstate}}
                             </div>
-                            {{#hasprogress}}
+                            {{#progressnone}}<span class="epure-progress-none epure-learner-course-none">{{progressnone}}</span>{{/progressnone}}
+                            {{#hasprogress}}{{^progressnone}}
                                 <div class="progress" role="progressbar" aria-label="{{#str}}mycourses_progress, theme_epure{{/str}} – {{name}}"
                                     aria-valuenow="{{progress}}" aria-valuemin="0" aria-valuemax="100">
                                     <div class="progress-bar" style="width: {{progress}}%"></div>
                                 </div>
                                 <span class="epure-learner-course-percent">{{progress}} %</span>
-                            {{/hasprogress}}
+                            {{/progressnone}}{{/hasprogress}}
                         </li>
                     {{/inprogress}}
                 </ul>

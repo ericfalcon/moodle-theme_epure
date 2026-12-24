@@ -1,0 +1,38 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_epure/progress_detail
+
+    Detail of the progress of a course, under its bar: « 3 completed · 1 overdue », the activities late and not passed
+    in the colour and with the icon of their state, as the label « Overdue » beside them.
+
+    Context variables required for this template:
+    * detail - the detail as a text, empty when there is nothing to detail
+    * detailparts - text, alert, icon, separator ({@see \theme_epure\activity_state::detail_parts()})
+
+    Example context (json):
+    {
+        "detail": "3 completed · 1 overdue",
+        "detailparts": [
+            {"text": "3 completed", "alert": false, "icon": "", "separator": false},
+            {"text": "1 overdue", "alert": true, "icon": "fa fa-triangle-exclamation", "separator": true}
+        ]
+    }
+}}
+{{#detail}}
+<p class="epure-progress-detail">{{#detailparts}}{{#separator}} · {{/separator}}{{#alert}}<span class="epure-progress-detail-alert"><i class="icon {{icon}} fa-fw" aria-hidden="true"></i>{{text}}</span>{{/alert}}{{^alert}}{{text}}{{/alert}}{{/detailparts}}</p>
+{{/detail}}

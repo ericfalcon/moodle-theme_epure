@@ -180,6 +180,12 @@ a.epure-learner-more {
     }
 }
 
+// « Not started yet » in place of the bar and the percentage.
+.epure-learner-course-none {
+    grid-column: 2 / -1;
+    margin: 0;
+}
+
 .epure-learner-course-name {
     font-weight: 500;
 }
@@ -401,8 +407,9 @@ p.epure-learner-more {
         grid-template-columns: 1fr;
     }
 
+    // A band rather than a picture: on phones, it pushed « Continue » down without helping to recognise the course.
     .epure-learner-resume-image {
-        min-height: 7rem;
+        min-height: 4rem;
     }
 
     .epure-learner-resume-action {
@@ -412,7 +419,8 @@ p.epure-learner-more {
     .epure-learner-courses li {
         grid-template-columns: minmax(0, 1fr) 3rem;
 
-        .progress {
+        .progress,
+        .epure-learner-course-none {
             grid-column: 1 / -1;
             grid-row: 2;
         }

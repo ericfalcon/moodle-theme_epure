@@ -52,12 +52,38 @@ class course_renderer extends \core_course_renderer {
             $coursecat = \core_course_category::get(is_object($category) ? $category->id : $category);
         }
         $this->page->set_title(get_string($coursecat->id ? 'fulllistofcourses' : 'categories'));
-        $actionbar = new \core_course\output\category_action_bar($this->page, $coursecat);
-        return $this->render_from_template('core_course/category_actionbar', $actionbar->export_for_template($this))
+        $actionbar = (new \core_course\output\category_action_bar($this->page, $coursecat))->export_for_template($this);
+        $actionbar['categoryselect'] = self::catalogue_option($actionbar['categoryselect'] ?? null);
+        return $this->render_from_template('core_course/category_actionbar', $actionbar)
             . $this->render_from_template(
                 'theme_epure/catalogue',
                 catalogue::export($coursecat, $this->output, optional_param('page', 0, PARAM_INT))
             );
+    }
+
+    /**
+     * The list of the categories of the catalogue with « The whole catalogue » first, chosen at the top of the catalogue.
+     *
+     * Moodle's list has no choice for all the categories: at the top of the catalogue, which shows the courses of all the
+     * categories, the browser showed the first category as chosen.
+     *
+     * @param object|null $select The list, from \url_select::export_for_template(); null without a list.
+     * @return object|null
+     */
+    protected static function catalogue_option(?object $select): ?object {
+        if (!$select || empty($select->options) || !empty($select->options[0]['isgroup'])) {
+            return $select;
+        }
+        $selected = (bool) array_filter(array_column($select->options, 'selected'));
+        // The address of the top of the catalogue, written as Moodle writes those of the categories.
+        $value = preg_replace('/([?&])categoryid=\d+&?/', '$1', (string) $select->options[0]['value']);
+        array_unshift($select->options, [
+            'name' => get_string('catalogue_all', 'theme_epure'),
+            'value' => rtrim($value, '?&'),
+            'selected' => !$selected,
+            'disabled' => false,
+        ]);
+        return $select;
     }
 
     /**
