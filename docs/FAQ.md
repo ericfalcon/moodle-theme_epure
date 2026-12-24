@@ -45,3 +45,7 @@ Oui, depuis la 1.44.0. Les points confirmés par les enseignants dans le guide �
 ## Épure corrige-t-il les défauts d'accessibilité de Moodle ?
 
 En partie : ceux qu'un thème peut réparer dans la page (titre et en-têtes du tableau du calendrier, touche Espace sur les liens faits boutons, « (obligatoire) » dans le libellé des champs obligatoires, noms des navigations, piège au clavier des questions à choix unique…). Ce qu'il ne peut pas réparer est listé dans le [rapport de pré-audit](Pr%C3%A9-audit-d%E2%80%99accessibilit%C3%A9.md), à reprendre dans votre déclaration d'accessibilité, et signalé à Moodle.
+
+## Peut-on avoir le guide « Accessibilité du cours » sans Épure ?
+
+Oui : le plugin local [local_epurea11y](https://github.com/ericfalcon/moodle-local_epurea11y), sur le [Moodle Marketplace](https://marketplace.moodle.com/plugins/local_epurea11y), apporte le guide, ses scores et la déclaration d'accessibilité à n'importe quel thème. Il porte le même numéro de version qu'Épure et partage ses données avec lui : voir [Accessibilité](Accessibilité.md#accessibilité-des-cours).
