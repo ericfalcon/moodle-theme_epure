@@ -12,7 +12,7 @@ The detail follows.
 
 ## Overview
 
-![The learner's dashboard: where to resume, this week, completed, badges](screenshots/learner-dashboard.webp)
+![The learner's dashboard: where to resume, the progress, what is overdue, the courses in progress](screenshots/learner-dashboard.webp)
 
 ### One colour, an accessible palette
 
