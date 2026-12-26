@@ -377,3 +377,72 @@ jobs:
             echo
             echo "EPURE-VISUAL-END"
           fi
+
+  # The versions of Moodle and IOMAD, on Saturday: a new stable branch upstream that the matrix does not test yet
+  # (IOMAD_503_STABLE, MOODLE_600_STABLE…) fails the run, so that it is seen the same week (for Moodle 6.0, the release
+  # must reach the Moodle Plugins directory quickly). The IOMAD branches tested are listed with their last change, and
+  # the fork of IOMAD (translation, workflows) is compared with them: a fork behind is a warning, to merge upstream.
+  # On a push or a pull request, a new version is a warning only: a change of the theme does not fail for it.
+  versions:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/workflows/ci.yml
+          sparse-checkout-cone-mode: false
+      - name: New versions of Moodle and IOMAD, and the IOMAD fork
+        env:
+          STRICT: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+          FORK: https://github.com/${{ github.repository_owner }}/iomad.git
+        shell: python
+        run: |
+          import os, re, subprocess
+          def heads(url, prefix):
+              out = subprocess.run(['git', 'ls-remote', '--heads', url, prefix + '_*_STABLE'], check=True,
+                                   capture_output=True, text=True).stdout
+              return {line.split('\trefs/heads/')[1]: line.split('\t')[0] for line in out.splitlines()}
+          number = lambda branch: int(branch.split('_')[1])
+          ci = open('.github/workflows/ci.yml', encoding='utf-8').read()
+          tested = set(re.findall(r'branch: ((?:MOODLE|IOMAD)_\d+_STABLE)', ci))
+          strict = os.environ['STRICT'] == 'true'
+          summary = ['## Versions of Moodle and IOMAD', '']
+          new = []
+          upstream = {'MOODLE': heads('https://github.com/moodle/moodle.git', 'MOODLE'),
+                      'IOMAD': heads('https://github.com/iomad/iomad.git', 'IOMAD')}
+          for name, branches in upstream.items():
+              ours = [number(b) for b in tested if b.startswith(name)]
+              for branch in sorted(branches, key=number):
+                  if number(branch) > max(ours) and branch not in tested:
+                      new.append(branch)
+          for branch in new:
+              print(f"::{'error' if strict else 'warning'}::New stable branch upstream, not tested by the CI: {branch}")
+          summary.append('New stable branches: ' + (', '.join(new) if new else 'none') + '.')
+          summary += ['', '| IOMAD | Last change upstream | Fork |', '|---|---|---|']
+          subprocess.run(['git', 'init', '-q', 'iomad'], check=True)
+          git = lambda *args: subprocess.run(['git', '-C', 'iomad', *args], capture_output=True, text=True)
+          fork = heads(os.environ['FORK'], 'IOMAD')
+          for branch in sorted((b for b in tested if b.startswith('IOMAD')), key=number):
+              sha = upstream['IOMAD'].get(branch)
+              if not sha:
+                  print(f'::warning::{branch} is no longer upstream')
+                  continue
+              git('fetch', '-q', '--depth=300', 'https://github.com/iomad/iomad.git', f'{branch}:refs/up/{branch}')
+              when = git('log', '-1', '--format=%cs %s', f'refs/up/{branch}').stdout.strip().replace('@', '')[:80]
+              if branch not in fork:
+                  state = 'missing'
+              elif fork[branch] == sha:
+                  state = 'up to date'
+              else:
+                  git('fetch', '-q', '--depth=300', os.environ['FORK'], f'{branch}:refs/fork/{branch}')
+                  ahead = git('merge-base', '--is-ancestor', f'refs/up/{branch}', f'refs/fork/{branch}').returncode == 0
+                  state = 'up to date (with its own commits)' if ahead else 'behind upstream'
+              if state in ('missing', 'behind upstream'):
+                  print(f'::warning::The IOMAD fork is {state} on {branch}: merge upstream into it')
+              summary.append(f'| {branch} | {when} | {state} |')
+          for branch in new:
+              if branch.startswith('IOMAD') and branch not in fork:
+                  summary.append(f'| {branch} (new) | | missing |')
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8').write('\n'.join(summary) + '\n')
+          print('\n'.join(summary))
+          if new and strict:
+              raise SystemExit(1)
