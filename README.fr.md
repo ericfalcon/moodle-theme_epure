@@ -149,8 +149,7 @@ La même liste s'affiche sur la page du vocabulaire et dans l'onglet Identité d
 
 Ce qui change pour un site existant, version par version (tous les changements sont dans [CHANGES.md](CHANGES.md), en anglais) :
 
-- **1.59.14** : aucun nouveau réglage. Le guide de lecture de « Aa » dans l'application Moodle ; ses libellés plus coupés à 200 % ; jaune sur noir partout dans l'application (la catégorie d'un cours lisible, les textes, icônes et choix des listes restés blancs ou gris en jaune).
-- **1.59.13** : aucun nouveau réglage. Le choix des couleurs de « Aa » s'appelle « Couleurs » (c'était « Affichage ») ; en jaune sur noir, les listes de l'application Moodle sont en jaune.
+- **1.59.13** : aucun nouveau réglage. Le choix des couleurs de « Aa » s'appelle « Couleurs » (c'était « Affichage ») ; dans l'application Moodle, le guide de lecture de « Aa », les libellés plus coupés à 200 %, et jaune sur noir partout (la catégorie d'un cours lisible, les textes, icônes et choix des listes restés blancs ou gris en jaune).
 - **1.59.12** : aucun nouveau réglage. Dans l'application Moodle, les choix de « Préférences d'affichage » s'appliquent tout de suite, sans le message « n'a pas pu être enregistré ».
 - **1.59.11** : aucun nouveau réglage. La feuille de style de l'accessibilité de l'application Moodle (1.59.10) fonctionne sur Moodle 5.0 et suivants.
 - **1.59.10** : aucun nouveau réglage. Dans l'application Moodle, les préférences d'affichage « Aa » et, sur iPhone et iPad, la taille du texte du téléphone s'appliquent dans toutes les offres de l'application Moodle, avec ou sans le réglage « Application Moodle aux couleurs de la marque » (l'offre gratuite ignore la feuille de style de l'application).
