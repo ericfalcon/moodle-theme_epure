@@ -149,6 +149,7 @@ The same list is shown on the vocabulary page and in the Identity tab of the the
 
 What changes for an existing site, version by version (every change is in [CHANGES.md](CHANGES.md)):
 
+- **1.59.11**: no new setting. The style sheet of the accessibility of the Moodle app (1.59.10) works on Moodle 5.0 and later.
 - **1.59.10**: no new setting. In the Moodle app, the display preferences of « Aa » and, on iPhone and iPad, the size of the text of the phone apply in every Moodle app plan, with or without the setting « Moodle app in the colours of the brand » (the free plan ignores the style sheet of the app).
 - **1.59.9**: no new setting. The list of the catalogue starts with « The whole catalogue »; « Display » beside « Aa » down to 576 pixels, and in the menu of the phones; « Ctrl K » shown on the button of the search only under the pointer or the keyboard; the activities late in red in the detail of the progress; « Not started yet » or « No activity completed » rather than a bar at 0 %; the role on the cards of My courses only with several roles; the image of the dashboard as a band on phones; the quick search of the visitors answers the same query from the cache for five minutes.
 - **1.59.8**: no new setting. The corrections written by the guide « Accessibility of the course » (text alternatives, frames, tables, links, titles, colours, lists) are written as a change made by hand: the time of the change, the logs and the mobile app see them.
