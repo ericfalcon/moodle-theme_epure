@@ -278,6 +278,14 @@ class core_renderer extends \theme_boost\output\core_renderer {
                 ['type' => 'application/json', 'id' => 'epure-course-accessibility-data']
             );
         }
+        if (!empty($editbar['accessibility']['url'])) {
+            // A button to the guide above the content of the course, beside those of the plugins (ABC Learning Design).
+            $this->page->requires->js_call_amd(
+                'theme_epure/course_a11y_button',
+                'init',
+                [$editbar['accessibility']['url'], get_string('courseaccessibility', 'theme_epure')]
+            );
+        }
         $editbar = $editbar ? $this->render_from_template('theme_epure/edit_bar', $editbar) : '';
         // The progress of the sections and the state of the activities, with or without the banner.
         if (\theme_epure\course_page::learner_applies($this->page, (int) $USER->id)) {

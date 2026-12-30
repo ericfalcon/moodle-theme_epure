@@ -8,6 +8,7 @@
 - At the largest sizes of the text (150 % and 200 %), the names of the switches, the lists and the boxes of the app were cut at the end of the line (« Reduce the anima… »): they wrap.
 - The page « Display preferences » of the Moodle app showed every switch on, whatever the choices of the user, and the app kept it in its cache a quarter of an hour, with the choices made since on the site or on the page missing: the switches show the choices, and the page is taken again from the site when it is opened.
 - Yellow on black on the site, on a phone: the icon of the menu, dark grey on the black header, could not be seen; it is yellow. The yellow buttons of the drawers (course index, blocks) had a grey icon; it is black.
+- In edit mode, a button « Accessibility of the course » above the content of the course leads to the guide, beside the button of ABC Learning Design when that plugin is installed (the two on one line); the link « Open the guide » of the edit bar stays.
 - A test of the Moodle app in the continuous integration: the app itself (moodlehq/moodleapp 5.2.1), connected to the site of the tests on a phone, with each display preference: the style sheet and the classes of the theme, nothing cut at 200 %, the contrasts of yellow on black (with the texts on the ground of a component, which axe leaves aside), every text and icon yellow, the reading guide, the page « Display preferences » up to date; an image of each page.
 - No new setting.
 

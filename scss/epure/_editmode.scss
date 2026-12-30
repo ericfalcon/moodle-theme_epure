@@ -236,3 +236,12 @@
     min-height: 1.5rem;
     vertical-align: middle;
 }
+
+// In edit mode, above the content of the course: the button to the guide « Accessibility of the course », with the
+// buttons that plugins put there (ABC Learning Design) on the same line (amd/src/course_a11y_button.js).
+.epure-course-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
