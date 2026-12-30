@@ -133,7 +133,31 @@ class mobile_app {
         }
         $css .= ':root{' . self::declarations(palette::derive($brand), $headerstyle, $variables) . '}';
         $css .= ':root.dark{' . self::declarations(palette::derive($brand, true), $headerstyle) . '}';
-        return $css . self::repairs_css() . self::preferences_css();
+        return $css . self::accessibility_css();
+    }
+
+    /**
+     * The accessibility of the app, without the colours of the brand: the repairs and the display preferences of « Aa ».
+     *
+     * The app applies the style sheet above (mobilecssurl) only when the Moodle app plan of the site includes the remote
+     * themes, which the free plan does not: the app keeps its own colours and ignores that sheet. The site plugin of the
+     * theme (db/mobile.php), which every plan loads, gives the app this part in its own style sheet (mobile/styles.php),
+     * whatever the setting of the theme and the plan: the preferences of the user apply, and the text follows the size of
+     * the phone on iOS. With a plan that includes the remote themes and the setting, the two sheets carry the same rules.
+     *
+     * @return string CSS.
+     */
+    public static function accessibility_css(): string {
+        return self::repairs_css() . self::preferences_css();
+    }
+
+    /**
+     * Address of the style sheet of the accessibility of the app, given to the app by the site plugin of the theme.
+     *
+     * @return \moodle_url
+     */
+    public static function accessibility_url(): \moodle_url {
+        return new \moodle_url('/theme/epure/mobile/styles.php');
     }
 
     /**
