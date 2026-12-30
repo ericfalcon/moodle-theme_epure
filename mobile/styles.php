@@ -28,6 +28,7 @@ define('NO_DEBUG_DISPLAY', true);
 define('NO_MOODLE_COOKIES', true);
 
 require(__DIR__ . '/../../../config.php');
+require_once($CFG->libdir . '/filelib.php');
 
 send_file(
     \theme_epure\mobile_app::accessibility_css(),

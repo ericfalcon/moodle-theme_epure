@@ -1,5 +1,10 @@
 # Changes
 
+## 1.59.11 — the style sheet of the accessibility of the Moodle app on Moodle 5.x
+
+- The style sheet that the site plugin of the theme gives to the Moodle app since 1.59.10 (the display preferences of « Aa », the size of the text of the phone on iOS) answered with an error on Moodle 5.0 and later (« Call to undefined function send_file() »), where the library of the files is no longer loaded by every page: the app got no rules. It loads that library.
+- No new setting.
+
 ## 1.59.10 — the display preferences in the Moodle app, whatever its plan
 
 - The display preferences of « Aa » in the Moodle app (the size of the text, the reading font, the spacing, the shorter lines, the underlined links, no motion, the stronger focus, yellow on black, cream), and on iPhone and iPad the size of the text of the phone, were in the style sheet of the app that the theme sets (setting « Moodle app in the colours of the brand », Site administration › Mobile app › Mobile appearance › CSS). The Moodle app applies that sheet only when the Moodle app plan of the site includes the remote themes, which the free plan does not: on such a site the app kept its own colours, and its page « Display preferences » saved the choices without showing them. The site plugin of the theme, which every plan loads, gives the app these rules in its own style sheet: they apply in every plan, with or without the setting. The colours, the header and the font of the brand still need the setting and a plan with the remote themes; Moodle says so in Site administration › Mobile app › Moodle app subscription.
