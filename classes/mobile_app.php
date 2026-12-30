@@ -221,6 +221,9 @@ class mobile_app {
             . 'animation:none !important;transition:none !important;scroll-behavior:auto !important;}'
             . 'html.epure-a11y-focusring :focus-visible{outline:3px solid #fff !important;outline-offset:0 !important;'
             . 'box-shadow:0 0 0 6px #000 !important;}';
+        // Large texts: the labels of the switches, lists and boxes of the app stay on one line and are cut; they wrap.
+        $css .= ':is(ion-toggle,ion-checkbox,ion-radio,ion-select)::part(label),ion-select::part(text){'
+            . 'white-space:normal !important;overflow:visible !important;text-overflow:clip !important;}';
         // Reading guide (mobile/init.js): over the pages and their bars, under the windows of the app (from 20000).
         $css .= '.epure-a11y-reader{position:fixed;right:0;left:0;z-index:19999;pointer-events:none;}'
             . '.epure-a11y-reader-ruler{height:2.25em;'

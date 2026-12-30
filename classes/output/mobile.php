@@ -71,7 +71,7 @@ class mobile {
         foreach ($switches as $switch) {
             $html .= '<ion-item><ion-toggle [(ngModel)]="CONTENT_OTHERDATA.' . $switch['name'] . '"'
                 . ' (ionChange)="epureSave(\'' . $switch['name'] . '\', CONTENT_OTHERDATA.' . $switch['name'] . ')">'
-                . '<p>' . s($switch['label']) . '</p><p class="ion-text-wrap"><small>' . s($switch['help'])
+                . '<p class="ion-text-wrap">' . s($switch['label']) . '</p><p class="ion-text-wrap"><small>' . s($switch['help'])
                 . '</small></p></ion-toggle></ion-item>';
         }
         $html .= '</ion-list>';
