@@ -56,10 +56,12 @@ class mobile {
             'font' => $preferences['font'],
             'scheme' => $preferences['scheme'],
             'guide' => $preferences['guide'],
+            // When the page was made: the app keeps it in its cache (mobile/preferences.js).
+            'time' => (string) time(),
         ];
         $switches = [];
         foreach (['spacing', 'lines', 'underline', 'motion', 'focusring'] as $switch) {
-            $otherdata[$switch] = $preferences[$switch] ? 'true' : '';
+            $otherdata[$switch] = $preferences[$switch] ? 'true' : 'false';
             $switches[] = ['name' => $switch, 'label' => get_string('a11y' . $switch, 'theme_epure'),
                 'help' => get_string('a11y' . $switch . '_help', 'theme_epure')];
         }

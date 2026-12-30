@@ -241,6 +241,10 @@ class mobile_app {
             '--ion-color-primary' => '#ff0', '--ion-color-primary-base' => '#ff0', '--ion-color-primary-rgb' => '255,255,0',
             '--ion-color-primary-contrast' => '#000', '--ion-color-primary-contrast-rgb' => '0,0,0',
             '--ion-color-primary-shade' => '#e0e000', '--ion-color-primary-tint' => '#ffff8a',
+            // The grey buttons of the app (the side blocks, the index of a course): black, yellow icon and border.
+            '--ion-color-secondary' => '#000', '--ion-color-secondary-rgb' => '0,0,0',
+            '--ion-color-secondary-contrast' => '#ff0', '--ion-color-secondary-contrast-rgb' => '255,255,0',
+            '--ion-color-secondary-shade' => '#000', '--ion-color-secondary-tint' => '#2e2e00',
             '--primary' => '#ff0', '--primary-contrast' => '#000', '--primary-shade' => '#e0e000', '--primary-tint' => '#ffff8a',
             '--core-header-toolbar-background' => '#000', '--core-header-toolbar-color' => '#ff0',
             '--core-header-toolbar-border-color' => '#ff0', '--core-link-color' => '#8fd9ff',
@@ -288,6 +292,8 @@ class mobile_app {
             . 'html.epure-a11y-scheme-yellow ion-icon:not(ion-button[fill="solid"] ion-icon):not(.button-solid ion-icon)'
             . ':not(ion-fab-button ion-icon):not(ion-badge ion-icon){color:#ff0 !important;}'
             . 'html.epure-a11y-scheme-yellow ion-button:is([fill="clear"],[fill="outline"]){--color:#ff0 !important;}'
+            . 'html.epure-a11y-scheme-yellow ion-button.ion-color-secondary{--border-color:#ff0 !important;'
+            . '--border-width:2px !important;--border-style:solid !important;}'
             . 'html.epure-a11y-scheme-yellow ion-segment-button{--color:#ff0 !important;--color-checked:#ff0 !important;}';
         // Cream: an overlay over the whole app, as on the site.
         $css .= 'html.epure-a11y-scheme-cream body::after{position:fixed;inset:0;z-index:2147483000;content:"";'

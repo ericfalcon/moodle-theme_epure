@@ -344,6 +344,28 @@ jobs:
           name: browsers
           path: browsers/
 
+      # The display preferences « Aa » in the Moodle app itself (the image of the app served on https, connected to the
+      # site above), on a phone: the classes and the style sheet of the theme, nothing cut at 200 %, the contrasts of
+      # yellow on black, the reading guide, the page « Display preferences » up to date (tests/app/check.js).
+      - name: Moodle app
+        if: ${{ !cancelled() && matrix.include-moodle.browsers }}
+        run: |
+          root=moodle/public; [ -d "$root" ] || root=moodle
+          docker run -d --rm --name moodleapp -p 8100:443 moodlehq/moodleapp:5.2.1-test
+          timeout 120 bash -c 'until curl -skf https://localhost:8100/ > /dev/null; do sleep 2; done'
+          cd "$RUNNER_TEMP/pw"
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node "$GITHUB_WORKSPACE/$root/theme/epure/tests/app/check.js" \
+            https://localhost:8100/ http://localhost:8010 || { tail -40 "$RUNNER_TEMP/php.log"; exit 1; }
+        env:
+          EPURE_APP: ${{ github.workspace }}/app
+
+      - name: Images of the Moodle app
+        if: ${{ !cancelled() && matrix.include-moodle.browsers }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: app/
+
       # The failed steps of Behat at the very end of the log, without the pages dumped: read first.
       - name: Summary of the failures of Behat
         if: ${{ failure() }}

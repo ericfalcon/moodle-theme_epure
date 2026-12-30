@@ -62,8 +62,9 @@ final class mobile_test extends \advanced_testcase {
         $page = output\mobile::mobile_preferences([]);
         $this->assertSame('lexend', $page['otherdata']['font']);
         $this->assertSame('true', $page['otherdata']['spacing']);
-        $this->assertSame('', $page['otherdata']['motion']);
+        $this->assertSame('false', $page['otherdata']['motion']);
         $this->assertSame('mask', $page['otherdata']['guide']);
+        $this->assertEqualsWithDelta(time(), (int) $page['otherdata']['time'], 5);
         $html = $page['templates'][0]['html'];
         foreach (['text', 'font', 'scheme', 'guide', 'spacing', 'underline'] as $name) {
             $this->assertStringContainsString("epureSave('{$name}', CONTENT_OTHERDATA.{$name})", $html);
