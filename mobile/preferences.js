@@ -26,7 +26,8 @@
 var that = this;
 
 /**
- * Saves a preference, then applies the display.
+ * Saves a preference, then applies the display. The web service answers null, which the app takes for an error unless
+ * it is told that no answer is expected.
  *
  * @param {string} name Name of the preference, without its prefix.
  * @param {string|number|boolean} value Its value; a switch is 1 or 0.
@@ -39,7 +40,7 @@ this.epureSave = function(name, value) {
     var site = that.CoreSitesProvider.getCurrentSite();
     return site.write('core_user_update_user_preferences', {
         preferences: [{type: 'theme_epure_a11y_' + name, value: String(value)}],
-    }).then(function() {
+    }, {responseExpected: false}).then(function() {
         return window.theme_epure_display ? window.theme_epure_display() : null;
     }).catch(function() {
         that.CoreDomUtilsProvider.showErrorModal(that.TranslateService.instant('plugin.theme_epure.a11ynotsaved'));
