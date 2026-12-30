@@ -68,6 +68,8 @@ final class mobile_test extends \advanced_testcase {
         }
         $this->assertStringContainsString('value="yellow"', $html);
         $this->assertStringContainsString('theme_epure_a11y_', $page['javascript']);
+        // The web service answers null: the app must not take it for an error.
+        $this->assertStringContainsString('responseExpected: false', $page['javascript']);
     }
 
     /**

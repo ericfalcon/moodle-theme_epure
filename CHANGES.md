@@ -1,5 +1,10 @@
 # Changes
 
+## 1.59.12 — the choices of « Display preferences » saved in the Moodle app
+
+- In the Moodle app, each choice of the page « Display preferences » was saved in the profile of the user, but the app showed « The display has changed, but it could not be saved in your profile » and did not apply it: the web service that saves the preferences answers nothing (null), which the app takes for an error unless it is told that no answer is expected. It is told so; the choice is applied at once.
+- No new setting.
+
 ## 1.59.11 — the style sheet of the accessibility of the Moodle app on Moodle 5.x
 
 - The style sheet that the site plugin of the theme gives to the Moodle app since 1.59.10 (the display preferences of « Aa », the size of the text of the phone on iOS) answered with an error on Moodle 5.0 and later (« Call to undefined function send_file() »), where the library of the files is no longer loaded by every page: the app got no rules. It loads that library.
