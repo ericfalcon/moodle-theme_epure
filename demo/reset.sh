@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Puts the demo back in its state of reference (demo/snapshot.sh): the database and the files of moodledata, then
-# empties the caches and the sessions (the visitors logged in are logged out). Every hour, from the crontab of the
-# user of the web server:
+# empties the caches and the sessions (the visitors logged in to the site are logged out; those of the Moodle app keep
+# their key, demo/tokens.php). Every hour, from the crontab of the user of the web server:
 #
 #   0 * * * * /path/to/epure/demo/reset.sh /var/www/moodle /var/lib/epure-demo >> /var/log/epure-demo-reset.log 2>&1
 #
@@ -20,6 +20,10 @@ cli="$moodle/admin/cli"
 
 echo "$(date -u +%FT%TZ) reset of the demo"
 "$php" "$cli/maintenance.php" --enable > /dev/null
+# The keys of the Moodle app, put back after the restore (demo/tokens.php): the visitors stay logged in to the app.
+tokens=$(mktemp)
+trap 'rm -f "$tokens"' EXIT
+"$php" "$here/tokens.php" --moodle="$moodle" --save="$tokens"
 
 case "$dbtype" in
     pgsql)
@@ -44,6 +48,7 @@ rm -rf "$dataroot/sessions/"* "$dataroot/cache/"* "$dataroot/localcache/"* "$dat
 
 # The dates from today: the deadlines, the week of the course in weeks, the last visits (the state of reference keeps
 # those of the day it was saved).
+"$php" "$here/tokens.php" --moodle="$moodle" --restore="$tokens"
 "$php" "$here/refresh.php" --moodle="$moodle"
 "$php" "$cli/purge_caches.php"
 "$php" "$cli/maintenance.php" --disable > /dev/null
