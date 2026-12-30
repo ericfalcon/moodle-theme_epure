@@ -44,6 +44,9 @@
         wanted.forEach(function(name) {
             html.classList.add(name);
         });
+        guide(['ruler', 'mask'].filter(function(name) {
+            return wanted.indexOf('epure-a11y-guide-' + name) !== -1;
+        })[0] || '');
         if (wanted.indexOf('epure-dark') !== -1) {
             html.classList.add('dark');
         } else if (wanted.indexOf('epure-a11y-scheme-light') !== -1 || wanted.indexOf('epure-a11y-scheme-cream') !== -1) {
@@ -92,6 +95,106 @@
             html.style.setProperty('--epure-system-text', String(Math.round(ratio * 100) / 100));
         }
     };
+
+    /**
+     * The reading guide of « Aa » (as amd/src/reading_guide.js on the site): a ruler under the line read, or a mask that
+     * darkens all but a few lines around it. On a touch screen, it rests at a third of the screen and goes to the line
+     * touched (a tap, not a scroll), or to the field reached with a keyboard; every touch goes through it.
+     */
+    var guide = (function() {
+        var mode = '';
+        var parts = [];
+        var line = null;
+        var touched = null;
+        var pending = false;
+
+        var lineHeight = function() {
+            return parseFloat(window.getComputedStyle(document.body).fontSize) * 1.5;
+        };
+
+        var place = function() {
+            pending = false;
+            if (line === null || !parts.length) {
+                return;
+            }
+            if (mode === 'ruler') {
+                parts[0].style.top = Math.round(line - parts[0].offsetHeight / 2) + 'px';
+                return;
+            }
+            var open = lineHeight() * 2.5;
+            parts[0].style.height = Math.max(0, Math.round(line - open)) + 'px';
+            parts[1].style.height = Math.max(0, Math.round(window.innerHeight - line - open)) + 'px';
+        };
+
+        var later = function() {
+            if (!pending) {
+                pending = true;
+                window.requestAnimationFrame(place);
+            }
+        };
+
+        var down = function(e) {
+            touched = {x: e.clientX, y: e.clientY};
+        };
+
+        var up = function(e) {
+            if (touched && Math.abs(e.clientX - touched.x) < 10 && Math.abs(e.clientY - touched.y) < 10) {
+                line = e.clientY;
+                later();
+            }
+            touched = null;
+        };
+
+        var focus = function(e) {
+            if (e.target instanceof Element && e.target.matches(':focus-visible')) {
+                var rect = e.target.getBoundingClientRect();
+                line = rect.top + Math.min(rect.height, lineHeight()) / 2;
+                later();
+            }
+        };
+
+        var resize = function() {
+            if (line !== null && line > window.innerHeight) {
+                line = Math.round(window.innerHeight / 3);
+            }
+            later();
+        };
+
+        var part = function(name) {
+            var element = document.createElement('div');
+            element.className = 'epure-a11y-reader epure-a11y-reader-' + name;
+            element.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(element);
+            return element;
+        };
+
+        return function(next) {
+            if (next === mode || !document.body) {
+                return;
+            }
+            parts.forEach(function(element) {
+                element.remove();
+            });
+            parts = [];
+            mode = next;
+            if (!mode) {
+                document.removeEventListener('pointerdown', down);
+                document.removeEventListener('pointerup', up);
+                document.removeEventListener('focusin', focus);
+                window.removeEventListener('resize', resize);
+                return;
+            }
+            parts = mode === 'ruler' ? [part('ruler')] : [part('top'), part('bottom')];
+            document.addEventListener('pointerdown', down, {passive: true});
+            document.addEventListener('pointerup', up, {passive: true});
+            document.addEventListener('focusin', focus);
+            window.addEventListener('resize', resize);
+            if (line === null) {
+                line = Math.round(window.innerHeight / 3);
+            }
+            place();
+        };
+    })();
 
     window.theme_epure_display = refresh;
     apply(INITIAL_CLASSES);

@@ -58,15 +58,18 @@ final class mobile_test extends \advanced_testcase {
         $this->setUser($this->getDataGenerator()->create_user());
         set_user_preference('theme_epure_a11y_font', 'lexend');
         set_user_preference('theme_epure_a11y_spacing', 1);
+        set_user_preference('theme_epure_a11y_guide', 'mask');
         $page = output\mobile::mobile_preferences([]);
         $this->assertSame('lexend', $page['otherdata']['font']);
         $this->assertSame('true', $page['otherdata']['spacing']);
         $this->assertSame('', $page['otherdata']['motion']);
+        $this->assertSame('mask', $page['otherdata']['guide']);
         $html = $page['templates'][0]['html'];
-        foreach (['text', 'font', 'scheme', 'spacing', 'underline'] as $name) {
+        foreach (['text', 'font', 'scheme', 'guide', 'spacing', 'underline'] as $name) {
             $this->assertStringContainsString("epureSave('{$name}', CONTENT_OTHERDATA.{$name})", $html);
         }
         $this->assertStringContainsString('value="yellow"', $html);
+        $this->assertStringContainsString('value="ruler"', $html);
         $this->assertStringContainsString('theme_epure_a11y_', $page['javascript']);
         // The web service answers null: the app must not take it for an error.
         $this->assertStringContainsString('responseExpected: false', $page['javascript']);

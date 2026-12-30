@@ -55,6 +55,7 @@ class mobile {
             'text' => (string) $preferences['text'],
             'font' => $preferences['font'],
             'scheme' => $preferences['scheme'],
+            'guide' => $preferences['guide'],
         ];
         $switches = [];
         foreach (['spacing', 'lines', 'underline', 'motion', 'focusring'] as $switch) {
@@ -65,7 +66,8 @@ class mobile {
         $html = '<ion-list>'
             . self::select('text', get_string('a11ytext', 'theme_epure'), $context['sizes'])
             . self::select('font', get_string('a11yfont', 'theme_epure'), $context['fonts'])
-            . self::select('scheme', get_string('a11yscheme', 'theme_epure'), $context['schemes']);
+            . self::select('scheme', get_string('a11yscheme', 'theme_epure'), $context['schemes'])
+            . self::select('guide', get_string('a11yguide', 'theme_epure'), $context['guides']);
         foreach ($switches as $switch) {
             $html .= '<ion-item><ion-toggle [(ngModel)]="CONTENT_OTHERDATA.' . $switch['name'] . '"'
                 . ' (ionChange)="epureSave(\'' . $switch['name'] . '\', CONTENT_OTHERDATA.' . $switch['name'] . ')">'

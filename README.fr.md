@@ -149,7 +149,7 @@ La même liste s'affiche sur la page du vocabulaire et dans l'onglet Identité d
 
 Ce qui change pour un site existant, version par version (tous les changements sont dans [CHANGES.md](CHANGES.md), en anglais) :
 
-- **1.59.14** : aucun nouveau réglage. Jaune sur noir dans l'application Moodle : la catégorie d'un cours lisible, les icônes des menus et les choix des listes en jaune.
+- **1.59.14** : aucun nouveau réglage. Le guide de lecture de « Aa » dans l'application Moodle ; jaune sur noir partout dans l'application (la catégorie d'un cours lisible, les textes, icônes et choix des listes restés blancs ou gris en jaune).
 - **1.59.13** : aucun nouveau réglage. Le choix des couleurs de « Aa » s'appelle « Couleurs » (c'était « Affichage ») ; en jaune sur noir, les listes de l'application Moodle sont en jaune.
 - **1.59.12** : aucun nouveau réglage. Dans l'application Moodle, les choix de « Préférences d'affichage » s'appliquent tout de suite, sans le message « n'a pas pu être enregistré ».
 - **1.59.11** : aucun nouveau réglage. La feuille de style de l'accessibilité de l'application Moodle (1.59.10) fonctionne sur Moodle 5.0 et suivants.

@@ -1,9 +1,9 @@
 # Changes
 
-## 1.59.14 — yellow on black in the Moodle app: the categories, the icons and the choices of the lists
+## 1.59.14 — the reading guide in the Moodle app, and yellow on black everywhere in it
 
-- The category of a course on the dashboard of the Moodle app was written in yellow on a pale yellow: it is yellow on black, with a yellow border, like every chip of the app.
-- The icons and the arrows of the menus (« More », « App settings ») stayed white or grey, and the choices of a list opened in a sheet were white, « Cancel » pink: they are yellow.
+- The reading guide of « Aa » (the ruler or the mask) was missing from the page « Display preferences » of the Moodle app: it is there, and works as on a touch screen of the site, at a third of the screen, going to the line touched or to the field reached with a keyboard.
+- Yellow on black in the Moodle app: the category of a course on the dashboard was written in yellow on a pale yellow; it is yellow on black, with a yellow border, like every chip of the app. The texts, titles, tabs, placeholders and icons that stayed white or grey (the titles of the blocks, « Site home », the buttons of the dashboard, the handle of the index of a course, the icons and arrows of the menus), and the choices of a list opened in a sheet (white, « Cancel » pink), are yellow. The icons on a yellow ground (full buttons, badges) stay black.
 - No new setting.
 
 ## 1.59.13 — « Colours » in « Aa », and the lists of the app in yellow on black
