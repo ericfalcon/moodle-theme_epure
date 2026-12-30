@@ -489,6 +489,22 @@ html.epure-a11y-focusring :focus-visible {
             color: var(--epure-ink-muted);
         }
 
+        // The icon of the menu on the phones: a dark image of Bootstrap, which the black header hid. Drawn in yellow.
+        .navbar .navbar-toggler-icon {
+            $icon: "data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e"
+                + "%3cpath stroke='%23ff0' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' "
+                + "d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e";
+            background-image: url($icon) !important; // stylelint-disable-line declaration-no-important
+            filter: none !important; // stylelint-disable-line declaration-no-important
+        }
+
+        // The buttons of the drawers (course index, blocks), yellow: their icon, an image lightened in the dark scheme,
+        // stayed grey on them. Black.
+        .drawer-toggles .drawer-toggler .btn .icon {
+            color: #000 !important; // stylelint-disable-line declaration-no-important
+            filter: brightness(0) !important; // stylelint-disable-line declaration-no-important
+        }
+
         // The light backgrounds and grey texts of Bootstrap that Moodle and the plugins write in their pages (the
         // preview of Course certificate, the boxes of Designer): yellow on black too.
         .bg-light,
