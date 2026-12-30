@@ -149,6 +149,7 @@ The same list is shown on the vocabulary page and in the Identity tab of the the
 
 What changes for an existing site, version by version (every change is in [CHANGES.md](CHANGES.md)):
 
+- **1.59.10**: no new setting. In the Moodle app, the display preferences of « Aa » and, on iPhone and iPad, the size of the text of the phone apply in every Moodle app plan, with or without the setting « Moodle app in the colours of the brand » (the free plan ignores the style sheet of the app).
 - **1.59.9**: no new setting. The list of the catalogue starts with « The whole catalogue »; « Display » beside « Aa » down to 576 pixels, and in the menu of the phones; « Ctrl K » shown on the button of the search only under the pointer or the keyboard; the activities late in red in the detail of the progress; « Not started yet » or « No activity completed » rather than a bar at 0 %; the role on the cards of My courses only with several roles; the image of the dashboard as a band on phones; the quick search of the visitors answers the same query from the cache for five minutes.
 - **1.59.8**: no new setting. The corrections written by the guide « Accessibility of the course » (text alternatives, frames, tables, links, titles, colours, lists) are written as a change made by hand: the time of the change, the logs and the mobile app see them.
 - **1.59.7**: no new setting. Section tabs: the previous and next sections are no longer shown twice on the page of a section. Edit mode: « Add section », the area under the summary of a section (Moodle 5.3) and the group mode of an activity on phones (Moodle 4.5) readable in dark mode; the pencil to rename an activity 24 pixels at least. On small phones, the logo of the header leaves it rather than shrinking to a target too small to reach; the hidden bar of the bulk edit is no longer reached by the keyboard.
@@ -474,6 +475,8 @@ On installation and upgrade pages (Moodle upgrade, new settings, plugins, instal
 ### Moodle app
 
 With the setting « Moodle app in the colours of the brand » (Mobile tab), the Moodle app takes the brand colour, the header and the font of the theme, in light and dark mode, and with IOMAD those of the company of the user (the site's on the login screen). The theme sets the style sheet of the app (Site administration › Mobile app › Mobile appearance › CSS) and gives it a new address at each change of the appearance; turned off, it takes it out. Users who see the site with another theme get an empty style sheet.
+
+The app applies that style sheet only when the Moodle app plan of the site includes the **remote themes**: the free plan does not, and there the app keeps its own colours (Site administration › Mobile app › Moodle app subscription says whether the plan includes them). The display preferences of « Aa » (their page is in the menu of the app) and, on iPhone and iPad, the size of the text of the phone do not depend on it: the site plugin of the theme gives them to the app in every plan, with or without the setting.
 
 ## Installable web app
 

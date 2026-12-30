@@ -40,12 +40,10 @@ Un thème ne rend pas une plateforme conforme à lui seul : les contenus des cou
 
 **Quel référentiel pour quoi.** Le RGAA s'applique au site, dans n'importe quel navigateur, téléphones compris, et à l'application web installable d'Épure : c'est ce que couvrent le [pré-audit](Pr%C3%A9-audit-d%E2%80%99accessibilit%C3%A9.md) et la déclaration d'accessibilité du thème. L'**application Moodle** des magasins d'applications (Moodle App, iOS et Android) est une application native : c'est le **RAAM** (référentiel d'évaluation de l'accessibilité des applications mobiles) qui s'y applique. Elle est développée par Moodle, qui la fait auditer selon les WCAG 2.2 AA (le dernier audit porte sur sa version 5.2, ses corrections sont dans la 5.3.0) ; ni le pré-audit d'Épure ni sa déclaration ne la couvrent.
 
-**Ce qu'Épure apporte à l'application.** Avec le réglage « Application Moodle aux couleurs de la marque » (onglet Mobile) :
+**Ce qu'Épure apporte à l'application.**
 
-- les couleurs de la marque, l'en-tête et la police du thème, avec les mêmes contrastes que sur le site, en clair et en sombre ;
-- les préférences d'affichage « Aa » de l'utilisateur (taille du texte, police de lecture, texte espacé, lignes courtes, liens soulignés, animations réduites, focus renforcé, jaune sur noir, crème), appliquées dès l'ouverture de l'application et modifiables depuis son menu. Sur iPhone et iPad, la taille du texte de « Aa » s'ajoute à celle des réglages de l'application et à celle du téléphone (1.59.2).
-
-Sans ce réglage, l'application garde son apparence et Épure n'y change rien.
+- Dans toutes les offres de l'application Moodle, sans réglage (1.59.10) : les préférences d'affichage « Aa » de l'utilisateur (taille du texte, police de lecture, texte espacé, lignes courtes, liens soulignés, animations réduites, focus renforcé, jaune sur noir, crème), appliquées dès l'ouverture de l'application et modifiables depuis son menu. Sur iPhone et iPad, le texte suit la taille choisie dans les réglages du téléphone, et la taille de « Aa » s'y ajoute, comme à celle des réglages de l'application (1.59.2). L'extension de site du thème les donne à l'application.
+- Avec le réglage « Application Moodle aux couleurs de la marque » (onglet Mobile) et une offre de l'application Moodle qui comprend les **thèmes distants** : les couleurs de la marque, l'en-tête et la police du thème, avec les mêmes contrastes que sur le site, en clair et en sombre. L'offre gratuite ne comprend pas les thèmes distants : l'application y garde ses propres couleurs (Administration du site › App mobile › Abonnement app Moodle indique si l'offre les comprend).
 
 **Défauts connus de l'application.** Ils relèvent de Moodle et sont suivis dans son projet MOBILE :
 

@@ -16,7 +16,7 @@
 
 /**
  * The Moodle app: the display preferences of « Aa », applied to the app as soon as it opens, and their page in the
- * menu of the app (theme_epure\output\mobile).
+ * menu of the app (theme_epure\output\mobile), with the style sheet that applies them (mobile/styles.php).
  *
  * @package    theme_epure
  * @copyright  2026 Eric Falcon
@@ -37,6 +37,12 @@ $addons = [
                     'icon' => 'fas-font',
                 ],
                 'priority' => 50,
+                // The accessibility of the app (theme_epure\mobile_app::accessibility_css()), in every Moodle app plan;
+                // downloaded again at each version of the theme.
+                'styles' => [
+                    'url' => \theme_epure\mobile_app::accessibility_url()->out(false),
+                    'version' => (int) get_config('theme_epure', 'version'),
+                ],
             ],
         ],
         'lang' => [

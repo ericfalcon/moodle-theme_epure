@@ -25,6 +25,7 @@ namespace theme_epure;
  * @covers     \theme_epure\output\mobile
  * @covers     \theme_epure\external\display_classes
  * @covers     \theme_epure\mobile_app::preferences_css
+ * @covers     \theme_epure\mobile_app::accessibility_css
  */
 final class mobile_test extends \advanced_testcase {
     /**
@@ -80,5 +81,26 @@ final class mobile_test extends \advanced_testcase {
             $this->assertStringContainsString('html.' . $class, $css);
         }
         $this->assertStringContainsString('--ion-background-color:#000 !important', $css);
+    }
+
+    /**
+     * The site plugin gives the app the style sheet of the accessibility, in every Moodle app plan and whatever the setting
+     * of the app in the colours of the brand: the preferences and the repairs, without the colours of the brand.
+     */
+    public function test_accessibility_styles(): void {
+        $this->resetAfterTest();
+        set_config('mobileapp', 0, 'theme_epure');
+        $css = mobile_app::accessibility_css();
+        $this->assertStringContainsString('html.epure-a11y-text-200', $css);
+        $this->assertStringContainsString('html.ios{font-size:', $css);
+        $this->assertStringContainsString('html.epure-a11y-scheme-yellow', $css);
+        $this->assertStringNotContainsString(':root{', $css);
+        $this->assertStringContainsString($css, mobile_app::css('#2559A8'));
+
+        $this->setAdminUser();
+        $plugins = array_column(\tool_mobile\api::get_plugins_supporting_mobile(), null, 'component');
+        $handler = json_decode($plugins['theme_epure']['handlers'], true)['displaypreferences'];
+        $this->assertSame(mobile_app::accessibility_url()->out(false), $handler['styles']['url']);
+        $this->assertEquals(get_config('theme_epure', 'version'), $handler['styles']['version']);
     }
 }
