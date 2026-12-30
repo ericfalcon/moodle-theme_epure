@@ -3,11 +3,17 @@ name: Release
 # A tag v<release> (v1.0.1) publishes the release of the plugin: the zip of the directory of the plugins of Moodle
 # (git archive, without the files of .gitattributes export-ignore) and the notes of its version in CHANGES.md.
 # Run by hand (Actions > Release > Run workflow), it publishes the release of the version of the branch chosen, and
-# creates its tag.
+# creates its tag. With « Replace the release », it first deletes the release and the tag of that version, to publish
+# again a version not yet on the Marketplace from the head of the branch.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      replace:
+        description: Replace the release and the tag of this version if they exist
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -45,6 +51,10 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          REPLACE: ${{ inputs.replace }}
         run: |
+          if [ "$REPLACE" = true ]; then
+            gh release delete "$TAG" --cleanup-tag --yes || true
+          fi
           gh release create "$TAG" "theme_epure-$RELEASE.zip" --target "$GITHUB_SHA" --title "Épure $RELEASE" \
             --notes-file notes.md
