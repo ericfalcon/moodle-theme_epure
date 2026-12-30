@@ -252,7 +252,19 @@ class mobile_app {
             . 'html.epure-a11y-scheme-yellow ion-select::part(icon){color:#ff0 !important;opacity:1 !important;}'
             . 'html.epure-a11y-scheme-yellow :is(ion-select,ion-input,ion-textarea,ion-item){'
             . '--highlight-color-focused:#ff0 !important;--highlight-color-valid:#ff0 !important;'
-            . '--highlight-color-invalid:#ff0 !important;}';
+            . '--highlight-color-invalid:#ff0 !important;}'
+            // The chips (the category of a course on the dashboard) take a tint of the primary colour, yellow, under a
+            // yellow text: black with a yellow border.
+            . 'html.epure-a11y-scheme-yellow ion-chip{--background:#000 !important;--color:#ff0 !important;'
+            . 'background:#000 !important;color:#ff0 !important;border:1px solid #ff0 !important;}'
+            // The icons and the arrows of the lists of the menus, white or grey.
+            . 'html.epure-a11y-scheme-yellow ion-item ion-icon,html.epure-a11y-scheme-yellow ion-item::part(detail-icon){'
+            . 'color:#ff0 !important;opacity:1 !important;}'
+            // The choices of a list, in a sheet or a dialogue: white, and « Cancel » pink.
+            . 'html.epure-a11y-scheme-yellow ion-action-sheet{--button-color:#ff0 !important;'
+            . '--button-color-selected:#ff0 !important;--color:#ff0 !important;}'
+            . 'html.epure-a11y-scheme-yellow :is(.action-sheet-button,.action-sheet-cancel,.alert-radio-label,'
+            . '.alert-checkbox-label,.alert-button){color:#ff0 !important;}';
         // Cream: an overlay over the whole app, as on the site.
         $css .= 'html.epure-a11y-scheme-cream body::after{position:fixed;inset:0;z-index:2147483000;content:"";'
             . 'pointer-events:none;background-color:' . palette::CREAM . ';mix-blend-mode:multiply;}';

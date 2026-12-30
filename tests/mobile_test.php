@@ -96,6 +96,7 @@ final class mobile_test extends \advanced_testcase {
         $this->assertStringContainsString('html.epure-a11y-text-200', $css);
         $this->assertStringContainsString('html.ios{font-size:', $css);
         $this->assertStringContainsString('html.epure-a11y-scheme-yellow', $css);
+        $this->assertStringContainsString('html.epure-a11y-scheme-yellow ion-chip{', $css);
         $this->assertStringNotContainsString(':root{', $css);
         $this->assertStringContainsString($css, mobile_app::css('#2559A8'));
 

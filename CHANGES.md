@@ -1,5 +1,11 @@
 # Changes
 
+## 1.59.14 — yellow on black in the Moodle app: the categories, the icons and the choices of the lists
+
+- The category of a course on the dashboard of the Moodle app was written in yellow on a pale yellow: it is yellow on black, with a yellow border, like every chip of the app.
+- The icons and the arrows of the menus (« More », « App settings ») stayed white or grey, and the choices of a list opened in a sheet were white, « Cancel » pink: they are yellow.
+- No new setting.
+
 ## 1.59.13 — « Colours » in « Aa », and the lists of the app in yellow on black
 
 - The choice of the colours of « Aa » (as the site, light, dark, as my device, yellow on black, cream) was called « Display », which did not tell that yellow on black was there: it is called « Colours », in the panel of the site and in the page « Display preferences » of the Moodle app.
