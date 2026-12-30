@@ -1,5 +1,11 @@
 # Changes
 
+## 1.59.13 — « Colours » in « Aa », and the lists of the app in yellow on black
+
+- The choice of the colours of « Aa » (as the site, light, dark, as my device, yellow on black, cream) was called « Display », which did not tell that yellow on black was there: it is called « Colours », in the panel of the site and in the page « Display preferences » of the Moodle app.
+- Yellow on black in the Moodle app: the arrows of the lists stayed grey, and the label of the field chosen took the green of a valid field. They are yellow.
+- No new setting.
+
 ## 1.59.12 — the choices of « Display preferences » saved in the Moodle app
 
 - In the Moodle app, each choice of the page « Display preferences » was saved in the profile of the user, but the app showed « The display has changed, but it could not be saved in your profile » and did not apply it: the web service that saves the preferences answers nothing (null), which the app takes for an error unless it is told that no answer is expected. It is told so; the choice is applied at once.
