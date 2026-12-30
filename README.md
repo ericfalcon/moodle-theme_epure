@@ -149,6 +149,7 @@ The same list is shown on the vocabulary page and in the Identity tab of the the
 
 What changes for an existing site, version by version (every change is in [CHANGES.md](CHANGES.md)):
 
+- **1.59.13**: no new setting. The choice of the colours of « Aa » is called « Colours » (it was « Display »); in yellow on black, the lists of the Moodle app are yellow.
 - **1.59.12**: no new setting. In the Moodle app, the choices of « Display preferences » apply at once, without the message « could not be saved ».
 - **1.59.11**: no new setting. The style sheet of the accessibility of the Moodle app (1.59.10) works on Moodle 5.0 and later.
 - **1.59.10**: no new setting. In the Moodle app, the display preferences of « Aa » and, on iPhone and iPad, the size of the text of the phone apply in every Moodle app plan, with or without the setting « Moodle app in the colours of the brand » (the free plan ignores the style sheet of the app).

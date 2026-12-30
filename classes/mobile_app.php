@@ -246,7 +246,13 @@ class mobile_app {
         }
         $css .= '}html.epure-a11y-scheme-yellow core-format-text *{color:#ff0 !important;background-color:transparent !important;'
             . 'border-color:#b8b800 !important;}'
-            . 'html.epure-a11y-scheme-yellow core-format-text :is(a,a *){color:#8fd9ff !important;}';
+            . 'html.epure-a11y-scheme-yellow core-format-text :is(a,a *){color:#8fd9ff !important;}'
+            // The fields of the app: the arrow of the lists, grey, and the label of the field chosen, in the green of a
+            // valid field or the colour of the focus.
+            . 'html.epure-a11y-scheme-yellow ion-select::part(icon){color:#ff0 !important;opacity:1 !important;}'
+            . 'html.epure-a11y-scheme-yellow :is(ion-select,ion-input,ion-textarea,ion-item){'
+            . '--highlight-color-focused:#ff0 !important;--highlight-color-valid:#ff0 !important;'
+            . '--highlight-color-invalid:#ff0 !important;}';
         // Cream: an overlay over the whole app, as on the site.
         $css .= 'html.epure-a11y-scheme-cream body::after{position:fixed;inset:0;z-index:2147483000;content:"";'
             . 'pointer-events:none;background-color:' . palette::CREAM . ';mix-blend-mode:multiply;}';
