@@ -63,7 +63,7 @@ Sur le serveur (Linux, avec PHP en ligne de commande, `rsync`, et `pg_dump`/`psq
 
 ## Remise à zéro
 
-`reset.sh` met le site en maintenance, recharge la base de données de l'état de départ, remet les fichiers de moodledata (sans ses caches, sessions et fichiers temporaires), recale les dates sur le jour même (`refresh.php` : l'échéance du devoir de l'apprenante dans trois jours, celle du devoir à corriger passée de deux jours, la semaine du cours hebdomadaire, les dernières visites), vide les caches et rouvre le site : moins d'une minute pour la démo. Les visiteurs connectés sont déconnectés.
+`reset.sh` met le site en maintenance, recharge la base de données de l'état de départ, remet les fichiers de moodledata (sans ses caches, sessions et fichiers temporaires), recale les dates sur le jour même (`refresh.php` : l'échéance du devoir de l'apprenante dans trois jours, celle du devoir à corriger passée de deux jours, la semaine du cours hebdomadaire, les dernières visites), vide les caches et rouvre le site : moins d'une minute pour la démo. Les visiteurs connectés au site sont déconnectés ; ceux de l'application Moodle gardent leur clé (`tokens.php` la met de côté avant la restauration puis la remet), sinon l'application, qui continue d'afficher les cours depuis son cache, ne pourrait plus joindre le site : préférences d'affichage non enregistrées, feuille de style non téléchargée.
 
 `php demo/setup.php --moodle=… --logo` installe le logo d'Épure et son bleu sur une démo déjà construite ; enregistrez ensuite l'état de départ avec `snapshot.sh`.
 
