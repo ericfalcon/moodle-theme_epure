@@ -75,12 +75,25 @@ const tab = async(page, name) => {
     }
     throw new Error(`the tab ${name} cannot be selected`);
 };
+/**
+ * Whether the app has a tab: the tabs at the bottom depend on the site.
+ *
+ * @param {Page} page The page of the app.
+ * @param {RegExp} name The name of the tab.
+ * @returns {Promise<boolean>}
+ */
+const hastab = async(page, name) => (await page.getByRole('tab', {name}).count()) > 0;
+
 // The pages: how to reach each one from the dashboard.
 const pages = [
     {name: 'dashboard', open: async(page) => tab(page, /^Home/)},
-    {name: 'mycourses', open: async(page) => tab(page, /^My courses/)},
+    // Not on every site (the app shows it with the block « Course overview » out of the dashboard): left aside.
+    {name: 'mycourses', open: async(page) => ((await hastab(page, /^My courses/)) ? tab(page, /^My courses/) : false)},
     {name: 'course', open: async(page) => {
-        await tab(page, /^My courses/);
+        // From « My courses », or the dashboard without the tab, where the block « Course overview » lists it.
+        if (await hastab(page, /^My courses/)) {
+            await tab(page, /^My courses/);
+        }
         await page.getByText('First aid essentials').first().click();
     }},
     {name: 'more', open: async(page) => tab(page, /^More/)},
@@ -327,7 +340,9 @@ const lowcontrast = (page, yellow) => page.evaluate((yellow) => {
             await page.goto(appurl);
             await page.getByRole('tab', {name: /^More/}).waitFor({state: 'visible'});
             try {
-                await target.open(page);
+                if (await target.open(page) === false) {
+                    continue;
+                }
             } catch (error) {
                 failures.push(`${run.name} ${target.name}: the page could not be opened (${error.message.split('\n')[0]})`);
                 await page.screenshot({path: path.join(out, `${run.name}-${target.name}-failed.png`)});
