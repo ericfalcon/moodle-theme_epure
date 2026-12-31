@@ -31,6 +31,7 @@ require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->dirroot . '/course/modlib.php');
 require_once($CFG->libdir . '/enrollib.php');
 require_once($CFG->libdir . '/clilib.php');
+require_once($CFG->libdir . '/adminlib.php');
 
 if (!getenv('EPURE_BROWSERS')) {
     cli_error('Only for the continuous integration: EPURE_BROWSERS is not set.');
@@ -47,6 +48,8 @@ set_config('theme', 'epure');
 // under way; WebKit reports them as errors of the page, and Moodle as exceptions.
 $DB->set_field('tool_usertours_tours', 'enabled', 0);
 \tool_usertours\cache::notify_tour_change();
+// The web services of the Moodle app, for tests/app/check.js: as the administrator enables them.
+(new admin_setting_enablemobileservice('enablemobilewebservice', '', '', 0))->write_setting(1);
 
 // The learner.
 $user = core_user::get_user_by_username('learner');

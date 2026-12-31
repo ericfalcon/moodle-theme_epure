@@ -568,6 +568,8 @@ Feature: Accessibility of the Épure theme
     And I turn editing mode on
     # What is left, with the score of the course.
     Then I should see "Accessibility: 2 points to fix, 2 to confirm (score "
+    # A button to the guide above the content of the course.
+    And "Accessibility of the course" "link" should exist in the ".epure-course-buttons" "css_element"
     And I should see "2 points of accessibility" in the "Document 2" "activity"
     And I click on "2 points of accessibility" "link" in the "Document 2" "activity"
     And I should see "Images without a text alternative: 1."

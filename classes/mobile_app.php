@@ -221,6 +221,16 @@ class mobile_app {
             . 'animation:none !important;transition:none !important;scroll-behavior:auto !important;}'
             . 'html.epure-a11y-focusring :focus-visible{outline:3px solid #fff !important;outline-offset:0 !important;'
             . 'box-shadow:0 0 0 6px #000 !important;}';
+        // Large texts: the labels of the switches, lists and boxes of the app stay on one line and are cut; they wrap.
+        $css .= ':is(ion-toggle,ion-checkbox,ion-radio,ion-select)::part(label),ion-select::part(text){'
+            . 'white-space:normal !important;overflow:visible !important;text-overflow:clip !important;}';
+        // Reading guide (mobile/init.js): over the pages and their bars, under the windows of the app (from 20000).
+        $css .= '.epure-a11y-reader{position:fixed;right:0;left:0;z-index:19999;pointer-events:none;}'
+            . '.epure-a11y-reader-ruler{height:2.25em;'
+            . 'background-color:rgba(var(--ion-color-primary-rgb,37,89,168),.12);'
+            . 'border-top:2px solid var(--ion-color-primary);border-bottom:2px solid var(--ion-color-primary);}'
+            . '.epure-a11y-reader-top,.epure-a11y-reader-bottom{background-color:rgba(0,0,0,.6);}'
+            . '.epure-a11y-reader-top{top:0;}.epure-a11y-reader-bottom{bottom:0;}';
         // Yellow on black, over the colours of the app and of the theme.
         $yellow = [
             '--ion-background-color' => '#000', '--ion-background-color-rgb' => '0,0,0',
@@ -231,6 +241,10 @@ class mobile_app {
             '--ion-color-primary' => '#ff0', '--ion-color-primary-base' => '#ff0', '--ion-color-primary-rgb' => '255,255,0',
             '--ion-color-primary-contrast' => '#000', '--ion-color-primary-contrast-rgb' => '0,0,0',
             '--ion-color-primary-shade' => '#e0e000', '--ion-color-primary-tint' => '#ffff8a',
+            // The grey buttons of the app (the side blocks, the index of a course): black, yellow icon and border.
+            '--ion-color-secondary' => '#000', '--ion-color-secondary-rgb' => '0,0,0',
+            '--ion-color-secondary-contrast' => '#ff0', '--ion-color-secondary-contrast-rgb' => '255,255,0',
+            '--ion-color-secondary-shade' => '#000', '--ion-color-secondary-tint' => '#2e2e00',
             '--primary' => '#ff0', '--primary-contrast' => '#000', '--primary-shade' => '#e0e000', '--primary-tint' => '#ffff8a',
             '--core-header-toolbar-background' => '#000', '--core-header-toolbar-color' => '#ff0',
             '--core-header-toolbar-border-color' => '#ff0', '--core-link-color' => '#8fd9ff',
@@ -239,6 +253,14 @@ class mobile_app {
             '--core-tab-color-active' => '#ff0', '--core-tab-border-color-active' => '#ff0',
             '--core-progressbar-color' => '#ff0', '--core-progressbar-background' => '#2e2e00',
             '--a11y-shadow-focus-boxShadowColor' => '#fff',
+            // The colours of the dark mode of the app that the variables above do not reach: its texts, muted texts,
+            // tabs, icons, search boxes and the « Cancel » of its sheets, white, grey or pink.
+            '--text-color' => '#ff0', '--subdued-text-color' => '#ff0', '--ion-card-color' => '#ff0',
+            '--core-tab-color' => '#ff0', '--core-tab-border-color' => '#b8b800', '--ion-item-icon-color' => '#ff0',
+            '--ion-item-detail-icon-color' => '#ff0', '--item-divider-color' => '#ff0', '--ion-searchbar-color' => '#ff0',
+            '--ion-searchbar-icon-color' => '#ff0', '--core-search-box-color' => '#ff0', '--core-combobox-color' => '#ff0',
+            '--core-progressbar-text-color' => '#ff0', '--core-empty-box-icon-color' => '#ff0',
+            '--core-input-text' => '#ff0', '--ion-placeholder-color' => '#ff0', '--button-color' => '#ff0',
         ];
         $css .= 'html.epure-a11y-scheme-yellow,html.epure-a11y-scheme-yellow.dark{';
         foreach ($yellow as $name => $value) {
@@ -252,7 +274,27 @@ class mobile_app {
             . 'html.epure-a11y-scheme-yellow ion-select::part(icon){color:#ff0 !important;opacity:1 !important;}'
             . 'html.epure-a11y-scheme-yellow :is(ion-select,ion-input,ion-textarea,ion-item){'
             . '--highlight-color-focused:#ff0 !important;--highlight-color-valid:#ff0 !important;'
-            . '--highlight-color-invalid:#ff0 !important;}';
+            . '--highlight-color-invalid:#ff0 !important;}'
+            // The chips (the category of a course on the dashboard) take a tint of the primary colour, yellow, under a
+            // yellow text: black with a yellow border.
+            . 'html.epure-a11y-scheme-yellow ion-chip{--background:#000 !important;--color:#ff0 !important;'
+            . 'background:#000 !important;color:#ff0 !important;border:1px solid #ff0 !important;}'
+            // The icons and the arrows of the lists of the menus, white or grey.
+            . 'html.epure-a11y-scheme-yellow ion-item ion-icon,html.epure-a11y-scheme-yellow ion-item::part(detail-icon){'
+            . 'color:#ff0 !important;opacity:1 !important;}'
+            // The choices of a list, in a sheet or a dialogue: white, and « Cancel » pink.
+            . 'html.epure-a11y-scheme-yellow ion-action-sheet{--button-color:#ff0 !important;'
+            . '--button-color-selected:#ff0 !important;--color:#ff0 !important;}'
+            . 'html.epure-a11y-scheme-yellow :is(.action-sheet-button,.action-sheet-cancel,.alert-radio-label,'
+            . '.alert-checkbox-label,.alert-button){color:#ff0 !important;}'
+            // The other icons (the buttons of the dashboard, the handle of the index of a course), white or grey, but
+            // not those on a yellow ground: the full buttons, the floating ones, the badges.
+            . 'html.epure-a11y-scheme-yellow ion-icon:not(ion-button[fill="solid"] ion-icon):not(.button-solid ion-icon)'
+            . ':not(ion-fab-button ion-icon):not(ion-badge ion-icon){color:#ff0 !important;}'
+            . 'html.epure-a11y-scheme-yellow ion-button:is([fill="clear"],[fill="outline"]){--color:#ff0 !important;}'
+            . 'html.epure-a11y-scheme-yellow ion-button.ion-color-secondary{--border-color:#ff0 !important;'
+            . '--border-width:2px !important;--border-style:solid !important;}'
+            . 'html.epure-a11y-scheme-yellow ion-segment-button{--color:#ff0 !important;--color-checked:#ff0 !important;}';
         // Cream: an overlay over the whole app, as on the site.
         $css .= 'html.epure-a11y-scheme-cream body::after{position:fixed;inset:0;z-index:2147483000;content:"";'
             . 'pointer-events:none;background-color:' . palette::CREAM . ';mix-blend-mode:multiply;}';

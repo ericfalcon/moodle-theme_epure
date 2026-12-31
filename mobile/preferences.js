@@ -25,6 +25,16 @@
 
 var that = this;
 
+// The app keeps the page in its cache, a quarter of an hour: the choices made since, on this page or on the site, are not
+// in it, and it would show the old ones. A page made more than a few seconds ago is taken again from the site, once.
+var made = Number(this.CONTENT_OTHERDATA && this.CONTENT_OTHERDATA.time) || 0;
+if (made && Date.now() / 1000 - made > 5 && Date.now() - (window.theme_epure_preferences_taken || 0) > 30000) {
+    window.theme_epure_preferences_taken = Date.now();
+    setTimeout(function() {
+        that.refreshContent(false);
+    });
+}
+
 /**
  * Saves a preference, then applies the display. The web service answers null, which the app takes for an error unless
  * it is told that no answer is expected.

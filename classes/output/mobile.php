@@ -55,21 +55,25 @@ class mobile {
             'text' => (string) $preferences['text'],
             'font' => $preferences['font'],
             'scheme' => $preferences['scheme'],
+            'guide' => $preferences['guide'],
+            // When the page was made: the app keeps it in its cache (mobile/preferences.js).
+            'time' => (string) time(),
         ];
         $switches = [];
         foreach (['spacing', 'lines', 'underline', 'motion', 'focusring'] as $switch) {
-            $otherdata[$switch] = $preferences[$switch] ? 'true' : '';
+            $otherdata[$switch] = $preferences[$switch] ? 'true' : 'false';
             $switches[] = ['name' => $switch, 'label' => get_string('a11y' . $switch, 'theme_epure'),
                 'help' => get_string('a11y' . $switch . '_help', 'theme_epure')];
         }
         $html = '<ion-list>'
             . self::select('text', get_string('a11ytext', 'theme_epure'), $context['sizes'])
             . self::select('font', get_string('a11yfont', 'theme_epure'), $context['fonts'])
-            . self::select('scheme', get_string('a11yscheme', 'theme_epure'), $context['schemes']);
+            . self::select('scheme', get_string('a11yscheme', 'theme_epure'), $context['schemes'])
+            . self::select('guide', get_string('a11yguide', 'theme_epure'), $context['guides']);
         foreach ($switches as $switch) {
             $html .= '<ion-item><ion-toggle [(ngModel)]="CONTENT_OTHERDATA.' . $switch['name'] . '"'
                 . ' (ionChange)="epureSave(\'' . $switch['name'] . '\', CONTENT_OTHERDATA.' . $switch['name'] . ')">'
-                . '<p>' . s($switch['label']) . '</p><p class="ion-text-wrap"><small>' . s($switch['help'])
+                . '<p class="ion-text-wrap">' . s($switch['label']) . '</p><p class="ion-text-wrap"><small>' . s($switch['help'])
                 . '</small></p></ion-toggle></ion-item>';
         }
         $html .= '</ion-list>';
