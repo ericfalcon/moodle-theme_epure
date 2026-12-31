@@ -52,21 +52,44 @@ const runs = [
     {name: 'ruler', preferences: {guide: 'ruler'}, guide: ['ruler']},
     {name: 'mask', preferences: {guide: 'mask', font: 'atkinson'}, guide: ['top', 'bottom']},
 ];
+/**
+ * Opens a tab of the app. Its icon, in the light DOM, covers the link of the tab in its shadow root: Playwright sees
+ * another element on top and refuses to click. A click of the mouse at its place, as a finger, until it is selected.
+ *
+ * @param {Page} page The page of the app.
+ * @param {RegExp} name The name of the tab.
+ */
+const tab = async(page, name) => {
+    const link = page.getByRole('tab', {name});
+    await link.waitFor({state: 'visible'});
+    for (let attempt = 0; attempt < 5; attempt++) {
+        const box = await link.boundingBox();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        try {
+            await page.waitForFunction((element) => element.getAttribute('aria-selected') === 'true',
+                await link.elementHandle(), {timeout: 4000});
+            return;
+        } catch (error) {
+            // The app was not ready to listen yet: again.
+        }
+    }
+    throw new Error(`the tab ${name} cannot be selected`);
+};
 // The pages: how to reach each one from the dashboard.
 const pages = [
-    {name: 'dashboard', open: async(page) => page.getByRole('tab', {name: /^Home/}).click()},
-    {name: 'mycourses', open: async(page) => page.getByRole('tab', {name: /^My courses/}).click()},
+    {name: 'dashboard', open: async(page) => tab(page, /^Home/)},
+    {name: 'mycourses', open: async(page) => tab(page, /^My courses/)},
     {name: 'course', open: async(page) => {
-        await page.getByRole('tab', {name: /^My courses/}).click();
+        await tab(page, /^My courses/);
         await page.getByText('First aid essentials').first().click();
     }},
-    {name: 'more', open: async(page) => page.getByRole('tab', {name: /^More/}).click()},
+    {name: 'more', open: async(page) => tab(page, /^More/)},
     {name: 'preferences', open: async(page) => {
-        await page.getByRole('tab', {name: /^More/}).click();
+        await tab(page, /^More/);
         await page.getByText('Display preferences', {exact: true}).click();
     }},
     {name: 'settings', open: async(page) => {
-        await page.getByRole('tab', {name: /^More/}).click();
+        await tab(page, /^More/);
         await page.getByText('App settings', {exact: true}).click();
     }},
 ];
@@ -303,7 +326,13 @@ const lowcontrast = (page, yellow) => page.evaluate((yellow) => {
             // Each page from the start of the app: the course hides the tabs.
             await page.goto(appurl);
             await page.getByRole('tab', {name: /^More/}).waitFor({state: 'visible'});
-            await target.open(page);
+            try {
+                await target.open(page);
+            } catch (error) {
+                failures.push(`${run.name} ${target.name}: the page could not be opened (${error.message.split('\n')[0]})`);
+                await page.screenshot({path: path.join(out, `${run.name}-${target.name}-failed.png`)});
+                continue;
+            }
             await page.waitForTimeout(2500);
             await page.screenshot({path: path.join(out, `${run.name}-${target.name}.png`)});
             if (run.wrap) {
