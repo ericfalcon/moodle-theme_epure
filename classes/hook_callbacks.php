@@ -43,7 +43,7 @@ class hook_callbacks {
         self::give_back_certificate_frames();
         if (
             during_initial_install() || !empty($CFG->config_php_settings['customstringmanager'])
-                || !company_style::iomad_installed() || !company::active()
+                || !((company_style::iomad_installed() && company::active()) || entity::vocabulary_active())
         ) {
             return;
         }
@@ -391,9 +391,18 @@ class hook_callbacks {
                 ['class' => 'btn btn-outline-secondary btn-sm epure-grader-back', 'id' => 'epure-grader-back',
                     'title' => format_string($PAGE->course->fullname, true, ['context' => $PAGE->context])]
             ));
+            // Its title of level 1, which Moodle does not give it (RGAA 9.1): the assignment graded, for screen readers.
+            $name = $PAGE->cm ? format_string($PAGE->cm->name, true, ['context' => $PAGE->context]) : '';
+            $hook->add_html(\html_writer::tag(
+                'h1',
+                get_string('gradertitle', 'theme_epure', $name),
+                ['class' => 'visually-hidden', 'id' => 'epure-grader-title']
+            ));
             $PAGE->requires->js_amd_inline("var back = document.getElementById('epure-grader-back'),
+                title = document.getElementById('epure-grader-title'),
                 info = document.querySelector('[data-region=\"assignment-info\"]');
-                if (back && info) { info.prepend(back); }");
+                if (back && info) { info.prepend(back); }
+                if (title && info) { info.prepend(title); }");
             return;
         }
         if (
@@ -419,6 +428,12 @@ class hook_callbacks {
                 'setupfield' => company_setup::DONE_FIELD]
         ));
         $PAGE->requires->js_call_amd('theme_epure/company_vocabulary', 'init', [$guided]);
+        // The text of the footer of the company in the editor of Moodle, as the one of the site. Started after the
+        // fields are moved into the form of IOMAD: the editor loads its files first.
+        global $CFG;
+        require_once($CFG->libdir . '/editorlib.php');
+        editors_get_preferred_editor(FORMAT_HTML)->use_editor('id_epure_footertext', ['context' => $context,
+            'autosave' => false, 'maxfiles' => 0]);
     }
 
     /**
@@ -462,6 +477,9 @@ class hook_callbacks {
         // The navigation bar of the phones, fixed at the bottom of the screen.
         if (mobile_nav::applies($PAGE)) {
             $hook->add_html($OUTPUT->render_from_template('theme_epure/mobile_nav', mobile_nav::export($PAGE)));
+            if (mobile_nav::steps_applies($PAGE)) {
+                $PAGE->requires->js_call_amd('theme_epure/mobile_steps', 'init');
+            }
         }
         if (footer::enabled()) {
             $hook->add_html($OUTPUT->render_from_template('theme_epure/footer', footer::export()));

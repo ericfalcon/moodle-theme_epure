@@ -99,7 +99,7 @@ class mycourses {
 
         // The revision of the course keys the progress kept in the caches, that of Épure and that of Moodle; whether
         // the completion is tracked, for the table of the courses the user teaches.
-        $courses = enrol_get_all_users_courses($userid, true, 'cacherev, enablecompletion');
+        $courses = enrol_get_all_users_courses($userid, true, 'cacherev, enablecompletion, format');
         $favourites = [];
         $service = \core_favourites\service_factory::get_service_for_user_context(\context_user::instance($userid));
         foreach ($service->find_favourites_by_type('core_course', 'courses') as $favourite) {
@@ -115,6 +115,7 @@ class mycourses {
         $companynames = [];
 
         $sections = [self::TEACHING => [], self::LEARNING => []];
+        $a11ycourses = [];
         foreach ($courses as $course) {
             // Courses the user hid from « My courses » stay hidden.
             if (
@@ -130,6 +131,10 @@ class mycourses {
             }
             $teaching = self::is_teaching($context, $userid);
             $card = self::card($course, $context, $output, $user, $teaching);
+            // The courses whose guide « Accessibility of the course » the user can open: their score in the table.
+            if ($teaching && course_accessibility::can_use($context)) {
+                $a11ycourses[] = (int) $course->id;
+            }
             $card['favourite'] = isset($favourites[$course->id]);
             $card['lastaccess'] = (int) ($lastaccess[$course->id] ?? 0);
             if (isset($othercompanies[$course->id])) {
@@ -138,6 +143,13 @@ class mycourses {
                 $card['company'] = $companynames[$other];
             }
             $sections[$teaching ? self::TEACHING : self::LEARNING][] = $card;
+        }
+
+        // The scores of accessibility of the courses taught, as the management dashboard keeps them: read in the
+        // background ({@see accessibility_scores}), never at the display of the page.
+        $scores = accessibility_scores::of_courses($a11ycourses);
+        foreach ($sections[self::TEACHING] as $i => $card) {
+            $sections[self::TEACHING][$i] += self::accessibility($card, $scores, in_array((int) $card['id'], $a11ycourses, true));
         }
 
         // Starred courses first, then the most recently visited, then by name.
@@ -164,6 +176,7 @@ class mycourses {
                     'tableview' => $table,
                     'cardsview' => !$table,
                     'hascompletioncolumn' => (bool) array_filter(array_column($sections[$role], 'hascompletion')),
+                    'hasa11ycolumn' => (bool) array_filter(array_column($sections[$role], 'a11yguide')),
                     'downloadselector' => $output->download_dataformat_selector(
                         get_string('mycourses_download', 'theme_epure'),
                         new \moodle_url('/theme/epure/mycourses_download.php')
@@ -171,6 +184,15 @@ class mycourses {
                 ];
             }
             $result[] = $section;
+        }
+        // The role of the user on each card only when they have several: a learner who teaches no course does not read
+        // « Student » on each of their cards, which tells nothing apart.
+        if (count($result) < 2) {
+            foreach ($result as $i => $section) {
+                foreach ($section['courses'] as $j => $card) {
+                    $result[$i]['courses'][$j]['rolename'] = '';
+                }
+            }
         }
         // IOMAD: the courses the user can start (company courses, licences), not enrolled yet.
         $available = [];
@@ -210,6 +232,36 @@ class mycourses {
                 ['value' => 'future', 'label' => get_string('future', 'block_myoverview'), 'selected' => false],
                 ['value' => 'past', 'label' => get_string('past', 'block_myoverview'), 'selected' => false],
             ],
+        ];
+    }
+
+    /**
+     * The score of accessibility of a course taught, for its column in the table: its percentage and its blocking
+     * mistakes, linked to its guide; not read yet, said so.
+     *
+     * @param array $card Card of the course.
+     * @param \stdClass[] $scores Scores by course ({@see accessibility_scores::of_courses()}).
+     * @param bool $guide Whether the user can open its guide.
+     * @return array a11yguide, a11yscore (null when not read), a11yblocking, a11ytext, a11yurl, a11ysort.
+     */
+    protected static function accessibility(array $card, array $scores, bool $guide): array {
+        $score = $scores[(int) $card['id']] ?? null;
+        $text = '';
+        if ($guide) {
+            $text = $score ? get_string('mycourses_a11y_score', 'theme_epure', (object) [
+                'score' => (int) $score->score,
+                'blocking' => (int) $score->blocking,
+            ]) : get_string('mycourses_a11y_none', 'theme_epure');
+        }
+        return [
+            'a11yguide' => $guide,
+            'a11yscore' => $score ? (int) $score->score : null,
+            'hasa11yscore' => $guide && $score,
+            'a11yblocking' => $score ? (int) $score->blocking : 0,
+            'hasa11yblocking' => $score && (int) $score->blocking > 0,
+            'a11ytext' => $text,
+            'a11yurl' => $guide ? course_accessibility::url((int) $card['id'])->out(false) : '',
+            'a11ysort' => $score ? (int) $score->score : -1,
         ];
     }
 
@@ -428,7 +480,8 @@ class mycourses {
 
     /**
      * The courses a user teaches, as rows of the table of « My courses », for its download: name, short name,
-     * category, learners, active this week, to follow up, completion, to grade, next deadline.
+     * category, learners, active this week, to follow up, completion, to grade, next deadline, accessibility (empty
+     * where the user cannot open the guide).
      *
      * @param int $userid User.
      * @return array[]
@@ -451,6 +504,7 @@ class mycourses {
                     'completion' => $course['completionrate'] === null ? '' : $course['completionrate'] . ' %',
                     'tograde' => $course['tograde'],
                     'deadline' => $course['deadline'] ? $course['deadline']['name'] . ' – ' . $course['deadline']['date'] : '',
+                    'accessibility' => $course['a11ytext'],
                 ];
             }
         }
@@ -533,15 +587,19 @@ class mycourses {
             unset($next['base'], $next['due']);
         }
 
+        $place = $next ? null : self::place($course, (int) $user->id);
+
         // Start only for a course never opened, where nothing was done yet.
         // Continue as soon as the learner visited it or did something in it, even with a progress of 0 %.
+        $begun = $progress || !empty($data['started']) || self::visited((int) $user->id, (int) $course->id);
         if ($completed) {
             $action = get_string('mycourses_review', 'theme_epure');
-        } else if ($progress || !empty($data['started']) || self::visited((int) $user->id, (int) $course->id)) {
+        } else if ($begun) {
             $action = get_string('mycourses_continue', 'theme_epure');
         } else {
             $action = get_string('mycourses_start', 'theme_epure');
         }
+        $detail = activity_state::detail_parts((int) ($data['completedcount'] ?? 0), $data['pending'] ?? []);
         return [
             'hasprogress' => $progress !== null,
             'progress' => (int) $progress,
@@ -550,8 +608,15 @@ class mycourses {
             'deadline' => $deadline,
             // What is left to do (« 3 activities left · due tomorrow »), under the activity to continue.
             'summary' => activity_state::summary((int) ($data['remaining'] ?? 0), $data['due'] ?? null),
-            // Detail of the progress (« 8 completed · 2 in progress · 1 overdue »), under its bar.
-            'detail' => activity_state::detail((int) ($data['completedcount'] ?? 0), $data['pending'] ?? []),
+            // Detail of the progress (« 8 completed · 2 in progress · 1 overdue »), under its bar: as a text, and in
+            // parts for the templates, which show the activities late in the colour of their state.
+            'detail' => implode(' · ', array_column($detail, 'text')),
+            'detailparts' => $detail,
+            // Nothing completed, nothing in progress, late or failed: a text rather than an empty bar at 0 %, which reads as
+            // late. « Not started yet » only for a course never opened; once the learner opened it or viewed activities
+            // in it, « No activity completed yet », which stays true.
+            'progressnone' => $progress !== null && !$progress && !$completed && !$detail
+                ? get_string($begun ? 'mycourses_nonecompleted' : 'mycourses_notstarted', 'theme_epure') : '',
             'urgent' => $urgent,
             // Deadlines and activities finished, for the week of the dashboard ({@see learner_dashboard::week()}).
             'dated' => $data['dated'] ?? [],
@@ -559,11 +624,41 @@ class mycourses {
             // The state of the activity to continue when it is due soon or late, for the lists of courses.
             'urgentstate' => in_array($next['state']['state'] ?? '', ['soon', 'late'], true) ? $next['state'] : null,
             'action' => $action,
-            'actionurl' => $next['url'] ?? (new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
+            'actionurl' => $next['url'] ?? $place['url']
+                ?? (new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
+            // Without an activity to continue, the place where the learner left off in a course of Section tabs.
+            'place' => $next ? null : ($place['name'] ?? null),
             // The activities added since the previous visit (« 2 new activities since your last visit »).
             'newtext' => (int) $user->id === (int) $USER->id
                 ? new_activities::count_text(count(new_activities::course($course))) : null,
         ];
+    }
+
+    /**
+     * Where a user left off in a course of the format Section tabs (format_sectiontabs 1.4 and later): the last section
+     * they consulted, and its last subsection opened, as the format remembers it for its button « Resume where I left
+     * off ». Read at each display, out of the cache of the progress: it changes at each visit.
+     *
+     * @param \stdClass $course Course.
+     * @param int $userid User.
+     * @return array|null With url and name (« Section › Subsection »); null in another format or with nothing to resume.
+     */
+    protected static function place(\stdClass $course, int $userid): ?array {
+        if (($course->format ?? '') !== 'sectiontabs') {
+            return null;
+        }
+        try {
+            $format = course_get_format($course);
+            $resume = method_exists($format, 'get_resume') ? $format->get_resume($userid) : null;
+        } catch (\Throwable $e) {
+            debugging('Épure: could not read where the user left off in Section tabs: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            return null;
+        }
+        if (!$resume) {
+            return null;
+        }
+        $name = $resume['subname'] === null ? $resume['sectionname'] : $resume['sectionname'] . ' › ' . $resume['subname'];
+        return ['url' => $resume['url']->out(false), 'name' => $name];
     }
 
     /**

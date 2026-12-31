@@ -12,9 +12,27 @@ html.epure-a11y-text-130 {
     font-size: 130%;
 }
 
+// Up to 200 % (WCAG 1.4.4): the page reflows (_reflow.scss), the header keeps its size on phones.
+html.epure-a11y-text-150 {
+    font-size: 150%;
+}
+
+html.epure-a11y-text-175 {
+    font-size: 175%;
+}
+
+html.epure-a11y-text-200 {
+    font-size: 200%;
+}
+
 html.epure-a11y-font-atkinson body,
 .epure-a11y-sample-atkinson {
     font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
+html.epure-a11y-font-lexend body,
+.epure-a11y-sample-lexend {
+    font-family: "Lexend", system-ui, sans-serif;
 }
 
 html.epure-a11y-font-opendyslexic body,
@@ -50,6 +68,12 @@ html.epure-a11y-lines #region-main {
     }
 }
 
+// Enhanced contrast, 7:1 (WCAG 1.4.6): the brand colour of the texts and links, computed for 4.5:1, darkened by 40 %
+// (7:1 at least from 4.5:1), in the light colours only; the dark mode has its own.
+html.epure-a11y-contrast:not(.epure-dark) {
+    --epure-brand-text: color-mix(in srgb, var(--epure-light-brand-text) 60%, #000);
+}
+
 html.epure-a11y-contrast {
     --epure-border: #6b7280;
     --epure-surface-muted: var(--epure-surface);
@@ -79,6 +103,17 @@ html.epure-a11y-contrast {
 
     a:not(.btn) {
         color: var(--epure-brand-text);
+    }
+
+    .gtabs a.gtabs-tab.gtabs-active {
+        color: var(--gtabs-on, var(--gtabs-active-text, #1d2125));
+    }
+
+    // The placeholders of the fields, grey for the browser, in the muted text (WCAG 1.4.6).
+
+    ::placeholder {
+        color: var(--epure-ink-muted);
+        opacity: 1;
     }
 }
 
@@ -132,6 +167,14 @@ html.epure-a11y-scrollbars {
     }
 }
 
+// Stronger keyboard focus: a white ring inside a black one, 3 px each, seen on any background, light or dark, the
+// header included (two colours, WCAG technique C40; WCAG 2.4.13, beyond the 2 px outline of the theme, WCAG 2.4.11).
+html.epure-a11y-focusring :focus-visible {
+    outline: 3px solid #fff !important; // stylelint-disable-line declaration-no-important
+    outline-offset: 0 !important; // stylelint-disable-line declaration-no-important
+    box-shadow: 0 0 0 6px #000 !important; // stylelint-disable-line declaration-no-important
+}
+
 // The button to play an animated image stopped by the preference (theme_epure/still_images), under it.
 .epure-still-play {
     display: flex;
@@ -162,6 +205,28 @@ html.epure-a11y-scrollbars {
     line-height: 1;
     padding: .5rem .6rem;
     border: 0;
+}
+
+// « Display » beside « Aa » wherever the header has room for it, down to 576 pixels: a novice does not guess what « Aa »
+// opens, and a browser zoomed in (200 % on a screen of 1280 pixels leaves 640) keeps the word, for those who need it
+// most. Narrower, the button stays « Aa », and the menu of the phones offers « Display preferences » in words. The name
+// of the button, read by screen readers, stays « Display preferences », which contains the word shown.
+.epure-a11y-toggle-label {
+    display: none;
+}
+
+@media (min-width: 576px) {
+    .epure-a11y-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: .375rem;
+    }
+
+    .epure-a11y-toggle-label {
+        display: inline;
+        font-size: .875rem;
+        font-weight: 600;
+    }
 }
 
 .epure-a11y-panel {
@@ -244,7 +309,8 @@ html.epure-a11y-scrollbars {
 .epure-a11y-group {
     margin-bottom: 1rem;
 
-    legend {
+    legend,
+    .epure-a11y-legend {
         font-size: .9rem;
         font-weight: 600;
         margin-bottom: .4rem;
@@ -290,6 +356,355 @@ html.epure-a11y-scrollbars {
     margin-bottom: .5rem;
 }
 
+// The profiles: buttons that set several preferences in one click, two by row.
+.epure-a11y-profiles {
+    display: grid;
+    // stylelint-disable-next-line csstree/validator -- min() in minmax(), valid CSS that the validator does not know.
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: .4rem;
+    margin-top: .4rem;
+
+    .btn {
+        white-space: normal;
+    }
+}
+
+.epure-a11y-legend {
+    margin: 0 0 .25rem;
+}
+
+// Colours yellow on black: the dark scheme (class epure-dark) with black surfaces, yellow text and light blue links,
+// for low vision. On screens only, as the dark scheme.
+@media screen {
+    html.epure-dark.epure-a11y-scheme-yellow {
+        --epure-page: #000;
+        --epure-surface: #000;
+        --epure-surface-muted: #0b0b0b;
+        --epure-surface-raised: #141414;
+        --epure-border: #b8b800;
+        --epure-contrast-border: #ff0;
+        --epure-ink: #ff0;
+        --epure-ink-muted: #ffff8a;
+        --epure-brand-text: #8fd9ff;
+        --epure-focus: #fff;
+        --bs-emphasis-color: #ff0;
+        --mds-text-emphasis: #ff0;
+        // Yellow on black first, over every other colour: the brand and accent of the site, of an entity or of an IOMAD
+        // company become yellow with black text, the header black with yellow text.
+        --epure-brand: #ff0;
+        --epure-brand-hover: #ffff8a;
+        --epure-on-brand: #000;
+        --epure-accent: #ff0;
+        --epure-on-accent: #000;
+        --epure-brand-soft: #1f1f00;
+        --epure-brand-soft-2: #2e2e00;
+        --epure-header-bg: #000;
+        --epure-header-end: #000;
+        --epure-header-on: #ff0;
+        --epure-header-hover: #2e2e00;
+        --epure-header-divider: #b8b800;
+        --epure-header-toggler-filter: none;
+        // The states (late, soon, done) and the types of the events: yellow too, their words and icons tell them apart.
+        --epure-state-done: #ff0;
+        --epure-state-late: #ff0;
+        --epure-state-soon: #ff0;
+        --epure-state-neutral: #ff0;
+        --epure-state-done-soft: #000;
+        --epure-state-late-soft: #000;
+        --epure-state-soon-soft: #000;
+        --epure-state-ink: #ff0;
+        --epure-state-bg: #000;
+
+        a:not(.btn) {
+            color: var(--epure-brand-text);
+        }
+
+        // The active tab of the course format Section tabs keeps its text, chosen for its own background; without a
+        // :not() above, which would outweigh the colours of the current item of the course index.
+        .gtabs a.gtabs-tab.gtabs-active {
+            color: var(--gtabs-on, var(--gtabs-active-text, #1d2125));
+        }
+
+        // The badges of the states, now yellow on black: framed, to stand out from the text.
+        .epure-state {
+            border: 1px solid currentColor;
+        }
+
+        // The colours that Moodle and the plugins give some elements, not taken from the palette: the initials of the
+        // users, the buttons of Bootstrap in their own colours (« Done » of the completion, the help), the dividers.
+        .userinitials,
+        .btn-success,
+        .btn-outline-success,
+        .btn-danger,
+        .btn-outline-danger,
+        .btn-warning,
+        .btn-outline-warning,
+        .btn-info,
+        .btn-outline-info,
+        .btn-dark,
+        .btn-outline-dark,
+        .btn-outline-primary,
+        .btn-secondary,
+        .btn-outline-secondary,
+        .btn-light,
+        .btn-subtle-success,
+        .btn-subtle-secondary,
+        .btn-subtle-primary,
+        .btn-subtle-danger,
+        .btn-subtle-warning,
+        .btn-subtle-info,
+        .btn-icon.bg-secondary,
+        .badge:not(:empty) {
+            color: #ff0 !important; // stylelint-disable-line declaration-no-important
+            background-color: #000 !important; // stylelint-disable-line declaration-no-important
+            border: 1px solid #ff0 !important; // stylelint-disable-line declaration-no-important
+        }
+
+        // The text inside the badges, which some plugins colour themselves (Edwiser): the yellow of the badge.
+        .badge * {
+            color: inherit !important; // stylelint-disable-line declaration-no-important
+        }
+
+        .divider {
+            background-color: var(--epure-border) !important; // stylelint-disable-line declaration-no-important
+        }
+
+        // The buttons of the forms without the classes of Bootstrap (Realtime Quiz), in their own grey.
+        input[type="button"]:not(.btn),
+        input[type="submit"]:not(.btn),
+        input[type="reset"]:not(.btn) {
+            color: #ff0 !important; // stylelint-disable-line declaration-no-important
+            background: #000 !important; // stylelint-disable-line declaration-no-important
+            border: 1px solid #ff0 !important; // stylelint-disable-line declaration-no-important
+        }
+
+        // The alerts of Bootstrap, in their light colours (the automatic sending of Course certificate).
+        .alert {
+            color: #ff0 !important; // stylelint-disable-line declaration-no-important
+            background-color: #000 !important; // stylelint-disable-line declaration-no-important
+            border: 1px solid #ff0 !important; // stylelint-disable-line declaration-no-important
+        }
+
+        caption {
+            color: var(--epure-ink-muted);
+        }
+
+        // The icon of the menu on the phones: a dark image of Bootstrap, which the black header hid. Drawn in yellow.
+        .navbar .navbar-toggler-icon {
+            $icon: "data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e"
+                + "%3cpath stroke='%23ff0' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' "
+                + "d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e";
+            background-image: url($icon) !important; // stylelint-disable-line declaration-no-important
+            filter: none !important; // stylelint-disable-line declaration-no-important
+        }
+
+        // The buttons of the drawers (course index, blocks), yellow: their icon, an image lightened in the dark scheme,
+        // stayed grey on them. Black.
+        .drawer-toggles .drawer-toggler .btn .icon {
+            color: #000 !important; // stylelint-disable-line declaration-no-important
+            filter: brightness(0) !important; // stylelint-disable-line declaration-no-important
+        }
+
+        // The light backgrounds and grey texts of Bootstrap that Moodle and the plugins write in their pages (the
+        // preview of Course certificate, the boxes of Designer): yellow on black too.
+        .bg-light,
+        .bg-white,
+        .bg-body-tertiary,
+        .bg-body-secondary {
+            color: #ff0 !important; // stylelint-disable-line declaration-no-important
+            background-color: #000 !important; // stylelint-disable-line declaration-no-important
+        }
+
+        .text-muted,
+        .text-secondary,
+        .text-body-secondary,
+        .dimmed_text {
+            color: var(--epure-ink-muted) !important; // stylelint-disable-line declaration-no-important
+        }
+
+        // The colours of meaning of Bootstrap (errors, warnings, success), which their words and icons carry too.
+        .text-danger,
+        .text-warning,
+        .text-success,
+        .text-info,
+        .invalid-feedback {
+            color: #ff0 !important; // stylelint-disable-line declaration-no-important
+        }
+
+        // The bars of the editor (TinyMCE), in its own colours; the text being written is in a frame (aria_repair.js).
+        .tox.tox-tinymce {
+            border-color: var(--epure-border) !important; // stylelint-disable-line declaration-no-important
+        }
+
+        .tox .tox-editor-header,
+        .tox .tox-menubar,
+        .tox .tox-toolbar,
+        .tox .tox-toolbar__primary,
+        .tox .tox-toolbar__overflow,
+        .tox .tox-statusbar,
+        .tox .tox-tbtn,
+        .tox .tox-mbtn,
+        .tox .tox-split-button,
+        .tox .tox-statusbar a,
+        .tox .tox-statusbar__wordcount,
+        .tox .tox-statusbar__path-item {
+            color: #ff0 !important; // stylelint-disable-line declaration-no-important
+            background: #000 !important; // stylelint-disable-line declaration-no-important
+        }
+
+        .tox :is(.tox-tbtn, .tox-mbtn, .tox-split-button) svg {
+            fill: #ff0 !important; // stylelint-disable-line declaration-no-important
+        }
+
+        // The events of the calendar: the colour of their type gives way to yellow.
+        .maincalendar li[data-region="event-item"] > a,
+        .block_calendar_month li[data-region="event-item"] > a {
+            --epure-event: #ff0 !important; // stylelint-disable-line declaration-no-important
+            background-color: #000;
+        }
+
+        // The activity icons, whatever their colours (Moodle's, the brand, an IOMAD company), drawn in yellow.
+        .activityiconcontainer .activityicon,
+        .activityiconcontainer .icon:not(.fa):not([class*="fa-"]),
+        .epure-activity-nav-name .activityicon,
+        .epure-week-icon .activityicon,
+        img.epure-qs-icon,
+        img.epure-a11yguide-part-icon {
+            // stylelint-disable-next-line declaration-no-important
+            filter: brightness(0) invert(1) sepia(1) saturate(10000%) hue-rotate(5deg) !important;
+        }
+
+        .activityiconcontainer {
+            background-color: #000 !important; // stylelint-disable-line declaration-no-important
+        }
+
+        // The course format Section tabs: its active tab in yellow on black too, over the colour chosen for the course
+        // or the site (theme_epure\format_colours), which the other displays keep.
+        .gtabs,
+        .gtabs-layout,
+        .gsubtabs,
+        .gnav {
+            --gtabs-active: var(--epure-ink) !important; // stylelint-disable-line declaration-no-important
+            --gtabs-active-text: #000 !important; // stylelint-disable-line declaration-no-important
+            --gtabs-active-border: var(--epure-focus) !important; // stylelint-disable-line declaration-no-important
+        }
+    }
+}
+
+// Cream colours: a coloured overlay over the whole page, as the overlays used against visual stress. Multiplied, it
+// takes the glare off the white and keeps black text black; nothing under it changes, and it lets every click through.
+html.epure-a11y-scheme-cream body::after {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    content: "";
+    pointer-events: none;
+    background-color: #f6e9c9;
+    mix-blend-mode: multiply;
+}
+
+// Under the overlay, the colours of the brand that keep 4.5:1 there (palette::cream()): those of the light mode reach it
+// on white, and the overlay takes up to a tenth off their contrast. Over the colours of an IOMAD company too.
+html.epure-a11y-scheme-cream {
+    --epure-brand: var(--epure-cream-brand);
+    --epure-brand-hover: var(--epure-cream-brand-hover);
+    --epure-on-brand: var(--epure-cream-on-brand);
+    --epure-brand-text: var(--epure-cream-brand-text);
+    --epure-light-brand-text: var(--epure-cream-brand-text);
+    --epure-focus: var(--epure-cream-brand-text);
+    --epure-accent: var(--epure-cream-accent);
+    --epure-on-accent: var(--epure-cream-on-accent);
+    --epure-header-bg: var(--epure-cream-header-bg);
+    --epure-header-end: var(--epure-cream-header-end);
+    --epure-header-on: var(--epure-cream-header-on);
+    --epure-header-hover: var(--epure-cream-header-hover);
+    --epure-header-toggler-filter: var(--epure-cream-header-toggler-filter);
+    --epure-header-divider: var(--epure-cream-header-divider);
+    --bs-primary: var(--epure-cream-brand);
+    --bs-link-color: var(--epure-cream-brand-text);
+    --bs-link-hover-color: var(--epure-cream-brand-text);
+}
+
+// In the rules of Bootstrap written at build time; as light as them, so that the colours given to some links (the
+// course index, the menus) stay.
+:where(html.epure-a11y-scheme-cream) {
+    a,
+    .btn-link {
+        color: var(--epure-brand-text);
+    }
+
+    .text-primary {
+        color: var(--epure-brand-text) !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .bg-primary,
+    .badge-primary {
+        color: var(--epure-on-brand);
+        background-color: var(--epure-brand) !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .btn-primary {
+        color: var(--epure-on-brand);
+        background-color: var(--epure-brand);
+        border-color: var(--epure-brand);
+
+        &:hover,
+        &:focus {
+            color: var(--epure-on-brand);
+            background-color: var(--epure-brand-hover);
+            border-color: var(--epure-brand-hover);
+        }
+    }
+}
+
+@media print {
+    html.epure-a11y-scheme-cream body::after {
+        display: none;
+    }
+}
+
+// Reading guide (reading_guide.js): a ruler under the line read, or a mask that darkens all but a few lines around
+// it. It follows the pointer, or the field reached with the keyboard; nothing under it changes, every click goes
+// through. Over the page and its fixed bars (header, drawers, bars at the bottom), under the windows that open over the
+// page: the dialogs and their backdrop, the popovers, the tooltips, the panel « Aa », the messages.
+.epure-a11y-reader {
+    position: fixed;
+    right: 0;
+    left: 0;
+    z-index: $zindex-fixed + 5;
+    pointer-events: none;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.epure-a11y-reader-ruler {
+    height: 2.25em;
+    background-color: color-mix(in srgb, var(--epure-brand) 12%, transparent);
+    border-top: 2px solid var(--epure-brand-text);
+    border-bottom: 2px solid var(--epure-brand-text);
+}
+
+.epure-a11y-reader-top,
+.epure-a11y-reader-bottom {
+    background-color: rgba(0, 0, 0, .6);
+}
+
+.epure-a11y-reader-top {
+    top: 0;
+}
+
+.epure-a11y-reader-bottom {
+    bottom: 0;
+}
+
+@media print {
+    .epure-a11y-reader {
+        display: none;
+    }
+}
+
 .epure-a11y-help {
     font-size: .8rem;
     color: var(--epure-ink-muted);
@@ -310,3 +725,127 @@ html.epure-a11y-scrollbars {
     font-size: .85rem;
     margin: 0;
 }
+
+// Reading aloud (read_aloud.js): its bar at the bottom of the screen, above the navigation bar of the phones, and the
+// block being read, marked.
+.epure-a11y-speechbar {
+    position: fixed;
+    bottom: calc(1rem + var(--epure-mobilenav-height, 0px)); // stylelint-disable-line length-zero-no-unit
+    left: 1rem;
+    z-index: $zindex-fixed;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+    max-width: calc(100vw - 2rem);
+    padding: .5rem .75rem;
+    color: var(--epure-ink);
+    background-color: var(--epure-surface);
+    border: 1px solid var(--epure-border);
+    border-radius: var(--epure-radius-lg);
+    box-shadow: var(--epure-shadow-hover);
+
+    .btn {
+        white-space: nowrap;
+    }
+}
+
+// The page leaves room under it for the bar (its height, set by read_aloud.js): the end of the page (the button to the
+// next activity, the footer) scrolls out from under it, and a field reached with the keyboard is kept clear of it
+// (WCAG 2.4.11).
+html:has(.epure-a11y-speechbar),
+body:has(.epure-a11y-speechbar) #page.drawers {
+    // stylelint-disable-next-line length-zero-no-unit
+    scroll-padding-bottom: calc(var(--epure-speechbar-room, 5rem) + var(--epure-mobilenav-height, 0px));
+}
+
+body:has(.epure-a11y-speechbar) #page-footer {
+    padding-bottom: var(--epure-speechbar-room, 5rem);
+}
+
+// What the bar says: a passage without a voice of the device for its language, a reading that failed.
+.epure-a11y-speechstatus {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: .875rem;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.epure-a11y-speechrate {
+    display: flex;
+    gap: .375rem;
+    align-items: center;
+    margin: 0;
+
+    .form-select {
+        width: auto;
+    }
+}
+
+.epure-a11y-speaking {
+    outline: 3px solid var(--epure-brand-text);
+    outline-offset: 2px;
+    background-color: var(--epure-brand-soft);
+}
+
+// The button « Aa » when the display is the one the user chose: a dot in its corner, in the colour of its letters, which
+// reads on the header in every colour; its name says so too (« Display preferences (customised) »).
+.epure-a11y-toggle {
+    position: relative;
+}
+
+.epure-a11y-customised::after {
+    position: absolute;
+    top: .25rem;
+    right: .125rem;
+    width: .5rem;
+    height: .5rem;
+    content: "";
+    background-color: currentcolor;
+    border-radius: 50%;
+}
+
+// The guide « Which profile to choose? » (profiles.php): each profile in a card, which a page break does not cut.
+.epure-profilesguide {
+    max-width: 48rem;
+}
+
+.epure-profilesguide-profile {
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    background-color: var(--epure-surface);
+    border: 1px solid var(--epure-border);
+    border-radius: var(--epure-radius-lg);
+    break-inside: avoid;
+
+    h3 {
+        margin-top: 0;
+    }
+}
+
+.epure-profilesguide-label {
+    margin-bottom: .25rem;
+    font-weight: 600;
+}
+
+.epure-profilesguide-note {
+    color: var(--epure-ink-muted);
+}
+
+// « Display preferences » in the menu of the phones (the primary drawer of Boost), which opens the panel « Aa »: the
+// button of the header, narrower than 576 pixels, shows only « Aa ».
+.epure-a11y-drawer-item {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    width: 100%;
+    text-align: start;
+
+    .epure-a11y-drawer-aa {
+        font-weight: 700;
+    }
+}
+

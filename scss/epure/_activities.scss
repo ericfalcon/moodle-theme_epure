@@ -93,6 +93,28 @@
     grid-column: 1 / -1;
 }
 
+// « Mark as done » above the previous and next activities, where the learner is once the activity is done; the button
+// under the title of the activity is then not shown (one button only).
+.epure-activity-nav-completion {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: center;
+}
+
+// The header is hidden too when it held nothing else (no dates, no description). (No attribute selector inside :has():
+// the compiler of Moodle 6.0 fails on it with an @extend of Moodle.)
+body:has(.epure-activity-nav-completion) .activity-header {
+    .completion-info,
+    > .sr-only,
+    > .visually-hidden {
+        display: none !important; // stylelint-disable-line declaration-no-important
+    }
+
+    &:not(:has(.activity-dates)):not(:has(.activity-description)) {
+        display: none;
+    }
+}
+
 .epure-activity-nav-card {
     display: flex;
     align-items: center;
@@ -176,7 +198,8 @@
 }
 
 // Button « Mark as done » of the activities with manual completion: larger, in the brand colour.
-.activity-header [data-action="toggle-manual-completion"] {
+.activity-header [data-action="toggle-manual-completion"],
+.epure-activity-nav-completion [data-action="toggle-manual-completion"] {
     padding: .5rem 1rem;
     font-size: .9375rem;
     font-weight: 600;
@@ -852,7 +875,8 @@ table.quizreviewsummary {
 #page-badges-mybadges ul.badges,
 #page-user-profile ul.badges {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    // stylelint-disable-next-line csstree/validator -- min() in minmax(), valid CSS that the validator does not know.
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
     gap: 1rem;
     margin: 1rem 0;
     padding: 0;
@@ -987,7 +1011,8 @@ table.quizreviewsummary {
 .path-mod-choice {
     .choices {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+        // stylelint-disable-next-line csstree/validator -- min() in minmax(), valid CSS that the validator does not know.
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
         gap: .75rem;
         margin-bottom: 1rem;
 
@@ -1217,5 +1242,330 @@ table.quizreviewsummary {
             background-color: var(--epure-brand-soft);
             border-color: var(--epure-brand);
         }
+    }
+}
+
+// Course formats of other plugins, in the colours of the brand where their own colours do not read (WCAG 1.4.3).
+// Collapsed Topics (format_topcoll): its toggles, light blue under light grey by default (3.9:1), in the brand colour
+// and the text that reads on it; the id outweighs the colours the format writes in the page.
+#page .course-content ul.ctopics li.section .content .toggle {
+    background-color: var(--epure-brand);
+
+    &:hover,
+    &:focus {
+        background-color: var(--epure-brand-hover);
+    }
+
+    .the_toggle,
+    .no_toggle,
+    .cttoggle,
+    .sectionname {
+        color: var(--epure-on-brand);
+    }
+}
+
+// Tiles (format_tiles): the titles of its tiles and the labels of its progress, in light greys (2.6:1 to 3.9:1), in
+// the text and the muted text of the theme, in every display. Its class is on the body of the page.
+body.format-tiles #page {
+    [id^="tileTextin"] > h3 {
+        color: var(--epure-ink);
+    }
+
+    .progress-indic .progress-indic-label,
+    .overall-progress {
+        color: var(--epure-ink-muted);
+    }
+
+    // Its section 0 folded is only transparent: still read by the screen readers and reached by the keyboard, unseen.
+    // Hidden as well, as a folded part (WCAG 1.3.1, 2.4.7).
+    .collapsiblesec0.collapsed li#section-0 {
+        visibility: hidden;
+    }
+}
+
+// Dialogue (mod_dialogue), drawn with the light colours of Bootstrap 2: in the dark colours and yellow on black, its
+// boxes, menus and tabs on the surfaces of the theme, its buttons in the text of the theme, « Create » in the brand
+// colour with its text (WCAG 1.4.3). With the id of the page, over the colour of the links of the dark colours.
+html.epure-dark body.path-mod-dialogue #page #region-main {
+    .table .table,
+    .table-striped tbody > tr:nth-child(odd) > th,
+    .table-hover tbody tr:hover > th,
+    .dropdown-menu,
+    .yui3-aclist-field,
+    .nav-tabs > .active > a {
+        color: var(--epure-ink);
+        background-color: var(--epure-surface);
+        border-color: var(--epure-border);
+    }
+
+    .dropdown-menu > li > a,
+    .btn-small {
+        --bs-btn-color: var(--epure-ink);
+        --bs-btn-disabled-color: var(--epure-ink-muted);
+        color: var(--epure-ink);
+    }
+
+    .btn-small.disabled > span {
+        color: var(--epure-ink-muted);
+    }
+
+    .btn-create {
+        color: var(--epure-on-brand);
+        background-color: var(--epure-brand);
+        text-shadow: none;
+    }
+}
+
+// Booking (mod_booking) lets every frame of the contents of its page overflow (#region-main div.no-overflow, for its
+// menus): a table or a row of badges of the description, at 320 px with the text at 200 %, then made the whole page
+// scroll across (WCAG 1.4.10). The description scrolls across in its own frame again, reached with the keyboard.
+#page-mod-booking-view #region-main .activity-description div.no-overflow {
+    overflow-x: auto;
+}
+
+// Game (mod_game) shows the description in a box of its own (.quizinfo), not in the frame of the contents of Moodle: a
+// wide table of the description made the page scroll across at 320 px with the text at 200 % (WCAG 1.4.10). It
+// scrolls across in this box, reached with the keyboard by the repairs of Épure.
+body.path-mod-game .quizinfo {
+    overflow-x: auto;
+}
+
+// Dialogue writes every badge in white (Bootstrap 2), also the light badges of the texts (secondary, warning, light: 1.05:1
+// to 1.9:1): a dark text on them. The dark mode and yellow on black give them their own colours.
+body.path-mod-dialogue #page #region-main {
+    :is(.badge-secondary, .badge-warning, .badge-light),
+    .badge:is(.bg-secondary, .bg-warning, .bg-light) {
+        color: $gray-900;
+    }
+}
+
+// Edwiser (format_remuiformat): the badge of the category of its header, light green on white (2.4:1), in the text of
+// the brand on its light tint (WCAG 1.4.3).
+html:not(.epure-a11y-scheme-yellow) body.format-remuiformat .header-main-section .category .badge {
+    color: var(--epure-brand-text) !important; // stylelint-disable-line declaration-no-important
+    background-color: var(--epure-brand-soft) !important; // stylelint-disable-line declaration-no-important
+
+    .text_to_html,
+    .text_to_html * {
+        color: inherit !important; // stylelint-disable-line declaration-no-important
+    }
+}
+
+// VPL (mod_vpl): its version at the end of the page, in a box painted white in the page itself: on the surfaces of the
+// theme in the dark colours and yellow on black (WCAG 1.4.3).
+html.epure-dark body.path-mod-vpl div[style*="background-color: white"] {
+    background-color: transparent !important; // stylelint-disable-line declaration-no-important
+}
+
+// The links to the previous and next sections at the bottom of a course (Buttons and other formats): their long names
+// wrap within the width of the screen, at 320 px with the text at 200 % (WCAG 1.4.10).
+#page .section-navigation {
+    flex-wrap: wrap;
+    gap: .5rem;
+
+    > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    a {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+// Designer (format_designer): the type of each activity and its visits, in a light grey (2.1:1 to 2.8:1), in the muted
+// text of the theme (WCAG 1.4.3).
+body.format-designer #page {
+    .activity-type,
+    .activity-type *,
+    .mod-visits-block,
+    .mod-visits-block * {
+        color: var(--epure-ink-muted) !important; // stylelint-disable-line declaration-no-important
+    }
+}
+
+// The tables wider than the page that no frame lets scroll, put in a frame by the repairs of the page (aria_repair.js).
+.epure-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+// The check boxes and radio buttons of Organizer, drawn by the browser without the classes of Bootstrap: 24 px at least
+// (WCAG 2.5.8). Those of Moodle keep their size.
+body.path-mod-organizer #region-main input[type="checkbox"]:not(.form-check-input),
+body.path-mod-organizer #region-main input[type="radio"]:not(.form-check-input) {
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+}
+
+// The frames of the activities wider than the page (the preview of Certificate Beautiful, 600 px): within the page, at
+// 320 px (WCAG 1.4.10).
+#region-main iframe {
+    max-width: 100%;
+}
+
+// The name of an activity and its labels (« Current »): on several lines at 320 px with the text at 200 %.
+.activity-name-area {
+    flex-wrap: wrap;
+    min-width: 0;
+
+    .epure-current-label {
+        max-width: 100%;
+        white-space: normal;
+    }
+}
+
+// Attendance (mod_attendance): the arrows of the previous and next dates, 24 px at least (WCAG 2.5.8).
+body.path-mod-attendance .curdatecontrols > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+}
+
+// Organizer (mod_organizer): the link « here » of its message without any slot, in a sentence of a cell, told from the
+// text by its colour only (WCAG 1.4.1).
+body.path-mod-organizer td.cell > a:not(.btn) {
+    text-decoration: underline;
+}
+
+// HotPot (mod_hotpot) gives every div, span, cell and link of its page the colours of its exercise (#region-main div,
+// #region-main a): the components of Bootstrap written in the description keep their own, white text on the strong
+// colours, dark text on the light ones.
+body.path-mod-hotpot #region-main {
+    :is(.badge-primary, .badge-success, .badge-danger, .badge-info, .badge-dark),
+    .badge:is(.bg-primary, .bg-success, .bg-danger, .bg-info, .bg-dark),
+    :is(.btn-success, .btn-danger, .btn-info, .btn-dark) {
+        color: $white;
+    }
+
+    .btn-primary {
+        color: var(--epure-on-brand);
+    }
+
+    .progress-bar {
+        color: var(--epure-on-accent);
+    }
+
+    :is(.badge-light, .badge-warning, .badge-secondary),
+    .badge:is(.bg-light, .bg-warning, .bg-secondary) {
+        color: $gray-900;
+    }
+}
+
+// The alerts and light buttons: dark text on their light colours, the ink of the mode on those the dark mode darkens
+// (the alerts of meaning, the light buttons); the others stay light in every mode.
+body.path-mod-hotpot #region-main .alert:is(.alert-primary, .alert-secondary, .alert-light, .alert-dark),
+html:not(.epure-dark) body.path-mod-hotpot #region-main :is(.alert, .btn-light, .btn-secondary) {
+    color: $gray-900;
+}
+
+html.epure-dark body.path-mod-hotpot #region-main :is(.alert-success, .alert-info, .alert-warning, .alert-danger),
+html.epure-dark body.path-mod-hotpot #region-main :is(.btn-light, .btn-secondary) {
+    color: var(--epure-ink);
+}
+
+// Attendance (mod_attendance): the headers of its tables, fixed while the page scrolls, painted white whatever the
+// mode, under the light text of the dark mode and yellow on black.
+html.epure-dark {
+    #page-mod-attendance-report .attendancereporttable .headcol,
+    #page-mod-attendance-report .attendancereporttable tr:first-of-type th,
+    #page-mod-attendance-report .attendancereporttable tr:nth-of-type(2) th,
+    #page-mod-attendance-manage .attsessions_manage_table tr:first-of-type th,
+    #page-mod-attendance-preferences #preferencesform tr:first-of-type th,
+    #page-mod-attendance-index tr:first-of-type th {
+        background: var(--epure-surface);
+    }
+}
+
+// Board (mod_board): the icons of the teachers in the headers of its columns (move, lock, delete), 16 px: 24 px at least
+// (WCAG 2.5.8).
+body.path-mod-board .board_column_header .icon[role="button"] {
+    box-sizing: content-box;
+    min-width: 1rem;
+    min-height: 1rem;
+    padding: .25rem;
+}
+
+// Board (mod_board): the headers of its columns, light grey in the dark colours and yellow on black.
+html.epure-dark body.path-mod-board .board_column_header {
+    color: var(--epure-ink);
+    background-color: var(--epure-surface-raised);
+}
+
+// HotPot (mod_hotpot): the colours of the exercise, set in the page as variables (black text on a light yellow), in the
+// colours of the theme in the dark colours and yellow on black; its buttons and questions within the page at 320 px.
+html.epure-dark body.path-mod-hotpot #region-main {
+    --strTextColor: var(--epure-ink);
+    --strTitleColor: var(--epure-ink);
+    --strNavTextColor: var(--epure-ink);
+    --strLinkColor: var(--epure-brand-text);
+    --strVLinkColor: var(--epure-brand-text);
+    --strPageBGColor: var(--epure-surface);
+    --strExBGColor: var(--epure-surface-raised);
+    --strFuncLightColor: var(--epure-surface-raised);
+    --strFuncShadeColor: var(--epure-border);
+    --strNavBarColor: var(--epure-surface-muted);
+    --strNavLightColor: var(--epure-border);
+    --strNavShadeColor: var(--epure-border);
+}
+
+body.path-mod-hotpot #region-main .ExerciseContainer {
+    min-width: 0 !important; // stylelint-disable-line declaration-no-important
+    max-width: 100%;
+}
+
+body.path-mod-hotpot #region-main button,
+body.path-mod-hotpot #region-main .QuizQuestion,
+body.path-mod-hotpot #region-main .QuestionText {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+// The texts of information of Bootstrap (#008196, Organizer) reach 4.5:1 on white only, not on the light grey of the page
+// (4.35:1): darker in the light colours (5.7:1). Its icons keep theirs.
+html:not(.epure-dark) .text-info:not(.icon) {
+    color: #006d7e !important; // stylelint-disable-line declaration-no-important
+}
+
+// Designer: « Mark as done » in the blue of Moodle on the dark surfaces (3.2:1), in the colour of the links there.
+html.epure-dark body.format-designer [data-action="toggle-manual-completion"]:not(:hover),
+html.epure-dark body.format-designer [data-action="toggle-manual-completion"]:not(:hover) > span {
+    color: var(--epure-brand-text) !important; // stylelint-disable-line declaration-no-important
+}
+
+// StudentQuiz: the counts of wrong answers and of disapprovals, white on the red of Bootstrap 4 (4.5:1 just), under
+// 4.5:1 under the cream overlay: a darker red (6.4:1).
+html:not(.epure-a11y-scheme-yellow) body.path-mod-studentquiz .stat.badge.last-attempt-incorrect,
+html:not(.epure-a11y-scheme-yellow) body.path-mod-studentquiz .stat.badge.disapprovals {
+    background-color: #b02a37 !important; // stylelint-disable-line declaration-no-important
+}
+
+// The header of a section, with « Collapse all » and the menu of the section (Buttons): on two lines when the text is
+// large on a phone, not past the edge of the page (WCAG 1.4.10).
+#page .course-section-header.d-flex {
+    flex-wrap: wrap;
+
+    .collapseall {
+        white-space: normal;
+    }
+}
+
+// The switches of the tertiary navigation (« Subscribe to forum »), with the large gap of Moodle 6.0 and their label
+// on one line: on two lines when the text is large on a phone, not past the edge of the page (WCAG 1.4.10).
+.tertiary-navigation .navitem {
+    min-width: 0;
+    max-width: 100%;
+
+    .form-switch {
+        flex-wrap: wrap;
+        max-width: 100%;
+    }
+
+    .form-check-label {
+        white-space: normal;
     }
 }

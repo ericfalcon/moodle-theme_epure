@@ -19,7 +19,6 @@ namespace theme_epure;
 use theme_epure\vocabulary\company;
 use theme_epure\vocabulary\terms;
 
-
 #[\PHPUnit\Framework\Attributes\CoversClass(vocabulary\company::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(string_manager::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(hook_callbacks::class)]
@@ -216,6 +215,12 @@ final class company_vocabulary_test extends \advanced_testcase {
         $this->assertSame('epure_vocab_en_course', $english['concepts'][0]['name']);
         $this->assertTrue($english['concepts'][4]['custom']);
         $this->assertSame('squads', $english['concepts'][4]['plural']);
+
+        // A site in another theme: the note leads the administrator to the settings of Épure of the site.
+        set_config('theme', 'boost');
+        $this->assertStringContainsString('section=themesettingepure', vocabulary\company_form::context(5)['sitenotepure']['url']);
+        set_config('theme', 'epure');
+        $this->assertNull(vocabulary\company_form::context(5)['sitenotepure']);
     }
 
     /**

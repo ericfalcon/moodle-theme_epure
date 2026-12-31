@@ -72,6 +72,35 @@
     }
 }
 
+// On phones, the repositories above the files take the height that Moodle keeps for the files (452 px, with them on
+// the side): the bottom of the window, with the button « Upload this file », went below the screen, and only the area
+// of the files scrolled, with nothing to show it. The whole window scrolls instead, the files at their height; the field
+// of the file no longer widens the form beyond the screen.
+@include media-breakpoint-down(md) {
+    .moodle-dialogue-base .moodle-dialogue.filepicker .moodle-dialogue-wrap {
+        overflow-y: auto;
+    }
+
+    .file-picker .fp-repo-items {
+        overflow: visible;
+    }
+
+    .file-picker .fp-content {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .file-picker .fp-upload-form,
+    .file-picker .fp-upload-form .fp-content-center {
+        display: block;
+    }
+
+    .file-picker .fp-upload-form input[type="file"] {
+        max-width: 100%;
+    }
+}
+
 // Area of the files, in the picker and in the forms.
 .file-picker .fp-repo-items {
     overflow: hidden;
@@ -246,6 +275,16 @@
         justify-content: center;
         min-height: 140px;
         margin-top: 0;
+    }
+}
+
+// From Moodle 5.0, the file manager is shown at once, marked as updating while its files are asked for: its path
+// (« Files ») comes with them, and the bar above the files grew by a line under the buttons to save of the getting
+// started, which moved away from the click. The line of the path is kept while it is filled.
+.filemanager.fm-loading,
+.filemanager.fm-updating {
+    .fp-pathbar {
+        min-height: 1.875rem;
     }
 }
 

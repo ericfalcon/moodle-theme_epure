@@ -88,6 +88,20 @@ function theme_epure_pluginfile($course, $cm, $context, $filearea, $args, $force
         }
         send_file_not_found();
     }
+    // Logos of an entity (theme_epure\entity): item = category, then a revision, then the file name.
+    if (
+        $context->contextlevel == CONTEXT_SYSTEM && in_array($filearea, \theme_epure\entity::FILE_AREAS, true)
+            && count($args) >= 3
+    ) {
+        $categoryid = (int) array_shift($args);
+        $filename = array_pop($args);
+        $file = \theme_epure\entity::allowed_file($filename)
+            ? get_file_storage()->get_file($context->id, 'theme_epure', $filearea, $categoryid, '/', $filename) : false;
+        if ($file && !$file->is_directory()) {
+            send_stored_file($file, YEARSECS, 0, $forcedownload, ['cacheability' => 'public'] + $options);
+        }
+        send_file_not_found();
+    }
     // Style sheet of the Moodle app (theme_epure\mobile_app), for the user of the token, or the site on the login screen.
     if ($context->contextlevel == CONTEXT_SYSTEM && $filearea === \theme_epure\mobile_app::FILEAREA) {
         if (!\theme_epure\mobile_app::enabled()) {
@@ -177,6 +191,14 @@ function theme_epure_get_pre_scss($theme) {
         // width, which none makes invalid; with 100%, they come against the edges of the screen.
         'course-content-maxwidth' => '100%',
         'medium-content-maxwidth' => '100%',
+        // The grey of the secondary texts and buttons, and the red of the errors and of what is late, a little darker than
+        // Moodle's (4.8 and 5.3:1 on white): they keep 4.5:1 on the grey surfaces of the page, and under the cream
+        // overlay of « Aa », which takes up to a tenth off the contrasts.
+        'gray-600' => '#5f676f',
+        'red' => '#b42318',
+        // The same in the design system of Moodle 5.x, from which Bootstrap takes them there.
+        'mds-color-gray-600' => '#5f676f',
+        'mds-color-red-500' => '#b42318',
         'epure-brand' => $light['fill'],
         'epure-brand-hover' => $light['hover'],
         'epure-on-brand' => $light['on'],
@@ -205,6 +227,8 @@ function theme_epure_get_pre_scss($theme) {
         'input-btn-focus-color' => 'var(--epure-focus-ring)',
         'focus-ring-color' => 'var(--epure-focus-ring)',
     ];
+    // The colours of the brand under the cream overlay of « Aa », which keep 4.5:1 there.
+    $variables += palette::cream($theme->settings->brandcolor ?? null, $accentcolour, $theme->settings->headerstyle ?? '');
     // Compact density: less space around and between the elements, for pages with a lot of content.
     if (($theme->settings->density ?? '') === 'compact') {
         $variables['spacer'] = '.75rem';
@@ -277,4 +301,46 @@ function theme_epure_myprofile_navigation(\core_user\output\myprofile\tree $tree
  */
 function theme_epure_extend_navigation_course(navigation_node $navigation, stdClass $course, context $context) {
     \theme_epure\course_accessibility::extend_navigation($navigation, $course, $context);
+}
+
+/**
+ * Adds « Appearance of the entity » to the settings of a course category, for those who manage it.
+ *
+ * @param navigation_node $navigation Settings of the category.
+ * @param context_coursecat $context Context of the category.
+ */
+function theme_epure_extend_navigation_category_settings(navigation_node $navigation, context_coursecat $context) {
+    \theme_epure\entity::extend_navigation($navigation, $context);
+}
+
+/**
+ * Adds « My entity » to the preferences of a user in the cohorts of several entities (theme_epure\entity).
+ *
+ * @param navigation_node $parentnode Preferences of the user.
+ * @param stdClass $user User.
+ * @param context_user $usercontext Context of the user.
+ * @param stdClass $course Course.
+ * @param context_course $coursecontext Context of the course.
+ */
+function theme_epure_extend_navigation_user_settings(
+    navigation_node $parentnode,
+    stdClass $user,
+    context_user $usercontext,
+    stdClass $course,
+    context_course $coursecontext
+) {
+    global $USER;
+    if (
+        (int) $user->id === (int) $USER->id && \theme_epure\entity::available()
+            && count(\theme_epure\entity::of_user_all((int) $user->id)) > 1
+    ) {
+        $parentnode->add(
+            get_string('myentity', 'theme_epure'),
+            new moodle_url('/theme/epure/myentity.php'),
+            navigation_node::TYPE_SETTING,
+            null,
+            'theme_epure_myentity',
+            new pix_icon('i/settings', '')
+        );
+    }
 }

@@ -45,7 +45,35 @@ class course_accessibility {
     /** @var string[] Mistakes found without a person, in their order on the page. */
     public const ISSUES = ['images', 'imagelinks', 'links', 'tables', 'contrast', 'headings', 'noheadings', 'frames', 'videos',
         'pdf', 'pdfscanned', 'pdflang', 'docimages', 'docnoheadings', 'docheadings', 'doctables', 'doccontrast', 'slidetitles',
-        'sheetnames', 'doctitle', 'h5pimages', 'name', 'duplicate'];
+        'sheetnames', 'doctitle', 'h5pimages', 'emptyheadings', 'moving', 'tabindex', 'duplicateids', 'name', 'duplicate',
+        'noinstructions', 'scormimages', 'scormaudio', 'fakelists', 'urllinks', 'capitals', 'sectionname', 'h5pvideos',
+        'h5ptexts'];
+
+    /** @var string[] Severity of each mistake: blocking (some learners cannot use the content at all), serious (they
+     * use it with difficulty) or minor (it is less clear, for all). */
+    public const SEVERITIES = [
+        'images' => 'blocking', 'imagelinks' => 'blocking', 'frames' => 'blocking', 'videos' => 'blocking',
+        'pdfscanned' => 'blocking', 'moving' => 'blocking', 'docimages' => 'blocking', 'h5pimages' => 'blocking',
+        'links' => 'serious', 'tables' => 'serious', 'contrast' => 'serious', 'headings' => 'serious',
+        'noheadings' => 'serious', 'emptyheadings' => 'serious', 'tabindex' => 'serious', 'pdf' => 'serious',
+        'pdflang' => 'serious', 'docnoheadings' => 'serious', 'docheadings' => 'serious', 'doctables' => 'serious',
+        'doccontrast' => 'serious', 'slidetitles' => 'serious',
+        'doctitle' => 'minor', 'sheetnames' => 'minor', 'duplicateids' => 'minor', 'name' => 'minor', 'duplicate' => 'minor',
+        'noinstructions' => 'serious', 'scormimages' => 'blocking', 'scormaudio' => 'blocking', 'fakelists' => 'serious',
+        'urllinks' => 'minor', 'capitals' => 'minor', 'sectionname' => 'minor', 'h5pvideos' => 'blocking',
+        'h5ptexts' => 'serious',
+    ];
+
+    /** @var int[] What each severity takes off the score of a part (out of 100), once whatever the number of mistakes
+     * of a kind. */
+    public const WEIGHTS = ['blocking' => 40, 'serious' => 15, 'minor' => 5];
+
+    /** @var array<string, string> The field of the instructions of the activities that must give some, by module. */
+    public const INSTRUCTIONS_FIELDS = ['assign' => 'activity', 'workshop' => 'instructauthors'];
+
+    /** @var string[] The activities where the learners act on instructions: their instructions are to confirm. */
+    public const INSTRUCTED = ['assign', 'quiz', 'workshop', 'lesson', 'forum', 'data', 'glossary', 'feedback', 'choice',
+        'h5pactivity', 'scorm', 'lti', 'questionnaire', 'hvp'];
 
     /** @var string|null Language of the course being read, for the passages in another language. */
     protected static ?string $language = null;
@@ -54,11 +82,20 @@ class course_accessibility {
     protected const LONG_TEXT = 400;
 
     /** @var string[] Texts of links that do not say where they go (as theme_epure/content_check). */
-    protected const VAGUE_LINKS = ['ici', 'cliquez ici', 'cliquer ici', 'ce lien', 'lien', 'en savoir plus', 'plus', 'suite',
+    public const VAGUE_LINKS = ['ici', 'cliquez ici', 'cliquer ici', 'ce lien', 'lien', 'en savoir plus', 'plus', 'suite',
         'lire la suite', 'here', 'click here', 'this link', 'link', 'more', 'read more', 'learn more'];
 
+    /** @var int Characters from which an address written as the text of its link is long to hear. */
+    public const URL_TEXT = 35;
+
+    /** @var string The mark of an item of a list written by hand, at the start of a line: a dash, a bullet, a number. */
+    public const LIST_MARK = '/^[\s\x{00A0}]*(?:[-–—•·▪◦●■*+]|\d{1,2}[.)])[\s\x{00A0}]+\S/u';
+
+    /** @var int Words in capitals one after the other from which a text is written in capitals. */
+    public const CAPITAL_WORDS = 4;
+
     /** @var string Blocks that give a link its context: the sentence, the item of a list, the cell, the caption. */
-    protected const BLOCKS = 'self::p or self::li or self::td or self::th or self::dd or self::dt or self::figcaption'
+    public const BLOCKS = 'self::p or self::li or self::td or self::th or self::dd or self::dt or self::figcaption'
         . ' or self::blockquote or self::caption or self::h1 or self::h2 or self::h3 or self::h4 or self::h5 or self::h6';
 
     /** @var string Hosts of videos whose subtitles cannot be read from the course. */
@@ -69,6 +106,11 @@ class course_accessibility {
     protected const VAGUE_NAME = '~^(activit[ée]|activity|document|doc|fichier|file|ressource|resource|lien|link|page|url'
         . '|dossier|folder|test|quiz|devoir|assignment|forum|sans titre|untitled|nouveau|nouvelle|new|vid[ée]o|cours'
         . '|course|module|support|pdf)\s*(n°\s*)?[0-9]*$~iu';
+
+    /** @var string Names of sections that say nothing: the name given by Moodle, a word and a number. */
+    protected const VAGUE_SECTION = '~^(nouvelle section|new section|section|sujet|topic|th[èe]me|theme|partie|part|module'
+        . '|chapitre|chapter|s[ée]quence|sequence|unit[ée]|unit|bloc|block|[ée]tape|step|le[çc]on|lesson|semaine|week)'
+        . '\s*(n°\s*)?[0-9]*$~iu';
 
     /** @var int Size above which a PDF file is not read: its structure is then to confirm. */
     protected const PDF_MAX_SIZE = 31457280;
@@ -81,7 +123,18 @@ class course_accessibility {
      */
     public static function can_use(\context_course $context): bool {
         return self::enabled() && (int) $context->instanceid !== (int) SITEID
-            && has_capability('moodle/course:update', $context);
+            && has_capability('theme/epure:useaccessibilityguide', $context);
+    }
+
+    /**
+     * Whether the current user may confirm the points of the guide of a course: those who use the guide and have
+     * theme/epure:confirmaccessibility (by default, those who change the course).
+     *
+     * @param \context_course $context Context of the course.
+     * @return bool
+     */
+    public static function can_confirm(\context_course $context): bool {
+        return self::can_use($context) && has_capability('theme/epure:confirmaccessibility', $context);
     }
 
     /**
@@ -211,13 +264,15 @@ class course_accessibility {
     }
 
     /**
-     * Forgets what was read of a course, which changed.
+     * Forgets what was read of a course, which changed; its score is computed again a moment later.
      *
      * @param int $courseid Course.
      */
     public static function forget(int $courseid): void {
         if ($courseid > 0) {
             \cache::make('theme_epure', 'courseaccessibility')->delete($courseid);
+            // Its score on the management dashboard is computed again a moment later.
+            accessibility_scores::queue($courseid);
         }
     }
 
@@ -232,11 +287,10 @@ class course_accessibility {
         $modinfo = get_fast_modinfo($course, -1);
         $coursecontext = \context_course::instance($course->id);
 
-        // The course, with what is to confirm for all of it.
+        // The course: its presentation. The colours and the instructions are confirmed where they are, in the texts that
+        // use colours and in the activities that give instructions.
         $parts = ['course' => self::part('course', 0, 0)];
         self::add_html($parts['course'], (string) $course->summary, (int) ($course->summaryformat ?? FORMAT_HTML));
-        $parts['course']['checks'][] = ['key' => 'instructions', 'kind' => 'instructions', 'label' => ''];
-        $parts['course']['checks'][] = ['key' => 'colour', 'kind' => 'colour', 'label' => ''];
 
         // The sections, each followed by its activities.
         $cms = [];
@@ -261,8 +315,10 @@ class course_accessibility {
 
         self::read_texts($parts, $cms);
         self::read_names($parts, $cms);
+        self::read_section_names($parts, $course, $modinfo);
         self::read_files($parts, $cms, $coursecontext, $sectionparts);
         self::read_h5p($parts, $cms);
+        self::read_scorm($parts, $cms);
 
         // Without what was only useful to read.
         foreach ($parts as &$part) {
@@ -308,8 +364,13 @@ class course_accessibility {
         foreach ($found['issues'] as $issue => $count) {
             self::add_issue($part, $issue, $count);
         }
+        // Each point once in a part, however many of its texts call for it.
+        $keys = array_column($part['checks'], 'key');
         foreach ($found['checks'] as $check) {
-            $part['checks'][] = $check;
+            if (!in_array($check['key'], $keys, true)) {
+                $part['checks'][] = $check;
+                $keys[] = $check['key'];
+            }
         }
         // Where the mistakes are, in an activity of several texts (a chapter, a page of a lesson, a question).
         $issues = array_filter($found['issues']);
@@ -343,7 +404,8 @@ class course_accessibility {
     public static function check_html(string $html, ?string $language = null): array {
         global $CFG;
         $found = ['images' => 0, 'imagelinks' => 0, 'links' => 0, 'tables' => 0, 'contrast' => 0, 'headings' => 0,
-            'noheadings' => 0, 'frames' => 0, 'videos' => 0];
+            'noheadings' => 0, 'frames' => 0, 'videos' => 0, 'emptyheadings' => 0, 'moving' => 0, 'tabindex' => 0,
+            'duplicateids' => 0, 'fakelists' => 0, 'urllinks' => 0, 'capitals' => 0];
         $checks = [];
         if (trim($html) === '') {
             return ['issues' => $found, 'checks' => []];
@@ -357,14 +419,11 @@ class course_accessibility {
         $xpath = new \DOMXPath($doc);
         $text = fn(\DOMNode $node): string => trim(preg_replace('/\s+/u', ' ', $node->textContent));
 
-        // A link made only of images without a text alternative: a screen reader says « link », without where it
-        // leads (WCAG 2.4.4, RGAA 6.2). Its images are counted with it, not as images.
-        $imagelink = fn(\DOMElement $link): bool => $xpath->query('.//img', $link)->length && $text($link) === ''
-            && trim($link->getAttribute('aria-label')) === '' && !$xpath->query('.//img[@alt and @alt != ""]', $link)->length;
-        // An image without alt; alt="" marks a decorative one (WCAG H67).
+        // An image without alt; alt="" marks a decorative one (WCAG H67). The images of a link made only of images are
+        // counted with their link (self::link_problem).
         foreach ($xpath->query('//img[not(@alt)]') as $img) {
             $link = $xpath->query('ancestor::a[@href][1]', $img)->item(0);
-            if (!$link || !$imagelink($link)) {
+            if (!$link || self::link_problem($xpath, $link) !== 'imagelinks') {
                 $found['images']++;
             }
         }
@@ -375,21 +434,11 @@ class course_accessibility {
                 $found['tables']++;
             }
         }
-        // A link without text, or whose short text is alone in its block (WCAG 2.4.4, RGAA 6.1).
+        // A link made only of images, or without text, or whose short text is alone in its block.
         foreach ($xpath->query('//a[@href]') as $link) {
-            if ($imagelink($link)) {
-                $found['imagelinks']++;
-                continue;
-            }
-            $label = $link->getAttribute('aria-label') !== '' ? trim($link->getAttribute('aria-label')) : $text($link);
-            $label = preg_replace('/[.…:!]+$/u', '', \core_text::strtolower($label));
-            if ($label === '' && !$xpath->query('.//img[@alt and @alt != ""]', $link)->length) {
-                $found['links']++;
-                continue;
-            }
-            $block = $xpath->query('ancestor::*[' . self::BLOCKS . '][1]', $link)->item(0);
-            if (in_array($label, self::VAGUE_LINKS, true) && (!$block || $text($block) === $text($link))) {
-                $found['links']++;
+            $problem = self::link_problem($xpath, $link);
+            if ($problem !== '') {
+                $found[$problem]++;
             }
             // A video hosted elsewhere, which the media filter shows as a player.
             $href = trim($link->getAttribute('href'));
@@ -399,6 +448,11 @@ class course_accessibility {
         }
         // A text whose colour does not stand out enough from its background (WCAG 1.4.3, RGAA 3.2).
         $found['contrast'] = content_colours::low_contrast($xpath);
+        // A text with colours: whether one carries a meaning that is not also said, only a person can tell (WCAG 1.4.1,
+        // RGAA 3.1). Without colours, nothing to confirm.
+        if (content_colours::uses_colour($xpath)) {
+            $checks[] = ['key' => 'colour', 'kind' => 'colour', 'label' => ''];
+        }
         // A passage in another language than the course, without its language marked (WCAG 3.1.2, RGAA 8.7): guessed,
         // so to confirm.
         $checks = array_merge($checks, content_language::passages($xpath, $language ?? self::$language ?? $CFG->lang));
@@ -412,6 +466,25 @@ class course_accessibility {
             }
             $previous = $level;
         }
+        // A title without text (WCAG 1.3.1, 2.4.6): a screen reader announces a title, and says nothing.
+        foreach ($headings as $heading) {
+            if ($text($heading) === '' && !$xpath->query('.//img[@alt and @alt != ""]', $heading)->length) {
+                $found['emptyheadings']++;
+            }
+        }
+        // A text that scrolls or blinks by itself, without a way to stop it (WCAG 2.2.2, RGAA 13.8).
+        $found['moving'] = $xpath->query('//marquee | //blink')->length;
+        // An order of the key Tab of its own (WCAG 2.4.3, RGAA 12.8): the page is no longer gone through in the order
+        // it is read.
+        $found['tabindex'] = $xpath->query('//*[@tabindex and number(@tabindex) > 0]')->length;
+        // Two elements with the same id (WCAG 4.1.1): a label, a heading of a table or a link to a part of the page may
+        // lead to the wrong one.
+        $ids = array_count_values(array_map(fn($node) => $node->nodeValue, iterator_to_array($xpath->query('//@id'))));
+        $found['duplicateids'] = count(array_filter($ids, fn($count) => $count > 1));
+        // A list written by hand, lines that begin with a dash or a number (WCAG 1.3.1, RGAA 9.3): not said to be a list.
+        $found['fakelists'] = self::fake_lists($xpath);
+        // A text written in capitals: harder to read, the shape of the words lost, and spelt by some screen readers.
+        $found['capitals'] = self::capitals($xpath);
         // A long text without any title (WCAG 1.3.1, RGAA 9.1): its sections cannot be reached one by one.
         $body = $xpath->query('//body')->item(0);
         if (!$headings->length && $body && count(preg_split('/\s+/u', $text($body), -1, PREG_SPLIT_NO_EMPTY)) >= self::LONG_TEXT) {
@@ -438,6 +511,136 @@ class course_accessibility {
             $checks[] = self::media_check('transcript', (string) $source);
         }
         return ['issues' => $found, 'checks' => $checks];
+    }
+
+    /**
+     * The lists written by hand of a text (WCAG 1.3.1, RGAA 9.3): two lines or more, one after the other, that begin with
+     * a dash, a bullet or a number, as paragraphs or as the lines of one paragraph apart by line breaks.
+     *
+     * @param \DOMXPath $xpath Document of the text.
+     * @return int How many.
+     */
+    public static function fake_lists(\DOMXPath $xpath): int {
+        $marked = fn(string $line): bool => (bool) preg_match(self::LIST_MARK, $line);
+        $count = 0;
+        // The lines of one paragraph.
+        foreach ($xpath->query('//p[br]') as $paragraph) {
+            $lines = [''];
+            foreach ($paragraph->childNodes as $child) {
+                if ($child->nodeName === 'br') {
+                    $lines[] = '';
+                } else {
+                    $lines[count($lines) - 1] .= $child->textContent;
+                }
+            }
+            $run = 0;
+            foreach ($lines as $line) {
+                $run = $marked($line) ? $run + 1 : 0;
+                if ($run === 2) {
+                    $count++;
+                }
+            }
+        }
+        // Paragraphs one after the other: counted at the first of two marked.
+        $next = function (\DOMNode $node): ?\DOMNode {
+            do {
+                $node = $node->nextSibling;
+            } while ($node && $node->nodeType === XML_TEXT_NODE && trim($node->textContent) === '');
+            return $node;
+        };
+        $previous = null;
+        foreach ($xpath->query('//p[not(br)]') as $paragraph) {
+            $following = $next($paragraph);
+            if (
+                $marked($paragraph->textContent) && $following && $following->nodeName === 'p'
+                    && $marked($following->textContent) && $previous !== $paragraph
+            ) {
+                $count++;
+            }
+            // The paragraphs of a list already counted.
+            $previous = $marked($paragraph->textContent) ? $following : null;
+        }
+        return $count;
+    }
+
+    /**
+     * The blocks of a text written in capitals, four words or more one after the other: harder to read, the shape of the
+     * words lost, and some screen readers spell them. The acronyms, alone or two by two, are not.
+     *
+     * @param \DOMXPath $xpath Document of the text.
+     * @return int How many blocks.
+     */
+    public static function capitals(\DOMXPath $xpath): int {
+        $blocks = self::BLOCKS . ' or self::div';
+        $count = 0;
+        foreach ($xpath->query('//body//*[' . $blocks . '][not(.//*[' . $blocks . '])]') as $block) {
+            if (self::shouts($block->textContent)) {
+                $count++;
+            }
+        }
+        return $count;
+    }
+
+    /**
+     * Whether a text holds words in capitals, four or more one after the other (words of one letter, numbers and signs
+     * between them do not count).
+     *
+     * @param string $text Text.
+     * @return bool
+     */
+    public static function shouts(string $text): bool {
+        $run = 0;
+        foreach (preg_split('/[\s\x{00A0}]+/u', $text, -1, PREG_SPLIT_NO_EMPTY) as $word) {
+            $letters = preg_replace('/\P{L}+/u', '', $word);
+            if (\core_text::strlen($letters) < 2) {
+                continue;
+            }
+            $upper = $letters === \core_text::strtoupper($letters) && $letters !== \core_text::strtolower($letters);
+            $run = $upper ? $run + 1 : 0;
+            if ($run >= self::CAPITAL_WORDS) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * What is wrong with a link: « imagelinks » for a link made only of images without a text alternative (a screen
+     * reader says « link », without where it leads; WCAG 2.4.4, RGAA 6.2), « links » for a link without text, or whose
+     * short text is alone in its block (« click here »; WCAG 2.4.4, RGAA 6.1), « urllinks » for a long address as its
+     * text, empty otherwise.
+     *
+     * @param \DOMXPath $xpath Document of the text.
+     * @param \DOMElement $link Link.
+     * @return string
+     */
+    public static function link_problem(\DOMXPath $xpath, \DOMElement $link): string {
+        $text = fn(\DOMNode $node): string => trim(preg_replace('/\s+/u', ' ', $node->textContent));
+        $described = $xpath->query('.//img[@alt and @alt != ""]', $link)->length;
+        if (
+            $xpath->query('.//img', $link)->length && $text($link) === '' && trim($link->getAttribute('aria-label')) === ''
+                && !$described
+        ) {
+            return 'imagelinks';
+        }
+        $label = $link->getAttribute('aria-label') !== '' ? trim($link->getAttribute('aria-label')) : $text($link);
+        $label = preg_replace('/[.…:!]+$/u', '', \core_text::strtolower($label));
+        if ($label === '' && !$described) {
+            return 'links';
+        }
+        $block = $xpath->query('ancestor::*[' . self::BLOCKS . '][1]', $link)->item(0);
+        if (in_array($label, self::VAGUE_LINKS, true) && (!$block || $text($block) === $text($link))) {
+            return 'links';
+        }
+        // A long address as the text of its link: right, but long to hear, sign by sign.
+        $shown = $text($link);
+        if (
+            trim($link->getAttribute('aria-label')) === '' && \core_text::strlen($shown) > self::URL_TEXT
+                && preg_match('~^(https?://|www\.)\S+$~i', $shown)
+        ) {
+            return 'urllinks';
+        }
+        return '';
     }
 
     /**
@@ -553,6 +756,18 @@ class course_accessibility {
                         }
                         break;
                 }
+                // The instructions of an activity where the learners act (hand in, answer, take part): whether they say
+                // what to do, how and by when, only a person can tell. Asked where the activity gives some. An
+                // assignment or a workshop without any (description, instructions of the activity or for the
+                // submissions, files given with them) does not say what to hand in: a mistake.
+                $field = self::INSTRUCTIONS_FIELDS[$modname] ?? null;
+                $given = (string) ($record->intro ?? '') . ' ' . ($field ? (string) ($record->$field ?? '') : '');
+                $instructions = trim(html_to_text($given, 0, false));
+                if ($field && $instructions === '' && !self::instruction_files($cm)) {
+                    self::add_issue($part, 'noinstructions');
+                } else if (in_array($modname, self::INSTRUCTED, true) && ($instructions !== '' || $field)) {
+                    $part['checks'][] = ['key' => 'instructions', 'kind' => 'instructions', 'label' => ''];
+                }
                 unset($part);
             }
         }
@@ -602,6 +817,51 @@ class course_accessibility {
             if ($name !== '' && count($ids) > 1) {
                 foreach ($ids as $id) {
                     self::add_issue($parts['cm_' . $id], 'duplicate');
+                }
+            }
+        }
+    }
+
+    /**
+     * Reads the names of the sections, titles of the course page, of its index and of the progress (WCAG 2.4.6, RGAA
+     * 9.1): a section without a name of its own (« New section », « Topic 2 »), whose name says nothing (« Part 3 »),
+     * or that another section shares. Not the first section, nor an empty section, nor the sections of the weekly formats
+     * named by their dates, nor the subsections (activities, whose names are read with theirs).
+     *
+     * @param array $parts Parts.
+     * @param \stdClass $course Course.
+     * @param \course_modinfo $modinfo Activities and sections.
+     */
+    protected static function read_section_names(array &$parts, \stdClass $course, \course_modinfo $modinfo): void {
+        $dates = in_array($course->format, ['weeks'], true);
+        $names = [];
+        foreach ($modinfo->get_section_info_all() as $section) {
+            if ((int) $section->section === 0 || !empty($section->component) || !isset($parts['section_' . $section->id])) {
+                continue;
+            }
+            // An empty section, which holds neither an activity nor a presentation, says nothing to read.
+            if (empty($modinfo->sections[$section->section]) && trim(strip_tags((string) $section->summary)) === '') {
+                continue;
+            }
+            $raw = trim((string) $section->name);
+            if ($raw === '') {
+                if (!$dates) {
+                    self::add_issue($parts['section_' . $section->id], 'sectionname');
+                }
+                continue;
+            }
+            $name = trim(preg_replace('/[\s\p{P}]+/u', ' ', \core_text::strtolower(strip_tags($raw))));
+            if (preg_match(self::VAGUE_SECTION, $name)) {
+                self::add_issue($parts['section_' . $section->id], 'sectionname');
+            }
+            $names[$name][] = 'section_' . $section->id;
+        }
+        foreach ($names as $name => $keys) {
+            if ($name !== '' && count($keys) > 1) {
+                foreach ($keys as $key) {
+                    if (empty($parts[$key]['issues']['sectionname'])) {
+                        self::add_issue($parts[$key], 'sectionname');
+                    }
                 }
             }
         }
@@ -804,66 +1064,188 @@ class course_accessibility {
     }
 
     /**
-     * Reads the H5P contents: the images without a text alternative, the videos whose subtitles are to confirm.
+     * Reads the H5P contents of the activities H5P of Moodle and of the plugin H5P (mod_hvp), as the SCORM packages:
+     * from their package when Moodle has not deployed it yet (shown once), else from what Moodle deployed.
      *
      * @param array $parts Parts.
      * @param \cm_info[] $cms Activities.
      */
     protected static function read_h5p(array &$parts, array $cms): void {
         global $DB;
-        $contexts = [];
+        $dbman = $DB->get_manager();
+        $fs = get_file_storage();
         foreach ($cms as $cm) {
-            if ($cm->modname === 'h5pactivity') {
-                $contexts[(int) $cm->context->id] = 'cm_' . $cm->id;
+            $key = 'cm_' . $cm->id;
+            if (!isset($parts[$key]) || !in_array($cm->modname, ['h5pactivity', 'hvp'], true)) {
+                continue;
             }
-        }
-        if (!$contexts || !$DB->get_manager()->table_exists('h5p')) {
-            return;
-        }
-        [$insql, $params] = $DB->get_in_or_equal(array_keys($contexts), SQL_PARAMS_NAMED);
-        // The content is read once shown (deployed) the first time.
-        $records = $DB->get_records_sql(
-            "SELECT h.id, f.contextid, h.jsoncontent
-               FROM {h5p} h
-               JOIN {files} f ON f.pathnamehash = h.pathnamehash
-              WHERE f.contextid $insql AND f.component = 'mod_h5pactivity' AND f.filearea = 'package'",
-            $params
-        );
-        foreach ($records as $record) {
-            $key = $contexts[(int) $record->contextid];
-            $content = json_decode((string) $record->jsoncontent, true);
+            $content = null;
+            $library = '';
+            try {
+                if ($cm->modname === 'h5pactivity') {
+                    $files = $fs->get_area_files($cm->context->id, 'mod_h5pactivity', 'package', 0, 'id', false);
+                    $file = reset($files);
+                    if (!$file) {
+                        continue;
+                    }
+                    $record = $dbman->table_exists('h5p') ? $DB->get_record_sql(
+                        "SELECT h.jsoncontent, l.machinename
+                           FROM {h5p} h
+                      LEFT JOIN {h5p_libraries} l ON l.id = h.mainlibraryid
+                          WHERE h.pathnamehash = ?",
+                        [$file->get_pathnamehash()],
+                        IGNORE_MULTIPLE
+                    ) : null;
+                    [$content, $library] = $record ? [json_decode((string) $record->jsoncontent, true),
+                        (string) $record->machinename] : self::h5p_package($file);
+                } else if ($dbman->table_exists('hvp')) {
+                    $record = $DB->get_record_sql(
+                        "SELECT h.json_content, l.machine_name
+                           FROM {hvp} h
+                      LEFT JOIN {hvp_libraries} l ON l.id = h.main_library_id
+                          WHERE h.id = ?",
+                        [$cm->instance]
+                    );
+                    if ($record) {
+                        [$content, $library] = [json_decode((string) $record->json_content, true), (string) $record->machine_name];
+                    }
+                }
+            } catch (\dml_exception $e) {
+                // A version of the plugin H5P whose tables differ: nothing read.
+                $content = null;
+            }
             if (is_array($content)) {
-                self::read_h5p_content($parts[$key], $content);
+                self::read_h5p_content($parts[$key], $content, $library, (string) $cm->name);
             }
         }
     }
 
     /**
-     * Reads the parameters of an H5P content, at all depths.
+     * The parameters and the main type of an H5P package, read in its file (content/content.json, h5p.json).
+     *
+     * @param \stored_file $file Package.
+     * @return array Parameters (or null), machine name of the main library.
+     */
+    protected static function h5p_package(\stored_file $file): array {
+        if ($file->get_filesize() > self::PDF_MAX_SIZE || !class_exists('ZipArchive')) {
+            return [null, ''];
+        }
+        $path = $file->copy_content_to_temp('theme_epure', 'h5p_');
+        $content = null;
+        $library = '';
+        $zip = new \ZipArchive();
+        if ($path && $zip->open($path) === true) {
+            $content = json_decode((string) $zip->getFromName('content/content.json'), true);
+            $main = json_decode((string) $zip->getFromName('h5p.json'), true);
+            $library = (string) ($main['mainLibrary'] ?? '');
+            $zip->close();
+        }
+        if ($path) {
+            @unlink($path);
+        }
+        return [is_array($content) ? $content : null, $library];
+    }
+
+    /**
+     * Reads the packages of the activities SCORM and IMS content package ({@see scorm_check}): the mistakes found in
+     * them, and the point to confirm named after their authoring tool, with the advice that goes with it (same key as
+     * before: a point already confirmed stays so).
+     *
+     * @param array $parts Parts.
+     * @param \cm_info[] $cms Activities.
+     */
+    protected static function read_scorm(array &$parts, array $cms): void {
+        foreach ($cms as $cm) {
+            if (!in_array($cm->modname, ['scorm', 'imscp'], true) || !isset($parts['cm_' . $cm->id])) {
+                continue;
+            }
+            $files = scorm_check::files($cm->context, 'mod_' . $cm->modname);
+            if (!$files) {
+                continue;
+            }
+            $package = scorm_check::read($files);
+            $part = &$parts['cm_' . $cm->id];
+            foreach ($package['issues'] as $issue => $count) {
+                self::add_issue($part, $issue, $count);
+            }
+            foreach ($package['checks'] as $check) {
+                $part['checks'][] = $check;
+            }
+            if ($package['tool'] !== 'unknown') {
+                $part['checks'][] = ['key' => 'external', 'kind' => 'scorm_' . $package['tool'], 'label' => (string) $cm->name];
+            }
+            unset($part);
+        }
+    }
+
+    /** @var string[] Types of H5P contents that some learners cannot use, by their nature: to find a place on an image
+     * with the pointer, to speak, a timeline drawn by a library that is not accessible. Their machine names. */
+    public const H5P_HARD = ['H5P.ImageHotspotQuestion', 'H5P.ImageMultipleHotspotQuestion', 'H5P.SpeakTheWords',
+        'H5P.SpeakTheWordsSet', 'H5P.Timeline'];
+
+    /** @var string[] The videos of H5P hosted with the content, whose subtitles Épure can read. */
+    protected const H5P_VIDEOS = ['video/mp4', 'video/webm', 'video/ogg'];
+
+    /**
+     * Reads the parameters of an H5P content, at all depths: the images without a text alternative (but the decorative
+     * ones); the videos given with the content without subtitles (a mistake), those hosted elsewhere (to confirm); the
+     * sounds, whose transcript is to confirm; its texts, read as the texts of the course (vague links, tables, texts
+     * that move, colours, long addresses); a type of content that some learners cannot use, to confirm.
      *
      * @param array $part Part of the activity.
      * @param array $content Parameters.
+     * @param string $library Machine name of its main type (H5P.InteractiveVideo…), empty when unknown.
+     * @param string $name Name of the activity.
      */
-    public static function read_h5p_content(array &$part, array $content): void {
-        $walk = function (array $node) use (&$walk, &$part): void {
+    public static function read_h5p_content(array &$part, array $content, string $library = '', string $name = ''): void {
+        $html = '';
+        $walk = function (array $node) use (&$walk, &$part, &$html): void {
             $mime = (string) ($node['file']['mime'] ?? '');
             if (str_starts_with($mime, 'image/') && trim((string) ($node['alt'] ?? '')) === '' && empty($node['decorative'])) {
                 self::add_issue($part, 'h5pimages');
             }
-            foreach ($node['files'] ?? [] as $file) {
-                if (is_array($file) && str_starts_with((string) ($file['mime'] ?? ''), 'video/')) {
-                    $path = (string) ($file['path'] ?? '');
-                    $part['checks'][] = self::media_check('captions', $path) + ['h5p' => true];
+            $media = array_filter(array_merge((array) ($node['files'] ?? []), (array) ($node['sources'] ?? [])), 'is_array');
+            foreach ($media as $file) {
+                $mime = (string) ($file['mime'] ?? '');
+                $path = (string) ($file['path'] ?? '');
+                if (str_starts_with($mime, 'video/')) {
+                    $tracks = array_filter((array) ($node['textTracks']['videoTrack'] ?? []), fn($track) => is_array($track)
+                        && !empty($track['track']['path']));
+                    if ($tracks) {
+                        break;
+                    }
+                    if (in_array($mime, self::H5P_VIDEOS, true) && !preg_match('~^https?://~i', $path)) {
+                        self::add_issue($part, 'h5pvideos');
+                    } else {
+                        $part['checks'][] = self::media_check('captions', $path) + ['h5p' => true];
+                    }
+                    break;
+                }
+                if (str_starts_with($mime, 'audio/')) {
+                    $part['checks'][] = self::media_check('transcript', $path);
                     break;
                 }
             }
             foreach ($node as $value) {
                 if (is_array($value)) {
                     $walk($value);
+                } else if (is_string($value) && $value !== strip_tags($value)) {
+                    $html .= $value . "\n";
                 }
             }
         };
         $walk($content);
+        if ($html !== '') {
+            $found = self::check_html($html)['issues'];
+            $count = 0;
+            foreach (['links', 'tables', 'moving', 'contrast', 'urllinks'] as $issue) {
+                $count += (int) ($found[$issue] ?? 0);
+            }
+            self::add_issue($part, 'h5ptexts', $count);
+        }
+        if (in_array($library, self::H5P_HARD, true)) {
+            $part['checks'][] = ['key' => 'h5ptype', 'kind' => 'h5p_hard', 'label' => $name];
+        }
     }
 
     /**
@@ -900,7 +1282,9 @@ class course_accessibility {
      * @return array issues, toconfirm, done, total, cms (by id: issues, toconfirm).
      */
     public static function figures(array $parts, array $confirmations): array {
-        $figures = ['issues' => 0, 'toconfirm' => 0, 'done' => 0, 'total' => 0, 'cms' => []];
+        $figures = ['issues' => 0, 'toconfirm' => 0, 'done' => 0, 'total' => 0, 'cms' => [],
+            'levels' => array_fill_keys(array_keys(self::WEIGHTS), 0), 'score' => 100];
+        $scores = [];
         foreach ($parts as $part) {
             $issues = array_sum($part['issues']);
             $toconfirm = 0;
@@ -917,11 +1301,59 @@ class course_accessibility {
             $figures['toconfirm'] += $toconfirm;
             $figures['total']++;
             $figures['done'] += ($issues + $toconfirm) ? 0 : 1;
+            foreach (array_filter($part['issues']) as $issue => $count) {
+                $figures['levels'][self::severity($issue)] += $count;
+            }
+            $scores[] = self::score($part);
             if ($part['type'] === 'cm') {
-                $figures['cms'][(int) $part['id']] = ['issues' => $issues, 'toconfirm' => $toconfirm];
+                $figures['cms'][(int) $part['id']] = ['issues' => $issues, 'toconfirm' => $toconfirm,
+                    'level' => self::level($part)];
             }
         }
+        // The score of the course: the average of its parts, as each learner meets them one by one. Rounded down: 100 %
+        // only when no part has a mistake left (44 parts at 100 and one at 85 make 99, not 100).
+        $figures['score'] = $scores ? intdiv(array_sum($scores), count($scores)) : 100;
         return $figures;
+    }
+
+    /**
+     * The severity of a mistake.
+     *
+     * @param string $issue Mistake, of self::ISSUES.
+     * @return string blocking, serious or minor.
+     */
+    public static function severity(string $issue): string {
+        return self::SEVERITIES[$issue] ?? 'serious';
+    }
+
+    /**
+     * The worst severity of the mistakes of a part.
+     *
+     * @param array $part Part.
+     * @return string blocking, serious, minor, or empty without mistakes.
+     */
+    public static function level(array $part): string {
+        $levels = array_map([self::class, 'severity'], array_keys(array_filter($part['issues'])));
+        foreach (array_keys(self::WEIGHTS) as $level) {
+            if (in_array($level, $levels, true)) {
+                return $level;
+            }
+        }
+        return '';
+    }
+
+    /**
+     * The score of a part, out of 100: each kind of mistake takes off the weight of its severity, once.
+     *
+     * @param array $part Part.
+     * @return int
+     */
+    public static function score(array $part): int {
+        $score = 100;
+        foreach (array_keys(array_filter($part['issues'])) as $issue) {
+            $score -= self::WEIGHTS[self::severity($issue)];
+        }
+        return max(0, $score);
     }
 
     /**
@@ -962,6 +1394,7 @@ class course_accessibility {
      */
     public static function export(\stdClass $course, \renderer_base $output): array {
         global $DB;
+        $canconfirm = self::can_confirm(\context_course::instance($course->id));
         $parts = self::analyse($course);
         $confirmations = self::confirmations((int) $course->id);
         $figures = self::figures($parts, $confirmations);
@@ -1005,7 +1438,7 @@ class course_accessibility {
                     $name = format_string($course->fullname, true, ['context' => $context]);
                     $edit = new \moodle_url('/course/edit.php', ['id' => $course->id]);
                 }
-                $sections[$current]['parts'][] = self::with_images(self::export_part(
+                $exported = self::with_fixes(self::with_images(self::export_part(
                     $part,
                     $name,
                     '',
@@ -1014,7 +1447,10 @@ class course_accessibility {
                     $confirmations,
                     $users,
                     $output
-                ), $part, $course);
+                ), $part, $course), $part, $course);
+                $sections[$current]['parts'][] = isset($section) && $part['type'] === 'section'
+                    ? self::with_section_rename($exported, $part, $section, $sections[$current]['name'], $course)
+                    : $exported + ['hasrename' => false];
                 continue;
             }
             $cm = $modinfo->get_cm($part['id']);
@@ -1023,7 +1459,7 @@ class course_accessibility {
             if (isset($content[$cm->modname])) {
                 $links[] = new \moodle_url($content[$cm->modname], [$cm->modname === 'quiz' ? 'cmid' : 'id' => $cm->id]);
             }
-            $sections[$current]['parts'][] = self::with_rename(self::with_images(self::export_part(
+            $exported = self::export_part(
                 $part,
                 $cm->get_formatted_name(),
                 $cm->get_icon_url()->out(false),
@@ -1033,14 +1469,38 @@ class course_accessibility {
                 $users,
                 $output,
                 $cm
-            ), $part, $course), $part, $cm, $sections[$current]['name']);
+            );
+            $exported = self::with_fixes(self::with_images($exported, $part, $course), $part, $course);
+            $exported = self::with_rename($exported, $part, $cm, $sections[$current]['name']);
+            $sections[$current]['parts'][] = self::with_instructions($exported, $part, $cm);
         }
         $sections = array_values(array_filter($sections, fn($section) => $section['parts']));
         $hasimages = false;
+        // To fix first: the parts with a mistake that blocks some learners, those corrected on this page before those
+        // to change elsewhere.
+        $first = [];
         foreach ($sections as $section) {
             foreach ($section['parts'] as $exported) {
-                $hasimages = $hasimages || $exported['hasaltimages'] || !empty($exported['hasrename']);
+                $here = $exported['hasaltimages'] || $exported['hasfixes'] || !empty($exported['hasrename'])
+                    || !empty($exported['haswrite']);
+                $hasimages = $hasimages || $here;
+                if ($exported['level'] === 'blocking') {
+                    $first[] = ['name' => $exported['name'], 'section' => $section['name'], 'url' => '#' . $exported['id'],
+                        'here' => $here];
+                }
             }
+        }
+        usort($first, fn($a, $b) => $b['here'] <=> $a['here']);
+        // The filter of the page: all the parts, those with a mistake of a severity, or with points to confirm.
+        $filters = [];
+        foreach (['', 'blocking', 'serious', 'minor', 'toconfirm'] as $value) {
+            $filters[] = ['value' => $value, 'checked' => $value === '',
+                'label' => get_string('courseaccessibility_filter_' . ($value ?: 'all'), 'theme_epure')];
+        }
+        $levels = [];
+        foreach ($figures['levels'] as $level => $count) {
+            $levels[] = ['level' => $level, 'count' => $count,
+                'text' => get_string('courseaccessibility_levelcount_' . $level, 'theme_epure', $count)];
         }
 
         return [
@@ -1063,10 +1523,23 @@ class course_accessibility {
             'done' => get_string('courseaccessibility_done', 'theme_epure', (object) ['done' => $figures['done'],
                 'total' => $figures['total']]),
             'percent' => $figures['total'] ? (int) round(100 * $figures['done'] / $figures['total']) : 100,
+            'score' => $figures['score'],
+            'scoretext' => get_string('courseaccessibility_score', 'theme_epure', $figures['score']),
+            'levels' => $levels,
+            'first' => array_slice($first, 0, 10),
+            'hasfirst' => (bool) $first,
+            'morefirst' => count($first) > 10,
+            'hasfilter' => (bool) $sections,
+            'filters' => $filters,
+            'filtershown' => get_string('courseaccessibility_filter_shown', 'theme_epure', '{$a}'),
             'hastoconfirm' => $figures['toconfirm'] > 0 || array_filter($confirmations),
             'sections' => $sections,
-            // The button to save: points to confirm, images to describe or activities to rename here.
-            'hasform' => $figures['toconfirm'] > 0 || array_filter($confirmations) || $hasimages,
+            // The button to save: points to confirm, images, frames, links or tables to correct, activities to rename here.
+            'hasform' => ($canconfirm && ($figures['toconfirm'] > 0 || array_filter($confirmations))) || $hasimages,
+            // Who may not confirm sees the points to confirm, and who confirmed them, without the boxes.
+            'canconfirm' => $canconfirm,
+            // The button says « Save changes » when the page corrects something, « Save the confirmations » else.
+            'savelabel' => get_string('courseaccessibility_save' . ($hasimages ? '' : 'confirmations'), 'theme_epure'),
         ];
     }
 
@@ -1101,7 +1574,10 @@ class course_accessibility {
                     'part' => $part['name'],
                     'type' => $part['type'],
                     'state' => $part['state']['text'],
-                    'tofix' => implode("\n", array_column($part['issues'], 'text')),
+                    'tofix' => implode("\n", array_map(
+                        fn($issue) => '[' . $issue['levellabel'] . '] ' . $issue['text'],
+                        $part['issues']
+                    )),
                     'places' => implode("\n", $places),
                     'toconfirm' => implode("\n", $toconfirm),
                     'confirmed' => implode("\n", $confirmed),
@@ -1110,7 +1586,11 @@ class course_accessibility {
         }
         $filename = clean_filename(get_string('courseaccessibility', 'theme_epure') . ' ' . $course->shortname . ' '
             . userdate(time(), '%Y-%m-%d', 99, false));
-        \core\dataformat::download_data($filename, $dataformat, $columns, new \ArrayIterator($rows));
+        // In the formats of HTML (PDF, HTML table), each point on a line of its own: their line breaks would be lost.
+        $lines = function (array $row, bool $html): array {
+            return $html ? array_map(fn(string $cell): string => nl2br(s($cell), false), $row) : $row;
+        };
+        \core\dataformat::download_data($filename, $dataformat, $columns, new \ArrayIterator($rows), $lines);
     }
 
     /**
@@ -1139,6 +1619,84 @@ class course_accessibility {
     }
 
     /**
+     * The frames without a title, the links made only of images, the tables without a header, the links that do not say
+     * where they lead, the titles whose levels skip one and the colours too little contrasted of a part, to correct here
+     * (content_fix), saved with the button at the bottom of the page.
+     *
+     * @param array $data Context of the part.
+     * @param array $part Part.
+     * @param \stdClass $course Course.
+     * @return array
+     */
+    protected static function with_fixes(array $data, array $part, \stdClass $course): array {
+        $kinds = array_filter(content_fix::KINDS, fn($kind) => !empty($part['issues'][$kind]));
+        $items = $kinds ? content_fix::items($part, $course) : array_fill_keys(content_fix::KINDS, []);
+        $fixes = ['hasfixes' => false, 'altmax' => content_fix::MAX_LENGTH];
+        foreach (content_fix::KINDS as $kind) {
+            $list = [];
+            foreach (in_array($kind, $kinds, true) ? $items[$kind] : [] as $i => $item) {
+                $label = self::fix_label($kind, $item);
+                $list[] = [
+                    'id' => $data['id'] . '-' . $kind . '-' . $i,
+                    'key' => $item['key'],
+                    'image' => $item['image'],
+                    'label' => $label . ($item['place'] !== '' ? ' (' . $item['place'] . ')' : ''),
+                ];
+            }
+            // Prefixed: the part has its own « links » (to change it).
+            $fixes['fix' . $kind] = $list;
+            $fixes['hasfix' . $kind] = (bool) $list;
+            $fixes['hasfixes'] = $fixes['hasfixes'] || $list;
+        }
+        return $data + $fixes;
+    }
+
+    /**
+     * The label of the field of what the guide corrects: what tells it, as its kind tells it.
+     *
+     * @param string $kind Kind (content_fix::KINDS).
+     * @param array $item What to correct (content_fix::items).
+     * @return string
+     */
+    protected static function fix_label(string $kind, array $item): string {
+        $string = 'courseaccessibility_fix_' . $kind . '_label';
+        switch ($kind) {
+            case 'tables':
+                return get_string($string, 'theme_epure', $item['src']);
+            case 'links':
+                $a = (object) ['address' => self::address($item['src']), 'text' => $item['text']];
+                return get_string($string . ($item['text'] === '' ? '_empty' : ''), 'theme_epure', $a);
+            case 'headings':
+                $a = (object) ['from' => implode(', ', $item['levels']), 'to' => implode(', ', $item['ordered'])];
+                return get_string($string, 'theme_epure', $a);
+            case 'contrast':
+                $a = (object) ['text' => $item['text'], 'fg' => $item['fg'], 'bg' => $item['bg']];
+                return get_string($string, 'theme_epure', $a);
+            case 'emptyheadings':
+            case 'moving':
+            case 'tabindex':
+            case 'fakelists':
+                return get_string($string, 'theme_epure', $item['count']);
+            default:
+                return get_string($string, 'theme_epure', self::address($item['src']));
+        }
+    }
+
+    /**
+     * An address, short enough to be read in a label: a file of the course by its name, the rest without its scheme.
+     *
+     * @param string $src Address.
+     * @return string
+     */
+    protected static function address(string $src): string {
+        if (str_starts_with($src, '@@PLUGINFILE@@/')) {
+            return rawurldecode(basename($src));
+        }
+        $src = preg_replace('~^(https?:)?//(www\.)?~i', '', trim($src));
+        return \core_text::strlen($src) > 60 ? \core_text::substr($src, 0, 57) . '…' : $src;
+    }
+
+    /**
      * An activity whose name says nothing, or that another activity shares: its name in a field, to change here, saved
      * with the button at the bottom of the page, for those who may change the activity.
      *
@@ -1157,12 +1715,160 @@ class course_accessibility {
         }
         return $data + ['hasrename' => true, 'rename' => [
             'id' => $data['id'] . '-rename',
+            'field' => 'rename',
+            'required' => true,
+            'help' => get_string('courseaccessibility_rename_help', 'theme_epure'),
             'cmid' => $cm->id,
             'value' => $cm->name,
             // Escaped once, by the template.
             'label' => html_entity_decode(strip_tags(get_string('courseaccessibility_rename', 'theme_epure', (object) [
                 'name' => $data['name'], 'section' => $section])), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         ]];
+    }
+
+    /**
+     * A section whose name says nothing, or that another section shares: its name in a field, to change here, saved with
+     * the button at the bottom of the page, for those who may change the course.
+     *
+     * @param array $data Context of the part.
+     * @param array $part Part.
+     * @param \section_info $section Section.
+     * @param string $name Its name as the course shows it.
+     * @param \stdClass $course Course.
+     * @return array
+     */
+    protected static function with_section_rename(
+        array $data,
+        array $part,
+        \section_info $section,
+        string $name,
+        \stdClass $course
+    ): array {
+        $context = \context_course::instance($course->id);
+        if (empty($part['issues']['sectionname']) || !has_capability('moodle/course:update', $context)) {
+            return $data + ['hasrename' => false];
+        }
+        return $data + ['hasrename' => true, 'rename' => [
+            'id' => $data['id'] . '-rename',
+            'field' => 'sectionrename',
+            'cmid' => $section->id,
+            'value' => (string) $section->name,
+            // Not required: a section without a name of its own keeps it while the rest of the guide is saved.
+            'required' => false,
+            'placeholder' => $name,
+            'label' => html_entity_decode(
+                strip_tags(get_string('courseaccessibility_sectionrename', 'theme_epure', $name)),
+                ENT_QUOTES | ENT_HTML5,
+                'UTF-8'
+            ),
+            'help' => get_string('courseaccessibility_sectionrename_help', 'theme_epure'),
+        ]];
+    }
+
+    /**
+     * Renames the sections whose name was changed in the guide, as the course page renames them.
+     *
+     * @param \stdClass $course Course.
+     * @param array $names New names, by id of section.
+     * @return int Sections renamed.
+     */
+    public static function rename_sections(\stdClass $course, array $names): int {
+        global $CFG;
+        require_once($CFG->dirroot . '/course/lib.php');
+        if (!$names || !has_capability('moodle/course:update', \context_course::instance($course->id))) {
+            return 0;
+        }
+        $modinfo = get_fast_modinfo($course);
+        $done = 0;
+        foreach ($names as $sectionid => $name) {
+            $section = $modinfo->get_section_info_by_id((int) $sectionid);
+            $name = trim(\core_text::substr(clean_param((string) $name, PARAM_TEXT), 0, 255));
+            if (!$section || $name === '' || $name === (string) $section->name) {
+                continue;
+            }
+            course_update_section($course, $section, ['name' => $name]);
+            $done++;
+        }
+        if ($done) {
+            self::forget((int) $course->id);
+        }
+        return $done;
+    }
+
+    /**
+     * Whether files are given with the instructions of an activity (the files of the instructions of an assignment).
+     *
+     * @param \cm_info $cm Activity.
+     * @return bool
+     */
+    protected static function instruction_files(\cm_info $cm): bool {
+        if ($cm->modname !== 'assign') {
+            return false;
+        }
+        return !get_file_storage()->is_area_empty($cm->context->id, 'mod_assign', 'introattachment', 0, false);
+    }
+
+    /**
+     * An assignment or a workshop without instructions: a field to write them here, saved with the button at the
+     * bottom of the page into the instructions of the activity (of the assignment) or for the submissions (of the
+     * workshop), for those who may change the activity.
+     *
+     * @param array $data Context of the part.
+     * @param array $part Part.
+     * @param \cm_info $cm Activity.
+     * @return array
+     */
+    protected static function with_instructions(array $data, array $part, \cm_info $cm): array {
+        if (empty($part['issues']['noinstructions']) || !has_capability('moodle/course:manageactivities', $cm->context)) {
+            return $data + ['haswrite' => false];
+        }
+        $label = get_string('courseaccessibility_write_' . $cm->modname, 'theme_epure', $data['name']);
+        return $data + ['haswrite' => true, 'write' => [
+            'id' => $data['id'] . '-instructions',
+            'cmid' => $cm->id,
+            // Escaped once, by the template.
+            'label' => html_entity_decode(strip_tags($label), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+        ]];
+    }
+
+    /**
+     * Writes the instructions written in the guide into the activities that had none: each paragraph (lines apart by
+     * an empty line) a paragraph, each line kept. Never over instructions written meanwhile.
+     *
+     * @param \stdClass $course Course.
+     * @param array $texts Instructions, by id of activity, as plain text.
+     * @return int Activities given instructions.
+     */
+    public static function write_instructions(\stdClass $course, array $texts): int {
+        global $DB;
+        $modinfo = get_fast_modinfo($course);
+        $done = 0;
+        foreach ($texts as $cmid => $text) {
+            $cm = $modinfo->get_cms()[(int) $cmid] ?? null;
+            $text = trim(str_replace("\r", '', clean_param((string) $text, PARAM_TEXT)));
+            $field = $cm ? (self::INSTRUCTIONS_FIELDS[$cm->modname] ?? null) : null;
+            if (!$field || $text === '' || !has_capability('moodle/course:manageactivities', $cm->context)) {
+                continue;
+            }
+            $record = $DB->get_record($cm->modname, ['id' => $cm->instance], 'id, intro, ' . $field);
+            if (!$record || trim(html_to_text($record->intro . ' ' . $record->$field, 0, false)) !== '') {
+                continue;
+            }
+            $paragraphs = array_filter(array_map('trim', preg_split('/\n\s*\n/', $text)));
+            $html = implode('', array_map(
+                fn($paragraph) => '<p>' . implode('<br>', array_map('s', array_map('trim', explode("\n", $paragraph)))) . '</p>',
+                $paragraphs
+            ));
+            $DB->update_record($cm->modname, ['id' => $record->id, $field => $html, $field . 'format' => FORMAT_HTML,
+                'timemodified' => time()]);
+            \core\event\course_module_updated::create_from_cm($cm)->trigger();
+            $done++;
+        }
+        if ($done) {
+            rebuild_course_cache((int) $course->id, true);
+            self::forget((int) $course->id);
+        }
+        return $done;
     }
 
     /**
@@ -1225,7 +1931,9 @@ class course_accessibility {
                 $text = get_string('courseaccessibility_issue_' . $issue, 'theme_epure', $part['issues'][$issue]);
                 // The first sentence says what is wrong, the rest how to fix it: the cause stands out.
                 $sentences = preg_split('/(?<=[^.]\.)\s+/u', $text, 2);
-                $issues[] = ['text' => $text, 'cause' => $sentences[0], 'advice' => $sentences[1] ?? ''];
+                $level = self::severity($issue);
+                $issues[] = ['text' => $text, 'cause' => $sentences[0], 'advice' => $sentences[1] ?? '', 'level' => $level,
+                    'levellabel' => get_string('courseaccessibility_level_' . $level, 'theme_epure')];
             }
         }
         // Where they are, in an activity of several texts: each chapter, page or question with its mistakes, and a link
@@ -1303,6 +2011,12 @@ class course_accessibility {
         }
         return [
             'id' => $part['type'] === 'cm' ? 'epure-a11y-cm-' . $part['id'] : 'epure-a11y-' . $part['type'] . '-' . $part['id'],
+            // For the filter of the page: the severities of its mistakes, and whether points are to confirm.
+            'levels' => implode(' ', array_merge(
+                array_unique(array_map([self::class, 'severity'], array_keys(array_filter($part['issues'])))),
+                $toconfirm ? ['toconfirm'] : []
+            )),
+            'level' => self::level($part),
             'name' => $name,
             'icon' => $icon,
             'type' => $type,
@@ -1369,13 +2083,19 @@ class course_accessibility {
             if ($count) {
                 $cms[] = [
                     'cmid' => $cmid,
+                    // The worst severity of its mistakes, its colour; points to confirm only, none.
+                    'level' => $cm['level'],
                     'text' => get_string('courseaccessibility_points' . ($count > 1 ? 'n' : '1'), 'theme_epure', $count),
                     'url' => self::url((int) $course->id, $cmid)->out(false),
                 ];
             }
         }
         return [
-            'text' => self::summary_text($figures),
+            // What is left, with the score of the course, as on the guide.
+            'text' => get_string('courseaccessibility_editbar_score', 'theme_epure', (object) [
+                'text' => self::summary_text($figures),
+                'score' => $figures['score'],
+            ]),
             'clean' => !$figures['issues'] && !$figures['toconfirm'],
             'url' => self::url((int) $course->id)->out(false),
             'cms' => $cms,

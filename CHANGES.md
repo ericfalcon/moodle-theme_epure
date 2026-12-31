@@ -1,5 +1,540 @@
 # Changes
 
+## 1.59.13 — « Colours », the reading guide and yellow on black everywhere in the Moodle app
+
+- The choice of the colours of « Aa » (as the site, light, dark, as my device, yellow on black, cream) was called « Display », which did not tell that yellow on black was there: it is called « Colours », in the panel of the site and in the page « Display preferences » of the Moodle app.
+- The reading guide of « Aa » (the ruler or the mask) was missing from the page « Display preferences » of the Moodle app: it is there, and works as on a touch screen of the site, at a third of the screen, going to the line touched or to the field reached with a keyboard.
+- Yellow on black in the Moodle app: the category of a course on the dashboard was written in yellow on a pale yellow; it is yellow on black, with a yellow border, like every chip of the app. The texts, titles, tabs, placeholders and icons that stayed white or grey (the titles of the blocks, « Site home », the buttons of the dashboard, the handle of the index of a course, the icons and arrows of the menus), the choices of a list opened in a sheet (white, « Cancel » pink), the arrows of the lists (grey) and the label of the field chosen (green) are yellow; the grey buttons (the side blocks, the index of a course) are black with a yellow icon and border. The icons on a yellow ground (full buttons, badges) stay black.
+- At the largest sizes of the text (150 % and 200 %), the names of the switches, the lists and the boxes of the app were cut at the end of the line (« Reduce the anima… »): they wrap.
+- The page « Display preferences » of the Moodle app showed every switch on, whatever the choices of the user, and the app kept it in its cache a quarter of an hour, with the choices made since on the site or on the page missing: the switches show the choices, and the page is taken again from the site when it is opened.
+- Yellow on black on the site, on a phone: the icon of the menu, dark grey on the black header, could not be seen; it is yellow. The yellow buttons of the drawers (course index, blocks) had a grey icon; it is black.
+- In edit mode, a button « Accessibility of the course » above the content of the course leads to the guide, beside the button of ABC Learning Design when that plugin is installed (the two on one line); the link « Open the guide » of the edit bar stays.
+- A test of the Moodle app in the continuous integration: the app itself (moodlehq/moodleapp 5.2.1), connected to the site of the tests on a phone, with each display preference: the style sheet and the classes of the theme, nothing cut at 200 %, the contrasts of yellow on black (with the texts on the ground of a component, which axe leaves aside), every text and icon yellow, the reading guide, the page « Display preferences » up to date; an image of each page.
+- No new setting.
+
+## 1.59.12 — the choices of « Display preferences » saved in the Moodle app
+
+- In the Moodle app, each choice of the page « Display preferences » was saved in the profile of the user, but the app showed « The display has changed, but it could not be saved in your profile » and did not apply it: the web service that saves the preferences answers nothing (null), which the app takes for an error unless it is told that no answer is expected. It is told so; the choice is applied at once.
+- No new setting.
+
+## 1.59.11 — the style sheet of the accessibility of the Moodle app on Moodle 5.x
+
+- The style sheet that the site plugin of the theme gives to the Moodle app since 1.59.10 (the display preferences of « Aa », the size of the text of the phone on iOS) answered with an error on Moodle 5.0 and later (« Call to undefined function send_file() »), where the library of the files is no longer loaded by every page: the app got no rules. It loads that library.
+- No new setting.
+
+## 1.59.10 — the display preferences in the Moodle app, whatever its plan
+
+- The display preferences of « Aa » in the Moodle app (the size of the text, the reading font, the spacing, the shorter lines, the underlined links, no motion, the stronger focus, yellow on black, cream), and on iPhone and iPad the size of the text of the phone, were in the style sheet of the app that the theme sets (setting « Moodle app in the colours of the brand », Site administration › Mobile app › Mobile appearance › CSS). The Moodle app applies that sheet only when the Moodle app plan of the site includes the remote themes, which the free plan does not: on such a site the app kept its own colours, and its page « Display preferences » saved the choices without showing them. The site plugin of the theme, which every plan loads, gives the app these rules in its own style sheet: they apply in every plan, with or without the setting. The colours, the header and the font of the brand still need the setting and a plan with the remote themes; Moodle says so in Site administration › Mobile app › Moodle app subscription.
+- No new setting.
+
+## 1.59.9 — a review of the design: the list of the catalogue, « Display », what is late, the courses not started
+
+A review of the design of the demonstration, as a novice would see it, found what follows.
+
+- The catalogue: at its top, which shows the courses of all the categories, the list of the categories showed the first one as chosen (Moodle's list has no choice for all of them). It starts with « The whole catalogue », chosen there.
+- The button « Aa », one of the best functions of the theme, did not say what it opens. « Display » is written beside it wherever the header has room, down to 576 pixels, so that a browser zoomed in keeps it (200 % on a screen of 1280 pixels leaves 640); narrower, the menu of the phones offers « Display preferences » in words, which opens the panel. Its name, read by screen readers, stays « Display preferences ».
+- The shortcut « Ctrl K » in the button of the quick search speaks to the regulars more than to the learners: it shows when the pointer or the keyboard is on the button, in its place kept, so that the header does not move.
+- The detail of the progress (« 3 completed · 1 overdue »): the activities late and not passed were in the grey of the rest, beside the red label « Overdue ». They are in the colour of their state, with its icon.
+- A course where nothing is completed nor in progress: a text in place of an empty bar at 0 %, which read as late, on the dashboard, in My courses and in the banner of the course. « Not started yet » while the learner never opened the course; « No activity completed » once they did, which stays true when they viewed activities without completing any.
+- My courses: the role (« Student ») was repeated on each card without telling anything apart. It shows only for a user who has several roles in their courses (teaches a course and takes another).
+- The dashboard on phones: the image of the course to resume is a band (4 rem rather than 7), and « Continue » comes higher.
+- The quick search of the visitors, open without logging in on a site that does not require it, answers the same query from Moodle's cache for five minutes (a new cache, « Results of the quick search of the visitors »): a robot going through the catalogue costs a read of the cache rather than a search.
+- No new setting.
+
+## 1.59.8 — the corrections of the guide written as by hand: the time of the change, the logs, the mobile app
+
+- The corrections that the guide « Accessibility of the course » writes into the texts of the course (the text alternatives of the images, the titles of the frames, the headers of the tables, the texts of the links, the order of the titles, the colours, the lists) were written straight into the database: no time of change, no event. The logs kept no trace of them, and the mobile app, which reads the time of change of an activity, could keep the old text. They are now written as Moodle writes a change made by hand, as the guide already did for the instructions: the time of the change of the text, a new revision for a page and a book (the addresses of their files), and the event of the place (course updated, section updated, chapter updated, course module updated).
+- No new setting.
+
+## 1.59.7 — the combined pre-audit of Épure and Section tabs: edit mode in dark mode, the logo of the header on small phones, the bar of the bulk edit
+
+A pre-audit of a course in Section tabs (1.4.6) with Épure, on Moodle 4.5 and 5.3, as a learner and as a teacher in edit mode, in the six displays, at 1300, 390 and 320 pixels and with the text at 200 % (680 checks), and with Boost in light and dark mode (Moodle 5.3), found what follows. Section tabs itself had no error, with Épure or with Boost.
+
+- The page of a section in Section tabs showed the previous and next sections twice: the bar of the format at the end of the section, then the cards of Épure. With the bar of Section tabs turned on, Épure now shows only the card of the next activity, and nothing after the last one.
+- Edit mode in dark mode, Moodle 5.3: the button « Add section » at the end of the course, in a fixed grey, could not be read (2.1:1, WCAG 1.4.3), and the area under the summary of each section stayed light grey, a white band in the page. The button takes the colours of « Add section » of Moodle 4.5, the area the surface of the theme.
+- Edit mode in dark mode on phones, Moodle 4.5: the label of the group mode of an activity (« Separate groups »), in the fixed colour of the text of Boost, could not be read (1.1:1). It takes the colour of the text of the theme.
+- Edit mode on phones: the pencil that renames an activity, alone in its link, was 20 pixels high, next to other buttons (WCAG 2.5.8). It is 24 pixels at least. Boost has it too.
+- On phones of 320 pixels, a teacher with a logo in the header: the logo, giving way to the switch of the edit mode and to the other buttons, narrowed to an 11 pixel link (WCAG 2.5.8). Narrower than 24 pixels, it now leaves the header, until there is room again.
+- The bar of the bulk edit on phones: Moodle hides it while the page scrolls down, under the bottom of the screen, under the navigation bar of Épure; its buttons were still reached by the keyboard, unseen (WCAG 2.4.11). They are out of reach while the bar is hidden. Boost has it too, below the screen.
+- No new setting.
+
+## 1.59.6 — phones of 320 pixels with a large text; the login with a password filled in early; the reference pre-audit of December
+
+A new pre-audit of reference (RGAA 4.1.2, WCAG 2.2 AA), on Moodle 4.5 and 5.3, found what follows.
+
+- The checks on phones of the continuous pre-audit ran wider than they said: Chrome, in the window of Selenium, does not narrow below about 500 pixels, so the pages « at 390 and 320 pixels » were measured at 500 (the reference images of the visual regression on phones were 500 pixels wide). Below the width of the window, the tests now set the width of the page with the tools of Chrome for developers, as a phone, and check it; where a browser cannot (Firefox), the phone is not measured rather than measured wider. The pages are now measured at 390 and 320 pixels, and with the text at 200 % at 320 pixels.
+- Measured so, at 320 pixels: with a logo, the header put the user menu past the edge of the screen. Its buttons are now closer together (28 pixels wide at least) and the logo gives way to them.
+- From 150 % of « Aa » on a phone, many pages scrolled across (WCAG 1.4.10): the headings of the sections of the forms (« Appearance », « Competencies »), the names of the sections of a course, the categories of the catalogue, the timeline of the dashboard, the navigation between the discussions of a forum, the dates of My summary, the buttons « Move » of the management of courses, the actions of the questions of a test and the filters of the question bank (Moodle 4.5). A long word now breaks where it must, the texts that Moodle keeps on one line or cuts with « … » go on several lines, whole, and these rows go on two lines.
+- Measured so too: the buttons of the notifications and of the messages in the header, an icon with little padding, were 24 pixels wide or a little less on phones, and 19 pixels with a large text in « Aa », where the header is made smaller to fit (WCAG 2.5.8). They are 28 pixels wide at least, as the other buttons of the header. With the text at 200 %, « You are here » on the course page, the position of the activity at the top of its page and the months of the navigation of the calendar, kept on one line, went past the screen: they go on several lines. The tabs of the secondary navigation (Moodle 5.0 to 5.2), « More » on a second line, kept the height of one line: the second line went over the first buttons of the page (« Add a new user » of the users of the administration); the bar now takes the height of its lines.
+- The menu bar of the editor (TinyMCE, Moodle 5.3) on phones: TinyMCE keeps it on one line below 480 pixels, and scrolls it across, but its menus take the focus with the arrows only: the keyboard could not scroll it, and the menus past the edge were out of reach (WCAG 2.1.1). Boost has it too. It now goes on two lines, as on a larger screen.
+- The bar of the guide « Accessibility of the course » with its buttons « Save » and « Cancel » went 8 pixels past the screen of a phone: it stays within the margins of the page.
+- The login: Moodle draws the password field again, with its button that shows the password, from its HTML, without its value. What was typed while the page was loading, or what a password manager had filled in, was lost, and the login failed with an empty password. Boost has it too, in Moodle 4.5 to 6.0. The value is now kept.
+- The file pickers: the list « Choose licence » had the same identifier in every file manager of a page (RGAA 8.2): from the second file manager, it had no label for screen readers, and its label led to the list of the first one. Boost has it too. Each list now has its own identifier, and its label points to it.
+- The screen of grading of an assignment had no heading of level 1 (RGAA 9.1). Boost has it too. It now has one for screen readers: « Grading: » and the name of the assignment.
+- The guide « Accessibility of the course »: the three choices to mark a table (header, layout, as it is) were 13 pixels wide in Moodle 4.5, too close to each other (WCAG 2.5.8). They are 24 pixels wide, as the other boxes of the guide.
+- The row of the previous and next sections on phones (Section tabs): a long name was cut with « … ». It now goes on several lines, whole, and the room kept for the bar follows its height.
+- Section tabs 1.4.6 gives its active tab the colours of the selection of the system in the Windows contrast themes; in dark mode, a rule of Épure gave it its own text colour back, over them. It no longer applies in these themes.
+- The demo (demo/setup.php, not in the plugin): on a phone with a large text in « Aa », its banner, fixed at the top, covered half of the screen. It now scrolls with the page there.
+- No new setting.
+
+## 1.59.5 — the management dashboard: the short name, the category and the campus of the courses
+
+- The management dashboard (Site administration › Reports, or the dashboard of an IOMAD company): two courses of the same name, two categories of the same name (« Bloc 2 » in each campus, for example) could not be told apart in its tables. The courses most followed and the courses with the lowest scores of accessibility now show the short name before the name of the course, and the path of its category (« Campus Albi / Bloc 2 »); the categories with the lowest scores, their path. With IOMAD, on the dashboard of the whole platform, a column gives the company of each course and of each category (the campus): the word of the vocabulary of the site is used for it. The download of the accessibility of the courses has the short name too, and the company on the whole platform of IOMAD.
+- The names with « & » in these tables, in the list of the companies and in the list of the categories showed « &amp; »: they were escaped twice. In the download, the categories showed « &amp; » too.
+- No new setting.
+
+## 1.59.4 — the window to choose the type of a new question, whole on the screen
+
+- The window to choose the type of a new question (from the question bank, from a quiz) ran below the screen, its buttons « Add » and « Cancel » out of reach, and the page cannot be scrolled while it is open: Moodle centres the window before its list of types is shown, then leaves it where it is, taller by then. Boost has it too. The window now stays centred in the screen, whatever its height. On phones, where Moodle shows it full screen, the list of types kept its full height and pushed the buttons below the screen: the list now scrolls between the title and the buttons.
+- No new setting.
+
+## 1.59.3 — a company in Épure on a site in another theme; the white logos in the menu of the companies; the menu of the header on one line
+
+- IOMAD: a company can use Épure while the site and the other companies keep another theme, IOMAD Boost for example. The settings of Épure of the site still apply to it: they give the values of the fields left to « As the site » in the form of the company, and the settings this form does not offer (the density, the « Aa » button, the default font, the custom SCSS, the Moodle app, the installable web app, the accessibility statement of the site…). Nothing said so, and a site that had never opened the settings of Épure gave its company values it had not chosen. The form of the company now says so when the site does not use Épure, with a link to the settings of Épure of the site for its administrators, and asks the others to see the administrator of the site.
+- IOMAD: the menu of the companies in the header showed the logo of the company on a white backing, made for a logo in colour: a white logo, made for a coloured header, became a white rectangle; the logos of the other companies in the menu disappeared on its white background. A light logo is now recognised there too and put on the brand colour, darkened to read, and the logos of the menu keep the height of a line. The same on the login page, where a logo not made for coloured backgrounds is shown on a white backing: a white logo there became a white rectangle.
+- The main menu of the header could run on two lines when the header filled after the page had loaded (a logo of a company loaded later, in the menu of the companies of IOMAD): its last link, « IOMAD dashboard » for example, went below the header, fixed over the page while it scrolled. Moodle moves the links that do not fit into « More » when the page loads and when the window is resized only; it is now asked again as soon as the menu runs on two lines.
+- No new setting.
+
+## 1.59.2 — the Moodle app: the size of the text of the iPhone, the audio players; the page Vocabulary on MySQL and MariaDB; the white logos; the file picker on phones; the header of the custom CSS of a company
+
+With the setting « Moodle app in the colours of the brand »:
+
+- The size of the text chosen in the settings of an iPhone or an iPad (Dynamic Type) was ignored by the Moodle app, which applied its own setting only (MOBILE-4586). The text of the app now takes both, between 80 % and 200 % of the size by default.
+- On iOS, the size of the text chosen in « Aa » replaced the size of the text of the settings of the app; they now add up.
+- The players of audio files that the app draws itself (an activity URL that points to an audio file, the recorder of an audio answer) keep the width of the system, small on iOS (MOBILE-4399): they take the width of the page, as the audio files of the texts. iOS keeps the size of its buttons.
+- The white logos, made for a coloured header (often white on a transparent background), disappeared on light backgrounds: in the navigation drawer of phones, in the card of the company of the IOMAD dashboard. Such a logo is now recognised by its pixels and put on the brand colour, darkened to read. In « Colours of the logo », under the brand colour, it shows on a dark background, with a message: it belongs rather in the field of the logo for the brand-coloured header, and the logo in colour in its place.
+- The logo of the navigation drawer of phones kept the size of its file: a large company logo overflowed the drawer and covered its first links. It no longer exceeds the height of the header.
+- The file picker on phones: the repositories, shown above the files, took the height that Moodle keeps for the files with the repositories on the side; with many repositories or a larger text, the bottom of the window, with the button « Upload this file », went below the screen, and only the area of the files scrolled, with nothing to show it. The whole window scrolls now, the files at their height, and the field of the file no longer widens the form beyond the screen.
+- The custom CSS of an IOMAD company (Company › Appearance) that paints the header, a gradient for example: Épure did not know it, and kept the text and the icons of the header in the colours of the header it had set, which could not read on it. They now take the colour that reads on its least favourable colour, white or the dark ink, as for the custom SCSS of the site. A background the theme cannot read (a variable, a transparent colour) is left as it is. Under the field of this CSS, in the form of the company, Épure now shows what it read, as under the custom SCSS of the site: the colours of the header, the colour of its text and the contrast reached, a warning below 4.5:1, or a partial check.
+- The page Vocabulary of Épure (Site administration › Appearance › Épure › Vocabulary) failed with an error of the database (« Illegal mix of collations ») on MySQL and MariaDB when the tables of the site do not all have the same collation, as after a migration of the database: the table of the theme takes the collation of the site, those of Moodle kept their own. Removing the vocabulary failed the same way. The texts of the two tables are now compared whatever their collations. The vocabulary of a company, set in its form, was not affected.
+- No new setting.
+
+## 1.59.1 — the title « Messages » of the messaging page, shown
+
+- The messaging page: Moodle hides the whole header of the page, its title « Messages » with it, so the page had no heading of level 1 (RGAA 9.1). Épure kept the header for the screen readers only, hidden on the screen; but the header holds the picture of the user, a link to the profile, and a button « Message »: the keyboard reached them with nothing to show on the screen (WCAG 2.4.7, RGAA 10.7). Found by Moodle while it takes over the ticket MDL-90602. The title « Messages » now shows above the messages, as Moodle will show it; the picture, the button and the actions of the header are out of the page, for everyone. A new Behat step checks that no link, button or field of the header of the page takes the focus while hidden.
+- No new setting.
+
+## 1.59.0 — the settings of Épure without being an administrator
+
+- A new capability, theme/epure:configure (Change the settings of Épure): the settings of the theme, its vocabulary, its entities, « Getting started » and the statement of accessibility step by step, for a person in charge of the appearance of the site, without the rest of the administration (the server, the plugins, the accounts, the roles). Given to no role: give it, at the level of the site, to a role of your own (Site administration › Users › Define roles), with moodle/my:configsyspages (Configure the default Dashboard) or moodle/tag:manage: Moodle reads the settings of the themes only for the users who have one of them. A role made from the manager has both. The administrators of the site keep every setting. Its risks are those of the settings of the theme: they change the whole site, and the raw SCSS can hide or change anything in the pages.
+- The demonstration site: a fourth account, admin, to try the settings of Épure (demo/setup.php --admin). It is not an administrator of the site: its role, « Demo administrator », can what the manager can, with the same locks, and the settings of Épure. On the demo, nobody but the administrators of the site writes a script in a text any more (moodle/site:trustcontent).
+- No new setting.
+
+## 1.58.4 — the drawers above the bar of phones; the logo of the login page on phones
+
+- The drawers on phones (the blocks, the course index): the navigation bar at the bottom of the screen hid their last lines, which could not be read. The drawers end above the bar.
+- The login page on phones (one column): the logo of the form, centred at its full size (100 px on the demonstration site) above a heading and a form aligned to the left, stands at the left of the heading, 64 px high at most.
+- The titles of the blocks made of one long word (« Announcements », « Administration ») ran past the edge of the drawer of a phone with the text at 200 %: they break, with a hyphen where the language allows it. Found by checking every block of the core of Moodle (4.5 and 5.2) in the drawer, in every display, at 1280 and 390 px: no other block ran past its edge or failed the checks of axe (WCAG 2.2 AA, 7:1 in yellow on black).
+- Two texts of blocks larger than the title of their block: the name of the user in the block « Logged in user » (1.5 times the text, in Moodle) and the month of the calendar block on phones. They take the size of the text, below the title.
+- The live check of accessibility under the editors (images without a text alternative, links that say nothing…) now also follows the forms that Moodle opens in a window after the page, such as the configuration of the text block. (The window of the mistakes when a form is saved stays for the forms of pages: Moodle saves the forms of its windows itself.)
+- The demonstration site: on the login page, the banner is as high as the button « Aa » fixed in its corner, which stood half over its edge.
+- No new setting.
+
+## 1.58.3 — the calendar block on phones; the demonstration site
+
+- The calendar block in the drawer of the blocks of a phone: the names of the previous and next months, which Moodle hides from 768 px only, ran over the title of the month. Hidden at every width, still read by screen readers as the names of the links.
+- The login page in two columns, on Moodle 5.2 and later: the logo showed twice, in the visual and above the form (Moodle 5.2 changed the markup of the form). It shows in the visual only, as on Moodle 4.5 to 5.1, and larger there (80 px high at most, instead of 48).
+- The demonstration site (demo/, in the repository only): built on a new Moodle by demo/setup.php (the accounts learner, teacher and manager, two entities, three courses, one in Section tabs, a learner on the way, the locks of the demo, Home and My courses in the navigation), reset every hour by demo/reset.sh to a state saved by demo/snapshot.sh, its dates set again from the day by demo/refresh.php, the logo of Épure installed by demo/setup.php --logo. On https://demo.ericfalcon.fr.
+- No new setting.
+
+## 1.58.2 — the colours fixed by Moodle, Bootstrap and the plugins, readable in every display
+
+- Checked with a text holding every element of the editor and the classes of Bootstrap that teachers paste, in the sections and activities of the course formats and plugins (Moodle 4.5 and 5.3), in light, dark, yellow on black and cream. Repaired:
+  - Moodle 5.x writes the summaries of the sections in a fixed grey: unreadable in dark mode (2.9:1) and grey in yellow on black, in every course format. They take the muted ink of the display.
+  - The fixed greys of Bootstrap: the source of a quotation (blockquote-footer), the current page of a breadcrumb, the caption of a table.
+  - The classes of Bootstrap in the texts: text-secondary (Moodle's light grey, 1.5:1 on white), text-warning (light orange, 2:1), text-success (4.3:1 under the cream overlay), text-primary (the colour of the site as built, without the adjustment of the theme), the code of Moodle 4.5 (pink, 4.4:1), the light alerts of Bootstrap 4 (3.6:1), the light and grey badges in dark mode (dark text on a dark surface), the grey boxes (bg-secondary, jumbotron) in dark mode and yellow on black, the dark tables (white text on the light page in Moodle 5.x) and the light headers of tables in yellow on black.
+  - The light islands of the dark mode (Edwiser, the passages of a text on a background of their own): the colours of meaning, the code and the dark tables of the light mode inside; Edwiser in yellow on black, no longer white, every text in yellow.
+  - Edwiser, list layout (found with a learner, the continuous integration testing the cards): the empty button beside the title of a section named by the title; a reference to a panel that is not in the page, and a name written as a selector on a box without a role, taken out.
+  - Designer: the header of the pages of its activities, white in dark mode under a light title; its links in the summaries and « Read more », told from the text by their colour only, underlined.
+  - Two colours of the theme: the star of the favourite courses (2.7:1 on the cards of the dark mode) and the flag of the legend of the quiz (3:1), in the colours of the states.
+  - Game shows its description in a box of its own: its grey boxes in dark mode and yellow on black, and a wide table scrolling in the box instead of the page.
+  - Booking lets the contents of its page overflow: a table or a row of badges of its description made the page scroll across at 320 px with the text at 200 %; the description scrolls in its own frame.
+  - Dialogue writes every badge in white: its light badges (secondary, warning, light) take a dark text.
+  - HotPot gives every element of its page the text colour of its exercise: the badges, alerts, buttons and progress bars written in its description keep their own.
+  - Attendance: the headers of its tables, fixed while the page scrolls, white in dark mode.
+  - Organizer: the list of the actions on the selected slots named by the text before it; the link « here » of its message without any slot underlined.
+  - Pages of the teachers: the box that selects every row of Attendance named « Select all »; the list of the learners of Diary named by its first choice; the icons of the headers of the columns of Board at 24 px.
+  - The preformatted texts of the teachers wrap instead of scrolling across, out of the reach of the keyboard (Trail).
+- No new setting.
+- Tests: Behat (the text with every element of the editor in the course of the pre-audit, in the course of each format of another plugin and in each of the 47 activities of other plugins, in every display). The audit gives the elements that Moodle marks as deprecated on the sites of Behat their colours on a site (Moodle 5.3 and 6.0 mark the badges of Bootstrap 4, over their own colours). The check in WebKit waits for the page the login leads to: going on while its requests ran stopped them, which Moodle reported as errors of the page.
+
+## 1.58.1 — quotations readable in dark mode
+
+- The quotations of the texts (blockquote: course page, sections, labels, descriptions, forums…) were written in the fixed grey of Moodle, made for a white page (#495057), at 2.2:1 on the dark surfaces: they take the muted ink of the theme, 8.5:1 in dark mode, unchanged in light mode, yellow in yellow on black. The pages and the books kept their own quotations, already readable.
+- Supported: Moodle 4.5 to 5.3 ($plugin->supported = [405, 503]), as the Moodle Plugins directory accepts only the versions released; 6.0 again once it is out. Épure stays tested every week on its development version.
+- No new setting.
+- Tests: Behat (a quotation in the description of a forum, in the pre-audit of every display).
+
+## 1.58.0 — « Mark as done » in the cards of the activities; ready for Moodle 6.0
+
+- « Mark as done » in the cards of the previous and next activities, at the bottom of the page of an activity with manual completion: where the learner is once the activity is done. It is Moodle's own button (core_course/completion_manual), and the one under the title of the activity is then not shown. The box under the title is then hidden when it held nothing else (no dates, no description). An automatic completion keeps its conditions under the title.
+- Moodle 5.3 and later (and so 6.0): their bar of the previous and next activities at the bottom of the pages of the activities (« linear navigation » of the course formats, on by default), with « Mark as done », takes the place of the cards of Épure, which would repeat it; with linear navigation turned off for the format, the cards are shown, with « Mark as done ». On a phone, the navigation bar of Épure stays, under Moodle's bar, which it used to give way to.
+- Moodle 6.0: the switch « Subscribe to forum » of the tertiary navigation, with the large gap of 6.0, wraps with a large text on a phone instead of going past the edge of the page.
+- Supported: Moodle 4.5 to 6.0 ($plugin->supported). Moodle 6.0 is not released yet: its development version is tested every week by the continuous integration, and on a site with the fork of Moodle (dashboard, My courses, the course, 11 activities, preferences, grades, calendar, catalogue, the guide « Accessibility of the course », in every display).
+- No new setting.
+- Tests: Behat (« Mark as done » in the cards, once, saved, in every display; on Moodle 5.3 and later, Moodle's bar instead of the cards and the navigation bar of Épure under it on a phone, skipped before 5.3). The keys N and P follow Moodle's bar where it takes the place of the cards.
+
+## 1.57.0 — the custom CSS made safe
+
+- The custom CSS of an entity and of an IOMAD company can no longer send the content of the page to another site. A CSS can read the page (an attribute selector on the hidden key of the session, `input[value^="a"]`) and load a picture from another site for each guess: the value leaves the site one letter at a time. Épure now takes out the `@import` rules and every address of another site in `url()`, `src()`, `image-set()`, `image()` and `cross-fade()`, written plainly or hidden by the escapes of CSS, the comments, the backslashes or the tabs; the pictures of the site, the relative addresses and the `data:` addresses stay, and the rest of the CSS is kept as written (theme_epure\css_filter). In IOMAD, the managers of a company (and the client administrators) write its CSS: the capability « Edit company appearance » is theirs by default.
+- New setting, IOMAD only: « The custom CSS of the companies (IOMAD) » (Courses tab), ticked by default; unticked, no custom CSS of a company is applied.
+- The version numbers keep the date of 8 December 2026 and grow by their last two digits until the calendar reaches it (docs, Développement).
+- Tests: PHPUnit (the filter, 36 cases: what stays, what goes — import, escapes, comments, backslashes, tabs, other schemes, the site as a prefix or in a path, image-set, cross-fade, src, a closing style tag, a text not in UTF-8; the CSS of a company filtered, and none with the setting unticked). The check in WebKit (Safari, iPhone) runs with the user tours off: a tour shown for the first time reloaded the dashboard, which stopped its requests under way, reported as errors of the page.
+
+## 1.56.0 — Section tabs: where the learner left off, previous and next on phones
+
+- « Continue » in a course of Section tabs (1.4 and later): when no activity is to continue (the completion is not tracked, or everything is done), the button of the dashboard and of « My courses » leads to the last section and subsection the learner consulted, as the format remembers them for its own button « Resume where I left off » (format_sectiontabs::get_resume()); the card reads « Where you left off: Block 1 › Exercises ». Another format, or Section tabs before 1.4, keeps the course page.
+- Phones, in a course of Section tabs: a row above the navigation bar of Épure offers the previous and next section or subsection, within reach of the thumb. It follows the bar of the format, also when a subsection tab is chosen, and a click opens what the link of the format opens. The bar grows by the height of the row, and what is fixed above it moves up with it. The bar of the format at the end of the section, which goes to the same pages, is then not shown on the phone: one pair of buttons, for the eyes and for the screen readers (on a computer, the bar of the format stays, without the row).
+- The title of a link begins with the text the link shows (RGAA 6.1): Épure took the text read by the screen readers, with the texts hidden for them and the decorative symbols, and the tooltip repeated them. In the tabs of Section tabs 1.3, a shortened name of a completed section read « ✓Bloc 1 (terminé) – Bloc 1 : Actes essentiels »; it now keeps its title, which holds the text shown, and elsewhere reads « Text shown – title ». The texts hidden are found by their classes and attributes, so that a link not shown yet (in a closed menu or a collapsed part of the page) gets its title as well.
+- No new setting. Section tabs 1.4 is needed for « Continue »; the row on phones works with Section tabs 1.3 too.
+- Tests: PHPUnit (« Continue » where the learner left off, with Section tabs 1.4); Behat (the row on a phone, followed to the next section, the bar of the format not shown there and shown on a computer, with axe; a link with a title and a text for the screen readers, shown or not yet). Checked in the browser on Moodle 5.3 with Section tabs 1.4: the row on an iPhone (course page, section, subsection), « Continue » after a visit of a subsection, axe in every display on the course, a section, the dashboard and « My courses ».
+
+## 1.55.0 — in preparation: other browsers, forced colours, the activities of other plugins
+
+- The display preferences of « Aa » in the Moodle app: applied as soon as the app opens the site, and again when it comes back to the front (db/mobile.php, web service theme_epure_display_classes); a page « Display preferences » in the menu of the app, with the same choices as « Aa », saved in the same profile. The style sheet of the theme for the app applies them: size of the text, reading font, spacing, shorter lines, underlined links, no motion, stronger focus, yellow on black over every colour, cream; dark with the dark mode of the app. It is given a new revision at each update of the theme, for the apps to download it again.
+- The display preferences of « Aa » everywhere in the page: in its frames of the site, which the styles of the theme do not reach (the text being written in the editor, the contents of H5P, the packages of SCORM and IMS, the files shown), the size of the text, the reading font, the spacing, the underlined links, no motion, the stronger focus and the colours (yellow on black over every colour of the content, the dark scheme by inversion, the images kept; the cream overlay of the page covers them already); the reading guide follows the pointer over them; a change in « Aa » applies there at once (amd/src/frame_preferences.js).
+- Yellow on black comes first, everywhere: the brand and accent colours (of the site, an entity, an IOMAD company, a course) become yellow with black text, the header black with yellow text; the states (late, soon, done), the events of the calendar, the activity icons, the initials of the users, the buttons and badges of Bootstrap in their own colours (« Done » of the completion), the colours of meaning (errors, warnings), the bars of the editor and the text being written in it, in yellow on black. Behat checks every text of the pages of the pre-audit at 7:1 in this display (WCAG 1.4.6), which only its own colours reach; light, dark and cream stay checked at 4.5:1.
+- Section tabs: the colour chosen for its active tab, in the course or for the site, is kept in light and dark mode and under the cream overlay, moved as little as needed for its text to reach 4.5:1 there (a mid orange such as #d35400 reads at 4.2:1 only, with white or with the dark ink); in yellow on black, the tab takes the colours of yellow on black.
+- Forced colours (the contrast themes of Windows): the progress bars, the chosen options of « Aa » and the focus stay visible, in the system colours.
+- Guide « Accessibility of the course »: the end of a Questionnaire is read again (its column thankbody, renamed by Questionnaire).
+- Course formats of other plugins: Onetopic, Buttons, Multitopic, Designer and Edwiser (from its archive of the Marketplace, in .github/plugins) tested too, with Grid, Collapsed Topics, Flexible Sections, Tiles and Section tabs: ten formats of other plugins and the four of Moodle, the course page of a learner in every display, with axe.
+- Activities and formats of other plugins, repaired from what the continuous integration found: Dialogue in the dark colours and yellow on black (its boxes, menus, tabs and buttons, drawn with the light colours of Bootstrap 2); in the page, the lists with other children than their items (Dialogue, Buttons), the selects without a name (Buttons), « Collapse all » left empty (Buttons), the tables that scroll across without any control in them (Attendance register), reached with the keyboard; the progress bars without a name (Edwiser); the badge of the category of Edwiser, light green on white (2.4:1), in the colours of the brand; the frames without a title (PDF Protect), named by the title of the page; the version of VPL at the end of its pages, in a box painted white, on the surfaces of the dark colours; the icons named without a role (Organizer); the types and visits of the activities of Designer, in light grey; the links to the previous and next sections, which wrap at 320 px; in yellow on black, the light backgrounds, grey texts and alerts of Bootstrap (Course certificate). Checked page by page on a site with the plugins: the pictures of people as the only content of a link (Designer), the empty links (Designer), the fields named by the text before them (Organizer, Diary), the items of the lists of tabs (Jitsi), the tables wider than the page put in a frame that scrolls (Organizer), the frames within the page (Certificate Beautiful), the check boxes and the arrows of dates at 24 px (Organizer, Attendance), the colours of meaning of Bootstrap in the dark colours (Organizer), the headers of the columns of Board, the colours of the exercises of HotPot, in the dark colours and yellow on black. H5P (mod_hvp), MS Teams (its page calls a function that Moodle removed, url_print_heading) and Turnitin cannot show an activity without its package or its account, Learning Map raises a warning of PHP in its own code that Behat turns into an error: the guide is tested on them, not their page. In yellow on black, the buttons of forms without the classes of Bootstrap (Realtime Quiz). On Moodle 5.x: the texts of information of Bootstrap (#008196) darker in the light colours, 4.35:1 only on the grey of the page (Organizer); the descriptions of the activities in the course, left in the grey of Moodle on the dark surfaces; the sections of the course index of Designer, without their role of item of the tree; « Mark as done » of Designer in the dark colours. The counts of wrong answers and of disapprovals of StudentQuiz in a darker red, under 4.5:1 under the cream overlay. The header of a section (« Collapse all » and its menu, Buttons) on two lines with a large text on a phone. Tests: the step « I wait 1 seconds », which Diary defines too (ambiguous on a site with it), replaced by the wait for the page to be ready.
+- Tests: the continuous integration runs Behat in Firefox on one job, and the pages of a learner in WebKit (Safari, iPhone) and in forced colours; the 47 activities of other plugins most installed that the guide reads, each on a version of Moodle it supports; Section tabs with a colour of its own in every display; the preferences in the frame of the editor.
+
+## 1.54.0 — entities: the choice of the user, e-mails and login page; live preview of the colours; formats of other plugins
+
+- Entities, a user in the cohorts of several entities (a double degree, two subsidiaries): « My entity », in their preferences, lets them choose the one they see out of the courses; else the entity with the highest priority (a new field of its appearance, 0 to 9), when no other has the same; else the site. The choice is a user preference, exported with the personal data.
+- Entities, e-mails: the e-mails to the members of the cohorts of an entity take its colour, logo, name and footer, as those of an IOMAD company.
+- Entities, login page: each has its address, /login/index.php?entity=<category>, given in its appearance; before the login it shows its appearance, logo, name, layout, tagline and text. Kept for the session, as the address of an IOMAD company; after the login, a user out of every entity keeps it.
+- Entities, CSS: a CSS added to the pages of the entity, after the styles of the theme, as the custom CSS of an IOMAD company; only the administrators of the site can change it.
+- Live preview of the colours: under the colours of the settings (Identity), of an entity and of an IOMAD company, a header, a card, a button, a link and a progress bar, in light and dark modes, follow the colours and the header as they are typed, before they are saved, with the palette and its codes (web service theme_epure_palette_preview, computed by the theme itself).
+- Course formats of other plugins: Grid, Collapsed Topics, Flexible Sections, Tiles and Section tabs are tested by the continuous integration on the versions of Moodle their branches support: the course page of a learner, in every display, with axe. Found and repaired: the sections of Collapsed Topics, items of a list given the role region, are items of the list again (RGAA 9.3); in dark mode and in yellow on black, the active tab of Section tabs keeps its own text colour (WCAG 1.4.3); the toggles of Collapsed Topics, light grey on light blue by default (3.9:1), take the brand colour and the text that reads on it, which replaces their colours set in the format; the titles and the labels of progress of Tiles, in light greys (2.6:1 to 3.9:1), take the text and the muted text of the theme.
+- CONTRIBUTING.md: how to report a problem, propose a change and run the checks. The wiki page « Réparations de Moodle »: each repair of Épure in the page, its criterion and its ticket in the tracker of Moodle, or « to report ».
+- The live preview stays in the width of the page at 320 px with the text at 200 % (WCAG 1.4.10).
+- Entities: the text of the footer in the editor of Moodle (TinyMCE), as the footer of the site and of an IOMAD company; it was a plain text field.
+- No new setting.
+- Tests: PHPUnit (the choice and the priorities, the e-mails and the login page of an entity, its CSS that cannot close the style element; the colours of the live preview and its web service). Checked in the browser on Moodle 4.5: « My entity » (two entities, no choice, a choice), the login page of an entity and its session, the live preview in the settings and the form of an entity (IOMAD 5.2: in the form of a company), the course formats in light and dark mode; axe without error.
+
+## 1.53.0 — several entities without IOMAD: an appearance per category, for its courses and its cohorts
+
+On a Moodle without IOMAD, a university or a group gives each faculty, school or subsidiary its own appearance, as with category and cohort themes, but without a copy of the theme: one Épure for the whole site, as for the IOMAD companies.
+
+- An entity is a course category with an appearance: brand and accent colours (the palette computed with the contrasts of the site), logos, header, font, dark mode, icons, corners, the pages and navigation that a company can set, the footer. Each field left « As the site » keeps the site setting; the custom SCSS, the e-mails and the login page stay those of the site.
+- In the order of Moodle (course, category, …, cohort, site): in a course or a category, the nearest category with an appearance; elsewhere, and in a course of no entity, the entity of the cohorts of the user, those chosen in its appearance and those whose theme is Épure in its category. The cohorts of two entities, or of none: the site.
+- The vocabulary of an entity: its words for course, student and teacher, in French and English, for the members of its cohorts, everywhere in Moodle, as for an IOMAD company. The words follow the user, not the page: Moodle loads some strings before it knows the page, and the browser keeps the strings of the scripts for every page, so words that changed with the page would mix on a page. The words of the languages not installed are kept.
+- « Appearance of the entity » in the settings of each category, for those who manage it (moodle/category:manage). Its logos are kept apart; a category deleted takes its appearance with it.
+- The page « Entities » (Appearance › Themes): the entities and their cohorts; the categories whose theme is Épure without an appearance; the categories under another theme, with the creation of their entity from the brand colour of their theme, to leave the copies of themes. A warning when categories or cohorts have Épure as their theme while Moodle does not allow category or cohort themes.
+- With IOMAD, the companies are the entities: the entities of categories are not offered there.
+- Preview of the files: a resource left in « Automatic » opens in the preview (Moodle keeps the display it chose for the file; an archive is downloaded). It already did: the wiki and the README said otherwise, and a test now covers it.
+- No new setting.
+- Tests: PHPUnit (the settings of an entity; the nearest category; the cohorts, chosen or with the theme Épure, one entity or two; the page, its colours and settings; the categories to move; a category deleted; the words of an entity, cleaned, rewritten, for its members only). Checked in the browser on Moodle 4.5 and 5.3: a learner of the cohort of an entity sees it on the dashboard, in its courses and in a course of no entity, with its words (« My programmes »); a teacher out of its cohorts sees it only in its courses, with the words of the site; the form (a colour refused, the colour of a Boost category taken, saved) and the page « Entities »: axe without error, in light and dark mode. IOMAD 5.2: not offered, nothing changes.
+
+## 1.52.1 — the guide reads the H5P contents and the names of the sections; the reading guide on touch screens
+
+The guide « Accessibility of the course » reads the H5P contents as it reads the SCORM packages (H5P activity, and the plugin mod_hvp): their content as Moodle deployed it, or else in the .h5p package, without running it.
+
+- The images without a text alternative (already counted), the videos uploaded without subtitles (blocking: WCAG 1.2.2), and in their texts the vague links, tables without headers, moving texts and low contrasts (serious), counted once per content.
+- To confirm: the subtitles of the online videos (YouTube…), the transcript of the sounds, and the types some learners cannot use (spots to find on an image, answers spoken aloud, timeline), with another way to answer.
+- The names of the sections that say nothing (« Section 2 », « New section », « Topic 3 ») or that two sections share are found (minor: WCAG 2.4.6, RGAA 9.1): the name of a section is a title of the course page, of its index and of the progress. A field renames the section in place. Section 0, the empty sections and the weeks without a name of their own are left alone.
+- « Aa », on a phone or a tablet: the reading ruler and mask showed nothing, as they followed only a mouse or a pen (a finger would cover the line read). On a touch screen they now stay at a third of the screen, the text scrolling under them, and a tap on a line brings them there.
+- No new setting.
+- Tests: PHPUnit (H5P contents: images, videos, texts, sounds, types; names of sections and their renaming). Checked in the browser on Moodle 4.5: the field, the renaming, axe without error; the ruler and the mask on an emulated iPhone, Pixel and Galaxy (the phones that say they hover: at the first touch) (shown, moved by a tap, kept while scrolling) and with a mouse.
+
+## 1.52.0 — the whole grid of the referential, and a reference pre-audit of the RGAA
+
+The page « What Épure covers » gives, under its points, the whole grid of the referential of the country of the site, criterion by criterion: the 106 criteria of the RGAA 4.1.2 by theme (official wording, from the DINUM), the clauses 9 of the EN 301 549 and what the European accessibility statement must give (directive 2016/2102), or the success criteria of the WCAG 2.2 A and AA and those of the level AAA that Épure meets too. For each: who answers it (Épure, the guide then the authors, the authors, Moodle), its state in the reference pre-audit and why. To download (CSV, Excel, ODS, PDF…).
+
+The reference pre-audit (Moodle 4.5.15 and 5.3.1, Épure 1.52.0, 44 and 49 pages of the sample of the RGAA, a course written with care, in every display): 80 criteria conform, 0 not conform, 9 to verify, 17 not applicable; an estimate, never the audit of a site. Its method and its results are in the wiki (« Pré-audit d'accessibilité »).
+
+Repaired in the page, found by the VPAT of Moodle LMS (October 2026) and by this pre-audit:
+
+- The actions of each message of a forum (« Edit », « Delete », « Reply ») say the message they act on, its subject and its author (WCAG 2.4.9).
+- The abbreviations of the interface (H5P, SCORM, AICC, LTI, AI) are explained (WCAG 3.1.4).
+- A form says how long the session lasts without activity, where nothing keeps it open (WCAG 2.2.6).
+- Enhanced contrast of « Aa »: the brand colour of the texts and links darkened to 7:1, the placeholders in the muted text (WCAG 1.4.6).
+- The icons of the editor TinyMCE are ignored by the screen readers (RGAA 1.2), the path of the element, a navigation, is named (12.6); the attributes of presentation of its frame and of the tables of the interface go (10.1).
+- On the page of the messages, the identifiers repeated by the hidden drawer of the messages are unique (8.2).
+- The tables of the summary of the retention of the data get a caption and the headers of their rows (5.4, 5.6); the user report of the gradebook, a complex table, a caption and a summary of its structure (5.1).
+- A page without a title of level 1 (the forgotten password) gets one, for the screen readers (9.1).
+- Login page: the text beside the form, on the brand colour, lost its transparency, which took it under 4.5:1 with some brand colours (4.1:1).
+- Moodle 5.3: the frame of the editor TinyMCE 7, without a title, gets the label of its field (2.1); the name of each bank of questions, a link only coloured, is underlined (10.6).
+- The texts of the repairs no longer pass the size past which Moodle, in developer mode, writes a message before the page (which then lost its doctype and its editor).
+- The reports for the tracker of Moodle quote the VPAT where these defects contradict it.
+- No new setting.
+- Tests: PHPUnit (the grids: every criterion, every string in both languages, the counts). Checked in the browser on Moodle 4.5: each repair, the grid in the three referentials on a computer and a phone, its download; axe without error on the 16 pages touched, in light, dark, yellow on black, cream and enhanced contrast (light and dark).
+
+## 1.51.1 — dark mode: what was left light, found page by page
+
+Found by a check of the contrast of 98 pages of Moodle in dark mode (administration, activities, reports, gradebook), the boxes and rows that Moodle paints in light colours written at build time, and that stayed light under the light text of the dark mode, are dark (WCAG 1.4.3):
+
+- the box « A new version is available » of the plugins overview and of the check of the plugins (information, or warning and danger for a version not stable);
+- the rows of a plugin missing or downgraded, of the upload of users (warning, error, done), the state of a badge, the files of a restore that failed, an error of a setting: the soft colours of the states of Épure;
+- the rows of the activity report of a course, the actions of the user tours, the tables of YUI (list of the events);
+- the links of the text of the footer (now in the editor, 1.51.0), underlined as the links of a text; the links of the pills (tree of the data registry); the buttons « outline dark » (reset of the columns of the question bank).
+- In both modes, the technical name under each event of the list of the events (#888, 3.5:1 on white) takes the muted text of the theme.
+- No new setting.
+- Checked in the browser on Moodle 4.5: axe, no contrast left in dark mode on the 98 pages; the boxes that only appear with a state (an update, a plugin missing) checked one by one.
+
+## 1.51.0 — the text of the footer in the editor
+
+- The text of the footer is written in the editor of Moodle (TinyMCE), in the tab Footer and in the getting started, as any text of the site: bold, links, images, columns (a table, or a row of Bootstrap in the source code). It was a field in Markdown.
+- With IOMAD, the text of the footer of a company too (company profile › Appearance); empty, the text of the site.
+- At the upgrade, the texts already written in Markdown, of the site and of the companies, become HTML: nothing to write again.
+- The text of the footer takes the width the links leave, room for its columns; its images keep to it.
+- The HTML is cleaned by Moodle when shown (no script); the e-mails take it as text, as before.
+- The editor of the footer saves nothing by itself (no autosave): the text is saved with its page.
+- No new setting.
+- Tests: PHPUnit (the columns kept and the HTML cleaned, the Markdown turned into HTML at the upgrade). Checked in the browser on Moodle 4.5: the editor in the settings and in the getting started, the footer in three columns on a computer and one under the other on a phone.
+
+## 1.50.2 — charts, focus, lists, long addresses and capitals
+
+Repaired in the page, on every version of Moodle and IOMAD:
+
+- The charts of Moodle (reports of the quizzes, statistics) were a canvas hidden from the screen readers (role presentation): they are images named by their title (« Chart: Overall number of students achieving grade ranges »), their data still in the table below (RGAA 1.1, 1.3).
+- When a window of Moodle closes after an action that drew the page again, the keyboard focus fell to the top of the page: it comes back to the same control drawn again, else to the title of the page (RGAA 12.8).
+
+The content checker of the editors and the guide « Accessibility of the course » find three more mistakes:
+
+- Lists written by hand, two lines or more that begin with a dash, a bullet or a number, as paragraphs or as lines of one paragraph (serious, RGAA 9.3): the guide makes them real lists in one click, numbered for numbers, the other lines kept.
+- Long addresses (more than 35 characters) as the text of a link (minor): the guide gives them a text, as the vague links.
+- Texts written in capitals, four words or more one after the other (minor, a good practice): harder to read, and spelt by some screen readers. Acronyms are not counted.
+- The tables without headers are marked in the guide in one click as their header (the first row) or as a table of layout (role presentation), or left as they are.
+
+The panel « Aa »:
+
+- A new switch « Stronger keyboard focus »: a white ring inside a black one, 3 px each, seen on any background, the header included. Part of the profile « Low vision »; with its setting of the display by default of the site (off), as the other switches.
+
+- The page « What Épure covers » says it (headings and lists, tables, links, focus, charts, texts in capitals).
+- Tests: PHPUnit (the lists, addresses and capitals found; the lists made, the table marked as layout, the link given a text; the preference). Checked in the browser on Moodle 4.5: the guide and its fixes, the line under the editor and the window on saving, the focus in two colours, the chart of the report of a quiz, the focus back after a window.
+
+## 1.50.1 — smaller defects repaired, found on the pages of Moodle
+
+Found by going through 49 pages of Moodle (every activity, the pages of the teachers, of the learners and of the administration), repaired in the page, on every version of Moodle and IOMAD:
+
+- The session stays open while a text is written (submission of an assignment, post of a forum, entry of a database or of a glossary, page of a wiki, submission of a workshop, lesson, feedback): Moodle kept it only during a quiz, and a learner who writes slowly lost the text (RGAA 13.1).
+- The timer of a quiz with a time limit (role timer, not read) tells « 5 minutes left » then « 1 minute left » to the screen readers (RGAA 13.1).
+- A page left without a title by a plugin gets its heading and the name of the site (RGAA 8.5).
+- A link that opens a new window says it to the screen readers (« opens in a new window »).
+- The fields of personal data of the forms of the profile give their purpose (autocomplete: given-name, family-name, email…; RGAA 11.13).
+- A picture of a user that repeats the name beside it stays silent (RGAA 1.2).
+- The title of a link starts with its visible text (breadcrumb, roles of the participants, names of the sections in edit mode); a link of a symbol only (« ◄ », « ► ») takes its title as its name (RGAA 6.1, WCAG 2.5.3).
+- The sorted column of a table says its order (aria-sort).
+- The menus and parts to open say from the start whether they are open (user menu, « Add discussion topic », « More actions »; RGAA 7.1).
+- The buttons of the navigation of a quiz say the state of their question (« Question 1 - Not answered, This page, Flagged »), not only by colour (RGAA 3.1); the button « Flag question » carries the name of its visible text (WCAG 2.5.3).
+- The frame of an H5P content has a title, the name of the activity (RGAA 2.1).
+- The actions repeated in a table say the line they act on (« Edit : Manual enrolments », « Move : … »; RGAA 6.1, 11.9).
+- The links and buttons of an icon only take the title of their icon as their name (« Collapse » of the gradebook; RGAA 6.2).
+- Épure itself: the links of the page « To do » say their course, the badges of accessibility of the edit mode their activity (the same text repeated, RGAA 6.1).
+- The page « What Épure covers » says it (forms, titles of the pages, time limits).
+- No new setting.
+- Tests: PHPUnit (the title of a page without one). Checked in the browser on Moodle 4.5: each repair on its page, the timer at 5 and at 1 minute, no error of JavaScript.
+
+## 1.50.0 — more defects of Moodle repaired in the page
+
+Four defects of Moodle itself, found by an RGAA audit of a Moodle platform, repaired in the page where a theme can, on every version of Moodle and IOMAD:
+
+- A field whose label is hidden, or which has a name only for the screen readers (the searches of the timeline and of the messages, the courses of the calendar, the message to write), said nothing to whoever sees it (RGAA 11.1): it gets that name as its title, shown on hover; the page does not change.
+- The lists that update the page as soon as a choice is made (the courses of the calendar, the filters of « My courses » and of the timeline, the choices of a page) did not say it (RGAA 7.4): they say it to the screen readers (« The list is updated as soon as a choice is made »).
+- Links that act as buttons without leading anywhere (the arrows of the month, the days and the events of the calendar, the actions on a course, « Mark all as read », the contact of the data protection officer) were said to be links (RGAA 7.1): they are buttons, and obey Space.
+- Status messages missed by the screen readers (RGAA 7.5) are told by a region of Épure there from the start of the page: the error of the login form, shown with the page; the number of messages selected; the first notification, whose region of Moodle appeared with it; « No courses » once the courses are filtered.
+- The repairs now also run on the login page, which has no header of the site.
+- No new setting.
+- Checked in the browser on Moodle 4.5: the titles, the notes, the buttons, the error of the login form told.
+
+## 1.49.1 — the IMS content packages too
+
+- Accessibility of the course: the guide reads the IMS content packages as the SCORM packages (1.49.0): their authoring tool, Storyline and Rise from their data, HTML pages as the course, their PDF files and documents. They were a point to confirm only. A point already confirmed stays so.
+- The page « What Épure covers », the README, the wiki and the descriptions of the plugins directory say « SCORM and IMS packages ».
+- The report of the guide downloaded as PDF or as an HTML table: each point to fix or to confirm on a line of its own (they ran together in one paragraph).
+- The embedded contents of a Rise course named by their site and their address, shortened: two Genially of the same course told apart.
+- No new setting.
+- Tests: PHPUnit (an IMS content package read from the item of its revision). Checked with a real Storyline package added as an IMS content package.
+
+## 1.49.0 — the guide reads the SCORM packages
+
+- Accessibility of the course: the guide reads the content of the SCORM packages, from their files as Moodle unzipped them, without running any of their scripts. It recognises their authoring tool first:
+  - Articulate Storyline: each slide is read from its data; the images and buttons seen by the screen readers whose text alternative says nothing (none, or the name of a file or of a shape: « bandeau.png », « bt_suivant.png », « Rectangle 3 ») are counted once each, the states of a button (normal, hover) as one; the sounds without captions, once by file.
+  - Articulate Rise: its blocks are read; its images without a text alternative, but those of decoration (cover, backgrounds, avatars of quotes); its vague links and tables; its sounds (transcript to confirm) and its embedded contents (Genially, YouTube…, to confirm); the Storyline blocks it holds, as above.
+  - A package of HTML pages: its pages are read as the texts of the course.
+  - Captivate, iSpring: named, with the advice for their accessible publishing.
+  - In all of them, their PDF files and documents are checked as those of the course.
+- Two new mistakes, blocking: « Images and buttons of the package without a useful text alternative » and « Sounds of the package without captions », each with what to do in the authoring tool. The point to confirm of the package is named after its tool, with its advice (the keyboard, the order of reading and the interactions stay for a person to judge); a point already confirmed stays so.
+- A package is corrected in its authoring tool, then published again: the guide says what to fix, not where on the page.
+- The page « What Épure covers » has a point « SCORM packages » among what the guide checks; the README, the wiki (Accessibility, Management dashboard) and the descriptions of the plugins directory say it.
+- No new setting.
+- Tests: PHPUnit (packages of Storyline, Rise and HTML built for the tests: the names that say nothing, the states of a button, the objects hidden from the screen readers, the sounds by file, the images of decoration of Rise, the embedded contents). Checked with two real packages, Storyline 360 and Rise 360.
+
+## 1.48.2 — a score of 100 % only without any mistake
+
+- Accessibility of the course: the score of a course is the average of the scores of its parts, and it was rounded to the nearest: a course of 45 parts with one serious mistake (44 parts at 100, one at 85, 99.67) showed 100 %, beside « Serious: 1 ». It is now rounded down: 99 %. 100 % only when no part has a mistake left. The same on the management dashboard, for the average of the courses, of the categories and of each week.
+- No new setting. The guide shows the corrected score at once; the scores of the management dashboard already kept are corrected at the next reading of each course (when it changes, or by the nightly task of the next week).
+- Tests: PHPUnit (one serious mistake among 45 parts makes 99 %).
+
+## 1.48.1 — the link to « Épure and personal data »
+
+- The page « Épure and personal data » had no link in the administration: Moodle reads the settings of the theme with the appearance, before it makes the category « Privacy and policies » where the theme put it, so the link was never added, nor its task in the card « Appearance » of the home of the administration. It is now with the other pages of Épure (Site administration › Appearance › Themes), and in the card « Appearance »; its address does not change (`/theme/epure/dataprotection.php`).
+- No new setting.
+- Tests: PHPUnit (the page is in the administration and in the card « Appearance »).
+
+## 1.48.0 — Épure and personal data
+
+- A new public page, « Épure and personal data » (`/theme/epure/dataprotection.php`, open without logging in, to give to the data protection officer): what the theme keeps on the users (the display preferences, the cookie of a visitor, the shortcuts in the browser, the points confirmed in the guide, the documents « My summary », the caches, the scores), where, how long and what each one can do about it; then, point by point, who answers the obligations of the GDPR: the theme (minimisation, no outside service called, local voices only for the reading aloud, a cookie of comfort only, export and deletion through the privacy API of Moodle, the technical rules of keeping, the learner in control of their documents, security of the verification, backups without the users), Moodle (requests, policies, logs, data registry), the organisation (record, legal basis, processors, data protection officer, impact assessment) or the plugins added. Each point with its articles of the GDPR (and the guidelines of the CNIL on cookies in France; the general principles outside the European Union). Each step of a document « My summary » told as it is: revoked, its content erased at once; expired, erased by the nightly task; then remain its code, its dates and a fingerprint of its content until the learner or the account deletes it; its PDF never stored. A visible note: the country of the site sets the references shown, not the law that applies (the GDPR can apply outside the Union, article 3). At the end, a technical extract to include in the record of processing activities and to complete: what the theme can tell, and what remains to the organisation (controller, legal basis, recipients, host, justification of the durations). An aid to compliance, never a legal advice: the page describes what the code does, not a conformity.
+- Linked from the card « Appearance » of the home of the administration (from 1.48.1; the link of 1.48.0 in « Privacy and policies » was never added).
+- No new setting.
+- Tests: PHPUnit (every data, point and field with its words and its references in each framework; every data declared to the privacy API is on the page). Behat: the new page in the pre-audit of the pages of a visitor.
+
+## 1.47.0 — what the theme covers, the capabilities of the guide, the follow-up of the scores
+
+- A new public page, « What Épure covers in accessibility » (`/theme/epure/coverage.php`, open without logging in, to give to those who choose or audit the platform): for each point of the referential of the country of the site — the RGAA 4.1.2 in France, the EN 301 549 in the European Union, the WCAG 2.2 elsewhere, the others a link away — who answers it: the theme on every page (skip links, regions, visible focus, contrast of the colours of the theme, zoom and reflow, spacing of the text, animations, repairs of the names and roles of Moodle, status messages, shortcuts, size of the targets, accessibility statement), the guide « Accessibility of the course » in the courses (images, links, headings, tables, contrast, frames, videos, languages, documents, instructions…), the authors of the contents (colour alone, audio description, clarity, time limits), Moodle and its plugins (title and language of the pages, forms, dragging). Each point with its criteria; those new in the WCAG 2.2 marked beyond the RGAA or the EN 301 549. The correspondences are indicative: only an audit tells the rate of conformity. Linked from the accessibility statement and from the settings « Accessibility ».
+- The accessibility of the theme apart from the rest of the administration: in « Reports », a category of its own, « Accessibility (Épure) » (the accessibility of the courses in the management dashboard, once the guide is on; what Épure covers; the accessibility statement; the checklist « Making my courses accessible »; the guide « Which profile to choose? »), shown in a card of its own. On the home of the administration, in the cards already there: with the settings of Épure (card « Appearance »), the accessibility settings of the theme (the tab opened), the statement step by step and what Épure covers; with the reports, the accessibility of the courses, once the guide is on.
+- Two capabilities, the first of the theme: `theme/epure:useaccessibilityguide` (open the guide « Accessibility of the course ») and `theme/epure:confirmaccessibility` (confirm its points: subtitles, documents, instructions…). Both given to the teachers and the managers, and cloned from `moodle/course:update` at the upgrade: nothing changes until an administrator changes a role. Without the second, the boxes of confirmation are shown disabled, and nothing is confirmed; the corrections (text alternatives, names, instructions…) stay to whoever may change the activity, as before.
+- The management dashboard, « Accessibility of the courses »: a part « State of the computation », for the administrators of the site only: the courses whose score is up to date this week, the computations waiting, the last nightly run; with an alert when the cron has not run for a day, when the nightly task is disabled or failing, or when computations fail, and a link to the scheduled tasks.
+- No new setting.
+- Tests: PHPUnit (the capabilities: a teacher without the right to confirm reads the guide; the state of the computation and its alerts; every point of the page with its words and its criteria, in each referential). Behat: the new page in the pre-audit of the pages of a visitor.
+
+## 1.46.0 — the text of the PDF, to read and to hear
+
+- The preview of the files: a PDF can be shown as text, with « Show the text » (and back with « Show the PDF »): page by page, its lines joined into paragraphs, its items of lists apart, in the font, the size and the colours of « Aa », for whoever reads with difficulty or with a screen reader; its layout stays in the PDF. A PDF without text (scanned images) says so; a protected or damaged one cannot be read here, and stays to download.
+- The page of a resource that shows its PDF in the page (« Embed »), or a document of an office suite: « Show the text of the document » under it, the same text.
+- The reading aloud of « Aa » reads them: the PDF shown by the browser cannot be read by the page, so the reading shows its text first, then reads it. In the preview, the bar of the reading goes into the window (which keeps the rest of the page out of reach) and reads the window, not the page behind; the window leaves room for it at the bottom of the screen. Back in the page once the window is closed.
+- The reading aloud starts at the place clicked or reached with the keyboard last (a card of the administration, a paragraph), when it is still on the screen; else, as before, at the block shown at the top of the screen. It reads the whole page, from its header (its title, the cards of the home of the administration, which it skipped) to the end of its content, without its footer.
+- Accessibility of the course: its button says « Save changes » when the page corrects something (text alternatives, names, titles of frames…), and « Save the confirmations » as before when it only confirms; its message after saving, « The changes are saved. » when something was corrected, « The confirmations are saved. » else.
+- Accessibility of the course, what is to confirm: the use of colours only in the texts that use colours (a colour of text other than black, a background, a highlight, the classes of colour), in the part that holds them; the instructions only in the activities where the learners act (assignments, quizzes, workshops, lessons, forums, databases…) and that give some. They were asked once for the whole course, on its presentation, whatever it held: a course without colours nor instructions has now nothing of the kind to confirm. The points already confirmed for the whole course stay saved, no longer asked.
+- Accessibility of the course, a new mistake, serious: an assignment or a workshop that does not say what to do (no description, no instructions of the activity or for the submissions, no file given with them). A learner does not know what to hand in, how, nor by when. The guide gives a field to write them, saved with the button at the bottom of the page into the instructions of the activity (of the assignment) or for the submissions (of the workshop), a paragraph for each block of lines; never over instructions written meanwhile, only by whoever may change the activity. The instructions written elsewhere are changed in the settings of the activity: their layout (lists, links, files) would not survive a field of plain text.
+- The text of a PDF is read on the server by smalot/pdfparser 2.13 (LGPL 3.0, bundled in `thirdparty/pdfparser`, 840 KB), a PDF of 10 MB at most, and kept by content of file, as the text of the documents of an office suite (1.21.0).
+- No new setting.
+- Tests: PHPUnit (the text of a PDF: its pages, a paragraph on several lines joined; a PDF without text; the lines into paragraphs and items). Checked in the browser: the preview of a PDF as text, the reading aloud in the preview and under a PDF embedded in the page of a resource.
+
+## 1.45.0 — the reading aloud reads the boxes of C4L and the text alternatives of the images
+
+- « Aa », reading aloud: a text written straight in an element, without a paragraph, is read too. The boxes of Components for Learning (C4L: « Key concept », « Tip », « Reminder », « Attention »…) put their text in a div, and the reading skipped them; so did it with the names of the activities on the page of a course, and with the texts of other plugins of the editor or of activities written the same way. Only the own text of such an element is read, with its words in links or in bold: the paragraphs and lists it holds are read on their own, once. The buttons, the lists to choose from, the menus and the navigations are not read: they are controls, not texts.
+- A note named for the screen readers (role="note" with aria-label, as each box of C4L) is said by its name before its first text: « Tip. … », « Attention. … », as a screen reader does; its icon alone tells nothing to the ear.
+- The images with a text alternative are read by it, in the order of the page: « Image: plan of the exits » (an image in a paragraph, just after the text of the paragraph; an image that is a link, by its alternative). The decorative images (an empty alternative, role presentation or none) and the icons of Moodle are not read.
+- No new setting.
+- Checked in the browser with the markup of C4L and with images (with an alternative, decorative, an icon, a link) (the voice replaced by a recorder): each box read once, with its name, in the order of the page.
+
+## 1.44.0 — the review of the plugins directory
+
+The review of Épure for the Moodle plugins directory recommended it for approval, with four points to fix in a later version. They are fixed:
+
+- Backup and restore (#73): the points of accessibility a teacher confirmed in the guide « Accessibility of the course » (subtitles of a video, accessible document…) are backed up with the course, and come back when it is restored, duplicated or imported, each with its activity in the new course; who confirmed each point, only when the users are backed up (else the guide says « Unknown user »). A point the course already has, in a restore into an existing course, is kept once. The scores of the course are not backed up: they are read again from the course restored.
+- Privacy (#76): the field of the activity of a point confirmed (cmid) is declared in the metadata of the privacy API, with the others.
+- Boilerplate (#74): the script of « Moodle is working » (javascript/busy.js) has its `@copyright` and `@license`, as every other file of PHP and JavaScript of the theme.
+- Templates (#75): the window of the preview of the files and the bar of the reading aloud are made from Mustache templates (theme_epure/file_preview, theme_epure/read_aloud_bar), no longer from HTML written in the scripts. Nothing changes for the users.
+- No new setting.
+- Tests: PHPUnit (a course backed up and restored, with and without the users: the points, their activity, their teacher).
+
+## 1.43.0 — defects of Moodle found by an RGAA audit, repaired by the theme
+
+An RGAA audit of a Moodle platform (not one with Épure) found defects of Moodle itself, which a theme can repair in the page. Épure now does:
+
+- The month of the calendar (the page and its blocks): its table gets the month as its caption, hidden from the eye, and its day headers say they head columns (RGAA 5.4, 5.7). Again on each change of month.
+- The links that Moodle makes buttons (role="button": the sections to fold, the notifications, the menus…) obey the key Space, as the buttons do, not only Enter (RGAA 7.3). The handlers of Moodle that already answer Space keep doing so, once.
+- A required field says so in the text of its label, « (required) », after its name, in the colour of the label (legible in every display), for the eye and the screen readers; Moodle only marked it with an icon hidden from the screen readers. The note « Required » at the bottom of the form, which explains the icon, is no longer hidden from them (RGAA 11.10). In the forms opened in a window too.
+- The navigations of Moodle without a name get one, which tells them apart (RGAA 12.6): the letters that filter the people by their name (« First name », « Last name »), the pages of a list when Moodle gives them no name (« Pages »), the choice of the page (« Choice of the page »), the course index.
+- « My courses »: the label of the search is visible above its field, not only given to the screen readers (RGAA 11.2); the field no longer repeats it as a placeholder.
+- Already done: the links of the footer are in lists (RGAA 9.3).
+- No new setting.
+- Tests: Behat (the caption and the headers of the calendar, the mark of a required field and its note, the name of the course index, the key Space on a section to fold, the letters and the choice of the page of the participants, the pages checked by axe). The pages of a list were already named « Page » by Moodle.
+
+## 1.42.0 — « Aa » says when the display is yours, and a guide to choose a profile
+
+- The button « Aa » of the header says when the display is the one the user (or the visitor) chose, not the one of the site: a dot in its corner, in the colour of its letters, and « (customised) » in its name, for the screen readers and on hovering. For whoever no longer finds the usual colours of the site, and for whoever helps them. A choice equal to the display by default of the site is not counted; the dot follows the changes made in the panel at once.
+- A guide « Which profile to choose? » (`/theme/epure/profiles.php`, open without logging in, to print or to give): how to open the preferences, then each profile (Dyslexia, Low vision, Concentration, No flashing) with whom it is for, what it changes one by one and how to adjust it; the preferences to choose on their own (size of the text, colours yellow on black and cream, reading aloud, no motion); what is kept from one visit to the next. Linked from the panel « Aa » and from the accessibility statement. For the learners and the disability advisers.
+- No new setting.
+- Tests: PHPUnit (customised or not, the display by default of the site, the button off; the guide). Behat: the guide in the pre-audit of the visitors, in every display.
+
+## 1.41.0 — « My summary », a PDF tagged for the screen readers (PDF/UA)
+
+- The PDF of « My summary » is tagged for the screen readers (PDF/UA-1, ISO 14289-1): its titles, paragraphs, tables and links are in its structure, in the language of the page; the QR code is an image with its text (the address of the page of verification); the logo, the band of the brand and the footer of each page (the code of verification, the number of the page) are decorations, which the screen readers skip; the fonts are embedded (DejaVu Sans, for the letters of almost every language). The page « My summary » says so.
+- Made with tc-lib-pdf 8.84, the successor of TCPDF by the same author (LGPL 3.0, bundled in `thirdparty/tclib` with its packages and the font DejaVu Sans; 3.3 MB compressed), which needs PHP 8.2. With PHP 8.1 (Moodle 4.5), the PDF is made as before with the TCPDF of Moodle, not tagged, and the page stays the accessible version.
+- Checked with veraPDF 1.28, the validator of the PDF/UA, on every version of Moodle and IOMAD with PHP 8.2 and later, in the continuous integration.
+- No new setting.
+- Tests: PHPUnit (the structure, the language, the title shown and the profile PDF/UA of the PDF; checked by veraPDF where it is given).
+
+## 1.40.0 — an accessibility statement for each IOMAD company
+
+- With IOMAD, a company responsible for its own service can publish its own accessibility statement, instead of the one of the platform: who publishes it, the audit, the status, the contents not accessible, the contact. Filled step by step with the guided form of the platform, from the company profile (Appearance › Footer, « Fill it step by step »), by those who change the appearance of the company. Kept apart from the statement of the platform, which does not change.
+- Once published, the users of the company, its login page and its address show it, with the name of the company by default; the mention of the footer (« Accessibility: partially compliant ») gives its status and links to it. Until then, and for the companies without one, the statement of the platform.
+- No new setting.
+- Tests: PHPUnit (the statement of the platform, the own statement of a company kept apart, saved step by step, forgotten once emptied; with IOMAD, its name and its form).
+
+## 1.39.0 — the score of accessibility in « My courses », in the edit mode and in a file
+
+- « My courses », the table of the courses taught: a column « Accessibility », the score of each course and its blocking mistakes, linked to its guide, sortable with the keyboard like the other columns; « not read yet » before its first reading. Only where the teacher can open the guide of the course; in the download of the table (CSV, Excel, PDF…) too. The scores are those the management dashboard keeps, read in the background: the page computes nothing.
+- The bar of the edit mode of a course: what is left to fix and to confirm, with the score of the course, as on its guide.
+- Management dashboard, « Accessibility of the courses »: a download of every course of the platform, of the category chosen or of the IOMAD company (CSV, Excel, ODS, PDF…), each with its category, its score, its mistakes by severity and when it was read: for the files of a quality process or an annual audit.
+- No new setting.
+- Tests: PHPUnit (the column, before and after the reading, the guide off; the bar of the edit mode; the download of the section).
+
+## 1.38.0 — the accessibility of all the courses on the management dashboard
+
+- Management dashboard, a section « Accessibility of the courses »: the average score of the courses (as their guides compute it), how many courses have a blocking mistake, their mistakes by severity, the courses with the lowest scores (each linked to its guide), the categories with the lowest averages, and the score week by week over the last 12 weeks, written and repeated by a bar, with the points gained or lost. A list narrows it to a category and its subcategories; with IOMAD, the dashboard of a company to its courses.
+- The scores are computed in the background, by the cron, never while a page is shown. A course changed (an activity, a section, a file, a correction from its guide) is read again by an ad hoc task (« Accessibility score of a course changed ») at the end of the next slot of five minutes: the changes made one after the other are read once, and the activity of the learners within a slot writes nothing more. Each night, a scheduled task (« Accessibility scores of the courses ») reads the courses not read this week, as their guide does and from its cache, 10 minutes at most, the others the next night. One score per course and per week, kept a year; the scores of a course deleted with it.
+- Where the guide is on: for the site, or for the IOMAD companies that turned it on for themselves (the site leaving it off, as by default); the dashboard of a company shows the section when its guide is on. Off everywhere, no task reads anything and the section is not shown.
+- No new setting. A new table (theme_epure_a11yscore), without data about the users.
+- The focus kept clear of the fixed bars (theme_epure/focus_clear) tells Moodle that the page may still scroll, the moment it checks: the acceptance tests waited for it no longer, and clicked a button that scrolled away (the scenario of the getting started failed now and then at its first run, at one step or another).
+- Getting started, step 2: the line that says what the model of the login page did is kept before it is said; choosing a model moved « Save and continue » down by a line, under a quick click (the scenario of the getting started failed now and then, at its first run).
+- Tests: PHPUnit (the week, the task once a week and again on a change, its time limit, the year kept, a course deleted, the ad hoc task after a change, once for several, the dashboard, a category, the trend, the guide off, on for a company only).
+
+## 1.37.0 — the severity of the mistakes and a score in the accessibility of the course
+
+- Accessibility of the course, the severity of each mistake, said in words and repeated by its colour: blocking (some learners cannot use the content: images, links of images, frames without a title, videos without subtitles, scanned PDF, moving texts…), serious (they use it with difficulty: tables, titles, contrast, untagged PDF, order of the key Tab, vague links…) or minor (shared or vague names, documents without a title, ids used twice…). Each mistake shows its severity; the report in a file too.
+- A score of the course, out of 100 %: the average of the scores of its parts, each kind of mistake taking off 40 points if it is blocking, 15 if serious, 5 if minor; the points to confirm do not count. With the number of mistakes of each severity under it, and how it is computed.
+- « To fix first »: the parts with a blocking mistake, linked, those corrected on the page itself first.
+- A filter of the parts: all, blocking, serious, minor or to confirm; the number of parts shown is told.
+- In edit mode, the pill of an activity with mistakes in the colour of the worst one.
+- Getting started, step 2 (login page), from Moodle 5.0: the file manager of the login image grew by a line once its files were listed (its path, « Files »), and « Save and continue » moved away from a quick click, which then did nothing. The line is kept while the files are asked for: nothing moves.
+- Reading aloud: the page leaves room under the bar, its height (several lines with a large text): the end of the page (the button to the next activity, the footer) scrolls out from under it, and a field reached with the keyboard is kept clear of it. The utterance being said is kept: Chrome could let it go and never tell its end, which stopped the reading in the middle of the page.
+- README: the cookie of the visitors (`theme_epure_a11y`), to name in the cookie notice of the site; exempt from consent, as a cookie of a service the user asked for.
+- Tests: PHPUnit (every mistake has a severity; the score of a part and of the course; to fix first; the filter). Behat: the getting started clicks « Save and continue » without waiting for the file manager, as an administrator.
+
+## 1.36.0 — reading aloud, « Aa » for the visitors, more checks of the accessibility of the course
+
+- « Aa », reading aloud: a switch shows a bar at the bottom of the screen (Read, Pause, Resume, Stop, speed from 0.75 to 1.5) that reads the text selected, else the page from the block shown at the top of the screen, each block marked while it is read and kept on the screen. With the voices of the device only, in the language marked in the text (an English passage read in English): nothing leaves the browser. The switch is not offered in a browser without voices; a profile keeps it, as the colours.
+- Reading aloud, the voices: only those installed on the device; a voice of a service on the network (localService false), which would receive the text, is never used, nor a voice of another language. A passage in a language without a voice on the device is not read, and the bar says so; a device with no voice of its own is not offered the reading. A reading that fails stops and the bar says so, rather than going on to the next passages; stopped by the bar itself, it is not a failure. On a phone, the text selected just before the button is touched is read (touching the button clears the selection).
+- « Aa » for the visitors (not logged in, or guests): their choices are kept in a cookie of their browser (theme_epure_a11y, a year), applied by the server from the first paint, and, once logged in, for what they never chose in their profile. The login page, which has no header, gets the button in its top right corner. Nothing is stored on the server for them. Each value of the cookie is checked as Moodle checks those of a profile: a switch is 0 or 1, nothing else, a size, a font, a colour or a guide one of theirs; anything else is left out.
+- Accessibility of the course, four more mistakes found in the texts of the course: titles without text, texts that scroll or blink by themselves (marquee, blink; WCAG 2.2.2), an order of the key Tab of their own (tabindex above 0; WCAG 2.4.3), identifiers used twice (WCAG 4.1.1). The first three are corrected from the guide, each by a box per text: the empty titles taken away, the moving texts made still, the order of the page put back (tabindex 0).
+- « Aa », a profile whose saving failed (the server did not answer, the cookie refused) said « Profile applied » all the same: it now says that it is applied to this page but not saved, to be tried again. The save tells whether it worked, and the cookie of a visitor is read back.
+- Pre-audit: the colours yellow on black and cream of « Aa » are checked on every page of the pre-audit, on every version of Moodle and IOMAD (forms, notifications, tables, the components of Moodle 5.3, the pages of IOMAD): yellow on black with axe, as light and dark; cream, an overlay that axe does not see, by measuring the contrast of each text and its background as the overlay draws them (a text already failing in light is left to axe, a text over an image is not measured).
+- Reading guide: under the windows that open over the page (dialogs and their backdrop, popovers, tooltips, the panel « Aa », the messages), over the page and its fixed bars; it was over everything. It moves once per frame of the screen, however often the pointer moves.
+- Text at 200 % on a phone of 320 pixels: the grids of cards (key figures, activities, courses, catalogue, indicators, settings…) kept a width in rem that doubled with the text and went past the screen; they now fit in it. The colours of the palette in the settings go under their name. The pre-audit checks every page with the text at 200 % on 320 pixels too; the header and the navigation bar at the bottom keep the size of their text and of their targets of the text at 100 % (at least 15 px, targets of 60 px at the bottom).
+- Cream colours, what the pre-audit found: the overlay takes up to a tenth off the contrasts, and the colours that reached 4.5:1 just above it on white fell under it (white on a red brand colour 4.1:1, the greys of Moodle 4.4:1). Under the overlay, the colours of the brand, of the accent and of the header are now computed for it, as in light mode with each contrast measured as the overlay draws it: the text on the buttons stays the one of the light mode (white stays white), their fill darkens as little as needed; also for the colours of each IOMAD company.
+- The grey of the secondary texts and buttons and the red of the errors and of what is late are a little darker than Moodle's (5.7 and 6.6:1 on white, from 4.8 and 5.3:1): they keep 4.5:1 on the grey surfaces of the page and under the cream overlay. The red that the assignment writes in its own styles (late, not graded) too.
+- Text at 200 % on a phone of 320 pixels, what the pre-audit found: the choice of the format of the download of « My courses » and the choice between the cards and the table, the figures of the cards of the courses and of the banner of the course, the dates of an activity in its header (Moodle 5.x), the buttons of the filters of the participants, the maximum grade of a quiz and the marks of its questions now go on several lines rather than past the screen.
+- No new setting. The reading aloud is a new preference of the users, exported and deleted with the privacy API.
+- Tests: PHPUnit (the cookie of the visitors, checked; the reading aloud; the four checks and the three corrections; the colours under the cream overlay, for any brand colour).
+
+## 1.35.0 — profiles, a reading guide and text up to 200 % in « Aa »
+
+- Display preferences « Aa »:
+  - Profiles, set in one click, which replace the preferences of the user (the colours kept), each then changed as the user wishes: « Dyslexia » (Lexend, text at 115 %, more spacing, shorter lines, a reading ruler), « Low vision » (text at 150 %, Atkinson Hyperlegible, more contrast, underlined links, scroll bars shown), « Concentration » (shorter lines, no motion, still images, a reading mask), « No flashing » (no motion, still images). The panel says which profile was applied.
+  - Text up to 200 % (WCAG 1.4.4): 150, 175 and 200 % besides 90, 100, 115 and 130 %, each size with its percentage. The page reflows without scrolling across down to 320 pixels; on phones, the header and the navigation bar at the bottom keep their size.
+  - A reading guide: a ruler under the line read, or a mask that darkens all but a few lines around it. It follows the pointer, or the element reached with the keyboard; hidden from the screen readers, it lets every click through.
+  - Colours yellow on black (black surfaces, yellow text, light blue links, for low vision) and cream (a coloured overlay that takes the glare off the white, against visual stress), besides light, dark and as the device.
+  - The font Lexend, besides Atkinson Hyperlegible and OpenDyslexic (already bundled with the theme).
+- With a plugin on the site that has its own panel of display preferences on every page (local_accessibility, local_a11y or local_accessibilitywidget): the setting « Button Aa » says so and how to choose one of the two panels (two keys Alt + A, a text enlarged twice). The button « Aa » stays until the administrator unticks it. Without the button, the preferences the users chose in it no longer apply: the display of the site by default.
+- No new setting. The reading guide is a new preference of the users, exported and deleted with the privacy API.
+- Tests: PHPUnit (the new sizes, Lexend, the colours, the guide; the profiles set known choices).
+
+## 1.34.2 — the circle of « Moodle is working »
+
+- « Moodle is working », on the pages of installation and upgrade: the circle could still stay still in Chrome while the next page was awaited, though the time under it went on. Its arc is now painted by the script at its new place on the ring, as the time is written, rather than the ring turned. When the system asks for less motion, the arc moves a quarter of the ring each second, without sliding (it stayed still): a sign that the page is alive. The steps of an upgrade from a version before 1.34.2 still show the circle of the version installed until then.
+
+## 1.34.1 — the number of the version
+
+- The number of the version in the form of a date, YYYYMMDDxx, as the Moodle plugins directory asks: 1.33.0 and 1.34.0 had 2026113100 and 2026113200, days that do not exist. 2026120100, above them, so that the sites that have them are updated. Nothing else changes.
+
+## 1.34.0 — correct the links, the levels of the titles and the colours from the accessibility of the course
+
+- Accessibility of the course: three more mistakes of the texts of the course corrected on the page itself, saved with the button at the bottom: a link whose text does not say where it leads (« click here » alone in its paragraph) gets the new text written in its field, which tells its address and its text now (a link without any text, an icon, gets it as its name); the titles of a text whose levels skip one (a title 2 followed by a title 4), ticked, are put back in order, each keeping its text (the box says the levels before and after: « levels 2, 4 become 2, 3 »); a text too little contrasted, ticked, loses its colours (of the text and of its background) and takes those of the theme, its other formatting kept (the box says the text and its colours). Found exactly as the guide finds them: once corrected, they are no longer counted. A link « here » in a sentence that says where it leads is left alone.
+- Tests: PHPUnit (the links, the titles and the colours found, corrected, nothing left; the levels put in order).
+
+## 1.33.0 — correct the frames, the links of images and the tables from the accessibility of the course
+
+- Accessibility of the course: three more mistakes of the texts of the course (pages, labels, descriptions, chapters of books, sections, summary of the course) corrected on the page itself, saved with the button at the bottom, as the descriptions of the images: a frame without a title (a video, a map, another site) gets the title written in its field, which tells its address; a link made only of an image without a text alternative gets where it leads, written in its field with a preview of the image, as the text alternative of its image (its image is no longer offered among the images to describe); a table without a header, ticked, gets its first row as the header of its columns (the box shows that row; left unticked for a table of layout). The message says what was corrected (« Frames titled: 1. »). For those who may change the part; each change checked against the text as it is now; nothing else of the text changes.
+- Tests: PHPUnit (found as the guide finds them, corrected, nothing left; nothing written for an empty title, a text changed meanwhile or a learner).
+
 ## 1.32.0 — rename an activity from the accessibility of the course
 
 - Accessibility of the course: an activity whose name another activity shares, or whose name says nothing (« Document 2 »), has its name in a field under what is wrong with it, to change there and save with the button at the bottom of the page, with the confirmations and the descriptions of the images (« Activities renamed: 1 »). Renamed as the course page renames them: a subsection with its section, the events and the gradebook. Each field says the activity and its section (« New name of « Course materials » (Block 1) »): two activities of the same name are told apart. For those who may change the activities of the course; not printed.

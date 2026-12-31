@@ -26,6 +26,10 @@ namespace theme_epure\output;
 class core_renderer extends \theme_boost\output\core_renderer {
     use email_renderer;
 
+    /** @var string[] The pages where the users write a text, whose session is kept open while they are shown. */
+    protected const WRITING_PAGES = ['mod-assign-editsubmission', 'mod-forum-post', 'mod-data-edit', 'mod-glossary-edit',
+        'mod-wiki-edit', 'mod-workshop-submission', 'mod-forum-discuss', 'mod-lesson-view', 'mod-feedback-complete'];
+
     /** @var string Tables read as cards on phones ({@see full_header()}). */
     public const CARD_TABLES = '#participants, #overview-grade, table.reportlog, #outlinereport, table.reportbuilder-table, '
         . '.path-local-report_users table.generaltable, .path-local-report_completion_overview table.generaltable, '
@@ -51,6 +55,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $company && \theme_epure\company_style::header_style() === 'brand'
                 && ($url = \theme_epure\company_style::logo_onbrand_url((int) $company->id))
         ) {
+            return $url;
+        }
+        // The logo of the entity of the page on Moodle: its version for the brand-coloured header when it applies.
+        if ($url = $this->entity_logo_url()) {
             return $url;
         }
         if ($url = $this->company_logo_url(['logocompact', 'logo'])) {
@@ -109,6 +117,13 @@ class core_renderer extends \theme_boost\output\core_renderer {
         $company = \theme_epure\company_style::current_company();
         if ($company && ($css = \theme_epure\company_style::css($company)) !== '') {
             $output .= \html_writer::tag('style', $css, ['id' => 'epure-company-style']);
+        } else if (!$company && ($css = \theme_epure\entity::current_css()) !== '') {
+            // On Moodle, the appearance of the entity of the page: its category, or the cohorts of the user.
+            $output .= \html_writer::tag('style', $css, ['id' => 'epure-entity-style']);
+        }
+        // The colour chosen for the active tab of the course format Section tabs, readable in every display.
+        if (($css = \theme_epure\format_colours::css($this->page->course ?? null)) !== '') {
+            $output .= \html_writer::tag('style', $css, ['id' => 'epure-format-colours']);
         }
         // The installable web app: its manifest and its service worker; once turned off, the service worker is removed.
         if (\theme_epure\web_app::enabled()) {
@@ -199,11 +214,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
         }
         // Focus never hidden under the bars fixed at the top and at the bottom of the screen.
         $this->page->requires->js_call_amd('theme_epure/focus_clear', 'init');
-        // ARIA attributes that Moodle and IOMAD write wrongly; the fields of IOMAD with an empty label; the names of the menus.
-        $names = \theme_epure\iomad::installed()
-            ? ['deptid' => get_string('department', 'block_iomad_company_admin')] : [];
-        $menus = ['site' => get_string('menusite', 'theme_epure'), 'page' => get_string('menupage', 'theme_epure')];
-        $this->page->requires->js_call_amd('theme_epure/aria_repair', 'init', [$names, $menus]);
+        // Light logos, made for a coloured header, put on the brand colour where the background is light.
+        $this->page->requires->js_call_amd('theme_epure/light_logos', 'init');
+        // The main menu of the header on one line, when what the header shows after the page takes its room.
+        $this->page->requires->js_call_amd('theme_epure/menu_fit', 'init');
+        $this->aria_repair();
         // The course index scrolls the page back to itself when its drawer does not scroll on its own (styles turned off).
         $this->page->requires->js_call_amd('theme_epure/courseindex_scroll', 'init');
         // Moodle 5.0 nests the tree items of the subsections in the course index; Moodle 5.1 corrected it.
@@ -224,6 +239,13 @@ class core_renderer extends \theme_boost\output\core_renderer {
         // Long settings forms: the buttons to save at the bottom of the screen, the list of the sections beside the form.
         if (\theme_epure\long_form::applies($this->page)) {
             $this->page->requires->js_call_amd('theme_epure/long_form', 'init');
+        }
+        // The text of the document of a resource shown in its page (a PDF embedded…): to read, and to hear read aloud.
+        if ($this->page->pagetype === 'mod-resource-view' && $this->page->cm) {
+            $file = \theme_epure\file_preview::main_file($this->page->cm);
+            if ($file && \theme_epure\document_text::supported((string) $file->get_mimetype())) {
+                $this->page->requires->js_call_amd('theme_epure/resource_text', 'init', [(int) $this->page->cm->id]);
+            }
         }
         if (\theme_epure\course_presentation::applies($this->page)) {
             return $this->render_from_template(
@@ -254,6 +276,14 @@ class core_renderer extends \theme_boost\output\core_renderer {
                 'script',
                 json_encode(['cms' => $editbar['accessibility']['cms']], JSON_HEX_TAG | JSON_HEX_AMP),
                 ['type' => 'application/json', 'id' => 'epure-course-accessibility-data']
+            );
+        }
+        if (!empty($editbar['accessibility']['url'])) {
+            // A button to the guide above the content of the course, beside those of the plugins (ABC Learning Design).
+            $this->page->requires->js_call_amd(
+                'theme_epure/course_a11y_button',
+                'init',
+                [$editbar['accessibility']['url'], get_string('courseaccessibility', 'theme_epure')]
             );
         }
         $editbar = $editbar ? $this->render_from_template('theme_epure/edit_bar', $editbar) : '';
@@ -315,7 +345,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * Previous and next activities at the bottom of the page of an activity, as cards.
      *
      * Moodle shows none when the course index is there; Épure always shows them, without the menu
-     * to jump to an activity, which the course index replaces.
+     * to jump to an activity, which the course index replaces, and with the button « Mark as done » of a manual
+     * completion. From Moodle 5.3, Moodle's own bar at the bottom of the page does the same: Épure shows nothing then.
      *
      * @return string HTML.
      */
@@ -328,6 +359,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
         }
         if (!\theme_epure\activity_page::applies($this->page)) {
             return parent::activity_navigation();
+        }
+        // Moodle 5.3 and later: its own bar at the bottom of the page goes to the same activities, with « Mark as done ».
+        if (\theme_epure\activity_page::core_footer($this->page)) {
+            return '';
         }
         $data = \theme_epure\activity_page::navigation($this->page->cm);
         return $data ? $this->render_from_template('theme_epure/activity_navigation', $data) : '';
@@ -342,7 +377,90 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * @return string HTML.
      */
     public function standard_top_of_body_html() {
+        // The login page has no header of the site: its repairs (the error of the form told) are started here.
+        if ($this->page->pagelayout === 'login') {
+            $this->aria_repair();
+        }
         return parent::standard_top_of_body_html() . \theme_epure\busy::top_of_body($this->page);
+    }
+
+    /**
+     * The repairs of the page (the module theme_epure/aria_repair): the ARIA attributes that Moodle and IOMAD write wrongly,
+     * the fields of IOMAD with an empty label, the names of the menus and of the navigations, the mark of the required
+     * fields, the notes of the lists that update the page; the status messages told to the screen readers.
+     */
+    protected function aria_repair(): void {
+        // ARIA attributes that Moodle and IOMAD write wrongly; the fields of IOMAD with an empty label; the names of the menus.
+        $names = \theme_epure\iomad::installed()
+            ? ['deptid' => get_string('department', 'block_iomad_company_admin')] : [];
+        $menus = ['site' => get_string('menusite', 'theme_epure'), 'page' => get_string('menupage', 'theme_epure')];
+        // The mark of the required fields, the names of the navigations of Moodle that have none.
+        $texts = [
+            'required' => get_string('requiredmark', 'theme_epure'),
+            'paging' => get_string('navpaging', 'theme_epure'),
+            'choice' => get_string('navchoice', 'theme_epure'),
+            'courseindex' => get_string('courseindex', 'courseformat'),
+            // The notes of the lists that update the page as soon as a choice is made (RGAA 7.4).
+            'updates' => get_string('repairupdates', 'theme_epure'),
+            'changes' => get_string('repairchanges', 'theme_epure'),
+            // The time left of a quiz, the links to a new window, the frames of H5P, the charts.
+            'fiveminutes' => get_string('repairfiveminutes', 'theme_epure'),
+            'oneminute' => get_string('repaironeminute', 'theme_epure'),
+            'newwindow' => get_string('repairnewwindow', 'theme_epure'),
+            'h5p' => get_string('repairh5p', 'theme_epure'),
+            'chart' => get_string('repairchart', 'theme_epure', 'TITLE'),
+            'editorpath' => get_string('repaireditorpath', 'theme_epure'),
+            'editorframe' => get_string('repaireditorframe', 'theme_epure'),
+            'gradesummary' => get_string('repairgradesummary', 'theme_epure', 'COLUMNS'),
+            // The repairs of the pages of other plugins.
+            'collapseall' => get_string('collapseall'),
+            'expandall' => get_string('expandall'),
+            'scrolltable' => get_string('repairscrolltable', 'theme_epure'),
+            'progress' => get_string('progress'),
+            'selectall' => get_string('selectall'),
+        ];
+        // The abbreviations of the interface, explained (WCAG 3.1.4).
+        $texts['abbreviations'] = [];
+        foreach (['h5p', 'scorm', 'aicc', 'lti', 'ai'] as $abbreviation) {
+            $texts['abbreviations'][get_string('repairabbr_' . $abbreviation . '_word', 'theme_epure')] =
+                get_string('repairabbr_' . $abbreviation, 'theme_epure');
+        }
+        // The session kept open while the user writes (RGAA 13.1): Moodle does it on the quizzes, not on these pages.
+        // Elsewhere, the forms say how long it lasts without activity (WCAG 2.2.6).
+        global $CFG;
+        $texts['session'] = '';
+        if (in_array($this->page->pagetype, self::WRITING_PAGES, true)) {
+            \core\session\manager::keepalive();
+        } else if (
+            isloggedin() && !isguestuser() && !empty($CFG->sessiontimeout)
+                && !str_starts_with($this->page->pagetype, 'mod-quiz-')
+        ) {
+            $texts['session'] = get_string('repairsession', 'theme_epure', format_time((int) $CFG->sessiontimeout));
+        }
+        // Started inline, not with js_call_amd: the texts of the repairs are longer than the 1024 characters past which
+        // js_call_amd writes a debugging message, before the page, in developer mode (the page then loses its doctype).
+        $json = fn($value) => json_encode($value, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE);
+        $arguments = implode(', ', array_map($json, [$names, $menus, $texts]));
+        $this->page->requires->js_amd_inline("require(['theme_epure/aria_repair'], (repair) => repair.init({$arguments}));");
+        // The display preferences of « Aa » in the frames of the page: the editors, H5P, SCORM, the files shown.
+        $this->page->requires->js_call_amd('theme_epure/frame_preferences', 'init');
+    }
+
+    /**
+     * The title of the page; when a page leaves it empty (some plugins do), its heading and the name of the site, as
+     * every page needs a title (RGAA 8.5).
+     *
+     * @return string
+     */
+    public function page_title() {
+        $title = parent::page_title();
+        if (trim((string) $title) !== '') {
+            return $title;
+        }
+        global $SITE;
+        $heading = trim(strip_tags((string) $this->page->heading));
+        $site = format_string($SITE->shortname, true, ['context' => \context_system::instance()]);
+        return $heading !== '' && $heading !== $site ? $heading . ' | ' . $site : $site;
     }
 
     /**
@@ -389,8 +507,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
         if (!during_initial_install()) {
             $this->page->requires->js_call_amd('theme_epure/still_images', 'init');
         }
-        // The preferences are saved in the profile: guests and visitors who are not logged in do not get them.
-        if (isloggedin() && !isguestuser() && !during_initial_install() && \theme_epure\a11y::panel_enabled()) {
+        // The preferences are saved in the profile, or in a cookie of the browser for the visitors.
+        if (!during_initial_install() && \theme_epure\a11y::panel_enabled()) {
             $this->page->requires->js_call_amd('theme_epure/a11y_panel', 'init');
             $output = $this->render_from_template('theme_epure/a11y_panel', \theme_epure\a11y::panel_context()) . $output;
         }
@@ -456,6 +574,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
         if ($this->company_logo_url(['logocompact', 'logo']) || \theme_epure\logos::url('logomobile')) {
             $classes[] = 'epure-has-mobilelogo';
         }
+        // A header painted by the custom CSS of the IOMAD company: its text and its icons in the colour that reads on it.
+        if ($on = \theme_epure\custom_header::company_on(\theme_epure\company_style::current_company())) {
+            $classes[] = 'epure-header-custom-' . $on;
+        }
         if (\theme_epure\company_style::choice('mobileblocks') === 'hidden') {
             $classes[] = 'epure-mobile-noblocks';
         }
@@ -480,9 +602,31 @@ class core_renderer extends \theme_boost\output\core_renderer {
     public function company_logo_url(array $settings): ?\moodle_url {
         $company = \theme_epure\company_style::current_company();
         if (!$company) {
-            return null;
+            // On Moodle, the logo of the entity of the page ({@see \theme_epure\entity}).
+            $entity = \theme_epure\entity::current();
+            return $entity ? \theme_epure\entity::logo_url($entity->id) : null;
         }
         return \theme_epure\company_style::logo_url((int) $company->id, $settings);
+    }
+
+    /**
+     * Logo of the entity of the page on Moodle ({@see \theme_epure\entity}): its version for the brand-coloured header
+     * when it applies and it has one, else its logo.
+     *
+     * @return \moodle_url|null
+     */
+    public function entity_logo_url(): ?\moodle_url {
+        $entity = \theme_epure\entity::current();
+        if (!$entity) {
+            return null;
+        }
+        $areas = \theme_epure\company_style::header_style() === 'brand' ? ['entitylogoonbrand', 'entitylogo'] : ['entitylogo'];
+        foreach ($areas as $area) {
+            if ($url = \theme_epure\entity::logo_url($entity->id, $area)) {
+                return $url;
+            }
+        }
+        return null;
     }
 
     /**
@@ -498,6 +642,20 @@ class core_renderer extends \theme_boost\output\core_renderer {
             return $this->render_from_template('theme_epure/a11y_mention', \theme_epure\accessibility_statement::mention());
         }
         return '';
+    }
+
+    /**
+     * The button « Aa » on the login page, which has no header: the visitors choose their display before logging in,
+     * kept in their browser.
+     *
+     * @return string HTML, empty without the button.
+     */
+    public function epure_login_a11y(): string {
+        if (during_initial_install() || !\theme_epure\a11y::panel_enabled()) {
+            return '';
+        }
+        $this->page->requires->js_call_amd('theme_epure/a11y_panel', 'init');
+        return $this->render_from_template('theme_epure/a11y_panel', \theme_epure\a11y::panel_context());
     }
 
     /**
@@ -517,7 +675,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
     public function epure_login_sitename(): string {
         global $SITE;
         $company = \theme_epure\company_style::current_company();
-        return format_string($company->name ?? $SITE->fullname, true, ['context' => \context_system::instance()]);
+        // The name of the entity of its login page, on Moodle ({@see \theme_epure\entity}).
+        $entity = $company ? null : \theme_epure\entity::current();
+        return format_string($company->name ?? $entity->name ?? $SITE->fullname, true, ['context' => \context_system::instance()]);
     }
 
     /**
@@ -561,8 +721,26 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * @return string
      */
     public function epure_login_logo_url(): string {
-        $url = $this->theme_file_url('logoonbrand') ?? \theme_epure\logos::main_url();
+        $url = $this->entity_login_logo()[0] ?? $this->theme_file_url('logoonbrand') ?? \theme_epure\logos::main_url();
         return $url ? $url->out(false) : '';
+    }
+
+    /**
+     * Logo of the entity on the login visual ({@see \theme_epure\entity}): its version for coloured backgrounds, else its
+     * logo, which then needs the white backing.
+     *
+     * @return array{0: \moodle_url, 1: bool}|null The logo and whether it needs the backing; null without one.
+     */
+    protected function entity_login_logo(): ?array {
+        $entity = \theme_epure\entity::current();
+        if (!$entity) {
+            return null;
+        }
+        if ($url = \theme_epure\entity::logo_url($entity->id, 'entitylogoonbrand')) {
+            return [$url, false];
+        }
+        $url = \theme_epure\entity::logo_url($entity->id);
+        return $url ? [$url, true] : null;
     }
 
     /**
@@ -571,6 +749,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * @return bool
      */
     public function epure_login_logo_backing(): bool {
+        if ($logo = $this->entity_login_logo()) {
+            return $logo[1];
+        }
         return $this->theme_file_url('logoonbrand') === null;
     }
 

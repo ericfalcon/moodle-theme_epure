@@ -17,21 +17,31 @@
 {{!
     @template theme_epure/a11y_panel
 
-    Button « Aa » of the header and its panel of display preferences, saved in the profile of the user.
+    Button « Aa » of the header and its panel of display preferences, saved in the profile of the user: profiles that
+    set several of them in one click, the size of the text, the font, the colours, a reading guide, the switches. When the
+    display is the one the user chose, not the one of the site, the button says so: a dot, and « (customised) » in its
+    name.
 
     Example context (json):
     {
+        "visitor": false, "cookie": "theme_epure_a11y", "customised": true, "guideurl": "#",
+        "sitedisplay": "[]",
         "sizes": [{"value": 100, "label": "Normal", "checked": true}],
         "fonts": [{"value": "", "label": "Font of the site", "checked": true}],
         "schemes": [{"value": "", "label": "As the site (Light)", "checked": true}], "defaultscheme": "light",
+        "guides": [{"value": "", "label": "None", "checked": true}, {"value": "ruler", "label": "Reading ruler", "checked": false}],
+        "profiles": [{"name": "dyslexia", "label": "Dyslexia", "help": "Lexend, more spacing.", "choices": "{}"}],
         "switches": [{"name": "spacing", "label": "More text spacing", "help": "Lines, words and letters further apart.", "checked": false}]
     }
 }}
-<div class="epure-a11y" data-region="epure-a11y" data-default-scheme="{{defaultscheme}}">
-    <button type="button" class="btn nav-link epure-a11y-toggle" data-action="toggle" aria-expanded="false"
-        aria-controls="epure-a11y-panel" title="{{#str}}a11ypanel, theme_epure{{/str}} (Alt+A)">
-        <span aria-hidden="true">Aa</span>
-        <span class="sr-only visually-hidden">{{#str}}a11ypanel, theme_epure{{/str}}</span>
+<div class="epure-a11y" data-region="epure-a11y" data-default-scheme="{{defaultscheme}}"{{#visitor}} data-cookie="{{cookie}}"{{/visitor}}
+    data-site-display="{{sitedisplay}}" data-label="{{#str}}a11ypanel, theme_epure{{/str}}"
+    data-label-customised="{{#str}}a11ypanel_customised, theme_epure{{/str}}">
+    <button type="button" class="btn nav-link epure-a11y-toggle{{#customised}} epure-a11y-customised{{/customised}}" data-action="toggle"
+        aria-expanded="false" aria-controls="epure-a11y-panel"
+        title="{{#customised}}{{#str}}a11ypanel_customised, theme_epure{{/str}}{{/customised}}{{^customised}}{{#str}}a11ypanel, theme_epure{{/str}}{{/customised}} (Alt+A)">
+        <span aria-hidden="true">Aa</span><span class="epure-a11y-toggle-label" aria-hidden="true">{{#str}}a11ypanel_button, theme_epure{{/str}}</span>
+        <span class="sr-only visually-hidden" data-region="epure-a11y-name">{{#customised}}{{#str}}a11ypanel_customised, theme_epure{{/str}}{{/customised}}{{^customised}}{{#str}}a11ypanel, theme_epure{{/str}}{{/customised}}</span>
     </button>
     <div class="epure-a11y-panel" id="epure-a11y-panel" role="dialog" aria-labelledby="epure-a11y-title" hidden>
         <div class="epure-a11y-head">
@@ -41,6 +51,17 @@
             </button>
         </div>
         <div class="epure-a11y-body">
+        <div class="epure-a11y-group" role="group" aria-labelledby="epure-a11y-profiles" aria-describedby="epure-a11y-profiles-help">
+            <h3 class="epure-a11y-legend" id="epure-a11y-profiles">{{#str}}a11yprofiles, theme_epure{{/str}}</h3>
+            <p class="epure-a11y-help" id="epure-a11y-profiles-help">{{#str}}a11yprofiles_help, theme_epure{{/str}}</p>
+            <div class="epure-a11y-profiles">
+                {{#profiles}}
+                    <button type="button" class="btn btn-secondary epure-a11y-profile" data-action="profile" data-profile="{{name}}"
+                        data-choices="{{choices}}" aria-describedby="epure-a11y-profile-{{name}}-help">{{label}}</button>
+                    <span class="sr-only visually-hidden" id="epure-a11y-profile-{{name}}-help">{{help}}</span>
+                {{/profiles}}
+            </div>
+        </div>
         <fieldset class="epure-a11y-group">
             <legend>{{#str}}a11ytext, theme_epure{{/str}}</legend>
             <div class="epure-a11y-choices">
@@ -75,6 +96,18 @@
             </div>
         </fieldset>
         <fieldset class="epure-a11y-group">
+            <legend>{{#str}}a11yguide, theme_epure{{/str}}</legend>
+            <div class="epure-a11y-choices">
+                {{#guides}}
+                    <label class="epure-a11y-choice">
+                        <input type="radio" name="epure-a11y-guide" value="{{value}}" {{#checked}}checked{{/checked}}>
+                        <span>{{label}}</span>
+                    </label>
+                {{/guides}}
+            </div>
+            <p class="epure-a11y-help">{{#str}}a11yguide_help, theme_epure{{/str}}</p>
+        </fieldset>
+        <fieldset class="epure-a11y-group">
             <legend>{{#str}}a11yreading, theme_epure{{/str}}</legend>
             {{#switches}}
                 <div class="form-check epure-a11y-switch">
@@ -89,6 +122,7 @@
         <div class="epure-a11y-foot">
             <button type="button" class="btn btn-secondary" data-action="reset">{{#str}}a11yreset, theme_epure{{/str}}</button>
             <button type="button" class="btn btn-link epure-shortcuts-link" data-action="epure-shortcuts" aria-keyshortcuts="?">{{#str}}shortcuts, theme_epure{{/str}}</button>
+            <a class="btn btn-link epure-a11y-guidelink" href="{{guideurl}}">{{#str}}profilesguide, theme_epure{{/str}}</a>
             <p class="epure-a11y-status" data-region="status" aria-live="polite"></p>
         </div>
     </div>

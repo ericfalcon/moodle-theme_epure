@@ -82,6 +82,44 @@ final class mycourses_test extends \advanced_testcase {
         $this->assertSame(50, $learning['progress']);
         $this->assertSame('Second', $learning['next']['name']);
         $this->assertSame(get_string('mycourses_continue', 'theme_epure'), $learning['action']);
+        // Two roles: each card says which.
+        $this->assertSame(get_string('defaultcourseteacher'), $teaching['rolename']);
+        $this->assertSame(get_string('defaultcoursestudent'), $learning['rolename']);
+        // Something done: the bar and its detail, no text in its place.
+        $this->assertSame('', $learning['progressnone']);
+        $this->assertSame(get_string('detail_done_one', 'theme_epure', 1), $learning['detail']);
+    }
+
+    /**
+     * In a course of the format Section tabs without an activity to continue, « Continue » leads where the learner
+     * left off: the last section consulted and its last subsection, as the format remembers them.
+     */
+    public function test_sectiontabs_place(): void {
+        global $CFG, $PAGE;
+        $this->resetAfterTest();
+        if (
+            !\core_component::get_component_directory('format_sectiontabs')
+            || !method_exists(\format_sectiontabs::class, 'get_resume')
+        ) {
+            $this->markTestSkipped('The course format Section tabs 1.4 or later is not installed.');
+        }
+        $CFG->enablecompletion = true;
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['fullname' => 'Tabs', 'format' => 'sectiontabs', 'numsections' => 2,
+            'enablecompletion' => 0]);
+        $section = get_fast_modinfo($course)->get_section_info(2);
+        course_update_section($course, $section, ['name' => 'Block 2']);
+        $learner = $generator->create_and_enrol($course, 'student');
+        $this->setUser($learner);
+
+        $card = mycourses::export($PAGE->get_renderer('core'))['sections'][0]['courses'][0];
+        $this->assertNull($card['place'], 'Nothing consulted yet.');
+        $this->assertStringContainsString('/course/view.php?id=' . $course->id, $card['actionurl']);
+
+        set_user_preference('format_sectiontabs_last_' . $course->id, $section->id);
+        $card = mycourses::export($PAGE->get_renderer('core'))['sections'][0]['courses'][0];
+        $this->assertSame('Block 2', $card['place']);
+        $this->assertSame(course_get_format($course)->get_tab_url($section)->out(false), $card['actionurl']);
     }
 
     /**
@@ -103,6 +141,33 @@ final class mycourses_test extends \advanced_testcase {
         $this->assertFalse($data['showheadings']);
         $this->assertCount(1, $data['sections']);
         $this->assertSame([(int) $shown->id], array_column($data['sections'][0]['courses'], 'id'));
+        // One role: the cards do not repeat it.
+        $this->assertSame('', $data['sections'][0]['courses'][0]['rolename']);
+    }
+
+    /**
+     * A course where nothing is completed nor in progress: no empty bar, but « Not started yet » while the learner never
+     * opened it, then « No activity completed » once they did, which stays true.
+     */
+    public function test_progress_none(): void {
+        global $CFG, $DB, $PAGE;
+        $this->resetAfterTest();
+        $CFG->enablecompletion = true;
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['enablecompletion' => 1]);
+        $generator->create_module('page', ['course' => $course->id, 'completion' => COMPLETION_TRACKING_MANUAL]);
+        $learner = $generator->create_and_enrol($course, 'student');
+        $this->setUser($learner);
+
+        $card = mycourses::export($PAGE->get_renderer('core'))['sections'][0]['courses'][0];
+        $this->assertSame(0, $card['progress']);
+        $this->assertSame(get_string('mycourses_notstarted', 'theme_epure'), $card['progressnone']);
+
+        // The learner opened the course, and viewed the page without marking it as done.
+        $DB->insert_record('user_lastaccess', ['userid' => $learner->id, 'courseid' => $course->id, 'timeaccess' => time()]);
+        $card = mycourses::export($PAGE->get_renderer('core'))['sections'][0]['courses'][0];
+        $this->assertSame(get_string('mycourses_nonecompleted', 'theme_epure'), $card['progressnone']);
+        $this->assertSame(get_string('mycourses_continue', 'theme_epure'), $card['action']);
     }
 
     /**
@@ -252,5 +317,44 @@ final class mycourses_test extends \advanced_testcase {
         $section = mycourses::export($PAGE->get_renderer('core'))['sections'][0];
         $this->assertTrue($section['tableview']);
         $this->assertFalse($section['cardsview']);
+    }
+
+    /**
+     * The column « Accessibility » of the table of the courses taught: the score kept of each course and its blocking
+     * mistakes, linked to its guide; « not read yet » before the task; none where the guide is off; in the download.
+     */
+    public function test_accessibility_column(): void {
+        global $DB, $PAGE;
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $read = $generator->create_course(['fullname' => 'Read']);
+        $notread = $generator->create_course(['fullname' => 'Not read']);
+        $teacher = $generator->create_user();
+        $generator->enrol_user($teacher->id, $read->id, 'editingteacher');
+        $generator->enrol_user($teacher->id, $notread->id, 'editingteacher');
+        $DB->insert_record(accessibility_scores::TABLE, ['courseid' => $read->id,
+            'weekstart' => accessibility_scores::week(time()), 'score' => 78, 'blocking' => 2, 'timecomputed' => time()]);
+        $this->setUser($teacher);
+        $output = $PAGE->get_renderer('core');
+
+        // The guide off, as by default: no column.
+        set_config('courseaccessibility', '0', 'theme_epure');
+        $section = mycourses::export($output)['sections'][0];
+        $this->assertFalse($section['hasa11ycolumn']);
+        $this->assertSame('', mycourses::teaching_rows((int) $teacher->id)[0]['accessibility']);
+
+        set_config('courseaccessibility', '1', 'theme_epure');
+        $section = mycourses::export($output)['sections'][0];
+        $this->assertTrue($section['hasa11ycolumn']);
+        $cards = array_column($section['courses'], null, 'name');
+        $this->assertSame(78, $cards['Read']['a11yscore']);
+        $this->assertTrue($cards['Read']['hasa11yblocking']);
+        $this->assertStringContainsString('courseaccessibility.php', $cards['Read']['a11yurl']);
+        $this->assertNull($cards['Not read']['a11yscore']);
+        $this->assertSame(-1, $cards['Not read']['a11ysort']);
+        $rows = array_column(mycourses::teaching_rows((int) $teacher->id), 'accessibility', 'course');
+        $expected = get_string('mycourses_a11y_score', 'theme_epure', (object) ['score' => 78, 'blocking' => 2]);
+        $this->assertSame($expected, $rows['Read']);
+        $this->assertSame(get_string('mycourses_a11y_none', 'theme_epure'), $rows['Not read']);
     }
 }

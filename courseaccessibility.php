@@ -32,7 +32,7 @@ $id = required_param('id', PARAM_INT);
 $course = get_course($id);
 require_login($course, false);
 $context = context_course::instance($course->id);
-require_capability('moodle/course:update', $context);
+require_capability('theme/epure:useaccessibilityguide', $context);
 if ((int) $course->id === (int) SITEID || !course_accessibility::enabled()) {
     redirect(new moodle_url('/course/view.php', ['id' => $course->id]));
 }
@@ -47,12 +47,15 @@ if ($dataformat !== '') {
 
 // The confirmations of the form: each box checked, and those shown checked, that a teacher may uncheck.
 if (data_submitted() && confirm_sesskey()) {
-    course_accessibility::save(
-        $course,
-        (int) $USER->id,
-        optional_param_array('check', [], PARAM_RAW_TRIMMED),
-        optional_param_array('shown', [], PARAM_RAW_TRIMMED)
-    );
+    // The confirmations, for whoever may confirm (theme/epure:confirmaccessibility).
+    if (course_accessibility::can_confirm($context)) {
+        course_accessibility::save(
+            $course,
+            (int) $USER->id,
+            optional_param_array('check', [], PARAM_RAW_TRIMMED),
+            optional_param_array('shown', [], PARAM_RAW_TRIMMED)
+        );
+    }
     // The text alternatives written in the guide, into their images.
     $described = \theme_epure\content_alt::apply(
         $course,
@@ -60,13 +63,40 @@ if (data_submitted() && confirm_sesskey()) {
         optional_param_array('alt', [], PARAM_TEXT),
         optional_param_array('decorative', [], PARAM_BOOL)
     );
+    // The titles of the frames, where the links lead, the headers of the tables (or their layout), the texts of the
+    // links, the levels of the titles, the colours taken away, the lists made, into their texts.
+    $fixed = \theme_epure\content_fix::apply($course, course_accessibility::analyse($course), [
+        'frames' => optional_param_array('frametitle', [], PARAM_TEXT),
+        'imagelinks' => optional_param_array('linkalt', [], PARAM_TEXT),
+        'tables' => optional_param_array('tablehead', [], PARAM_ALPHA),
+        'links' => optional_param_array('linktext', [], PARAM_TEXT),
+        'urllinks' => optional_param_array('urltext', [], PARAM_TEXT),
+        'headings' => optional_param_array('headings', [], PARAM_BOOL),
+        'contrast' => optional_param_array('uncolour', [], PARAM_BOOL),
+        'emptyheadings' => optional_param_array('emptyheadings', [], PARAM_BOOL),
+        'moving' => optional_param_array('unmove', [], PARAM_BOOL),
+        'tabindex' => optional_param_array('taborder', [], PARAM_BOOL),
+        'fakelists' => optional_param_array('makelists', [], PARAM_BOOL),
+    ]);
     // The names changed in the guide, into their activities.
     $renamed = course_accessibility::rename($course, optional_param_array('rename', [], PARAM_TEXT));
+    $sectionsrenamed = course_accessibility::rename_sections($course, optional_param_array('sectionrename', [], PARAM_TEXT));
+    // The instructions written in the guide, into the activities that had none.
+    $written = course_accessibility::write_instructions($course, optional_param_array('instructions', [], PARAM_TEXT));
+    // The changes saved, or only the points confirmed.
+    $changed = $described || array_filter($fixed) || $renamed || $sectionsrenamed || $written;
     redirect(
         course_accessibility::url((int) $course->id),
-        get_string('courseaccessibility_saved', 'theme_epure')
+        get_string($changed ? 'courseaccessibility_saved' : 'courseaccessibility_savedconfirmations', 'theme_epure')
             . ($described ? ' ' . get_string('courseaccessibility_alt_saved', 'theme_epure', $described) : '')
-            . ($renamed ? ' ' . get_string('courseaccessibility_renamed', 'theme_epure', $renamed) : ''),
+            . implode('', array_map(
+                fn($kind) => $fixed[$kind]
+                    ? ' ' . get_string('courseaccessibility_fix_' . $kind . '_saved', 'theme_epure', $fixed[$kind]) : '',
+                \theme_epure\content_fix::KINDS
+            ))
+            . ($renamed ? ' ' . get_string('courseaccessibility_renamed', 'theme_epure', $renamed) : '')
+            . ($sectionsrenamed ? ' ' . get_string('courseaccessibility_sectionsrenamed', 'theme_epure', $sectionsrenamed) : '')
+            . ($written ? ' ' . get_string('courseaccessibility_written', 'theme_epure', $written) : ''),
         null,
         \core\output\notification::NOTIFY_SUCCESS
     );

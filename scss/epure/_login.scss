@@ -54,14 +54,20 @@
 }
 
 .epure-login-logo {
-    max-height: 48px;
-    max-width: 220px;
+    max-height: 80px;
+    max-width: 280px;
     background: transparent;
 
     &.has-backing {
         padding: .375rem .75rem;
         background: #fff;
         border-radius: var(--epure-radius);
+    }
+
+    // A light logo, made for a coloured background, would vanish on the white backing: on the brand colour, darkened to
+    // read (theme_epure/light_logos).
+    &.has-backing.epure-logo-light {
+        background: var(--epure-brand-text);
     }
 }
 
@@ -77,10 +83,25 @@
     letter-spacing: -.02em;
 }
 
+// The text in the full colour of the visual: its colour is computed for 4.5:1 against the brand colour, any
+// transparency would lower it (4.1:1 with a brand colour at the limit; WCAG 1.4.3).
 .epure-login-text {
     margin-bottom: 0;
     font-size: 1.0625rem;
-    opacity: .92;
+}
+
+// On phones (one column), the logo of the form stands at the left of the heading below it, at a size for the width.
+// (Moodle 5.2 and later centre it with a utility class, !important.)
+@include media-breakpoint-down(md) {
+    .pagelayout-login #page.epure-login-split #loginlogo {
+        justify-content: flex-start !important; // stylelint-disable-line declaration-no-important
+        text-align: start;
+
+        #logoimage {
+            max-height: 64px;
+            width: auto;
+        }
+    }
 }
 
 // From tablets up: the visual takes the left half, the form loses its own logo (the visual shows it).
@@ -88,13 +109,32 @@
     .pagelayout-login #page-wrapper #page.epure-login-split {
         grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 
-        // Only the image: the heading of the page, read by screen readers, stays.
-        .login-logo #logoimage {
+        // Only the image: the heading of the page, read by screen readers, stays. (Moodle 5.2 and later: #loginlogo
+        // without the class login-logo.)
+        #loginlogo #logoimage {
             display: none;
         }
     }
 
     .epure-login-visual {
         display: flex;
+    }
+}
+
+// The button « Aa » of the login page, which has no header: in the top right corner, over the page, its panel under it.
+.epure-login-tools {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: $zindex-fixed;
+
+    .epure-a11y-toggle {
+        padding: .375rem .75rem;
+        color: var(--epure-ink);
+        font-weight: 600;
+        background-color: var(--epure-surface);
+        border: 1px solid var(--epure-border);
+        border-radius: var(--epure-radius-pill);
+        box-shadow: var(--epure-shadow);
     }
 }

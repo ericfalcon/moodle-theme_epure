@@ -188,7 +188,21 @@ class company_form {
         };
         $siteaccent = \theme_epure\palette::normalise(get_config('theme_epure', 'accentcolor'));
 
+        // The status of the own accessibility statement of the company.
+        $a11ystatus = \theme_epure\accessibility_statement::status($companyid) ?? 'unpublished';
         return [
+            // What the saved custom CSS of the company does to the header, under IOMAD's field of the custom CSS.
+            'cssreport' => self::css_report($companyid),
+            // A site in another theme: its settings of Épure still apply to a company in Épure.
+            'sitenotepure' => self::site_note(),
+            // The palette of the colours of the company, in a live preview that follows them before they are saved.
+            'palettelive' => \theme_epure\admin\palette_preview::live(
+                'epure-palette-live',
+                $brand ?: null,
+                $accent ?: null,
+                $header ?: ((string) get_config('theme_epure', 'headerstyle') ?: 'light'),
+                ['brand' => '#id_epure_brandcolor', 'accent' => '#id_epure_accentcolor', 'header' => '#id_epure_headerstyle']
+            ),
             'accentcolor' => $accent,
             'siteaccentcolor' => $siteaccent ?? ($brand ?: $sitebrand),
             'shapes' => [$choices('radius') + ['help' => get_string('radius_desc', 'theme_epure')]],
@@ -230,9 +244,15 @@ class company_form {
                 'label' => get_string($name === 'footerlinks' ? 'footerlinksetting' : $name, 'theme_epure'),
                 'value' => self::posted($name, $settings[$name]),
                 'multiline' => in_array($name, ['footertext', 'footerlinks'], true),
+                'editor' => $name === 'footertext',
                 // The value of the site, used while the company has none.
                 'placeholder' => trim((string) get_config('theme_epure', $name)),
             ], \theme_epure\company_style::FOOTER_FIELDS),
+            // The own accessibility statement of the company, filled step by step on its page (an existing company).
+            'a11ystatement' => $companyid ? [
+                'url' => \theme_epure\accessibility_statement::edit_url(1, $companyid)->out(false),
+                'status' => get_string('a11ystatus_' . $a11ystatus, 'theme_epure'),
+            ] : null,
             'logocolours' => [
                 'id' => 'epure-company-logocolours',
                 'inputid' => 'id_epure_brandcolor',
@@ -251,7 +271,41 @@ class company_form {
      * @return string
      */
     protected static function posted(string $name, string $default): string {
-        return trim(optional_param(self::PREFIX . $name, $default, PARAM_TEXT));
+        // The text of the footer is written in the editor: in HTML, cleaned when shown.
+        return trim(optional_param(self::PREFIX . $name, $default, $name === 'footertext' ? PARAM_RAW : PARAM_TEXT));
+    }
+
+    /**
+     * The note shown when the site does not use Épure: its settings of Épure still give the values of the fields left
+     * to the site, and those this form does not offer.
+     *
+     * @return array|null The address of the settings of Épure of the site, empty for who cannot change them; null when
+     *     the site uses Épure.
+     */
+    protected static function site_note(): ?array {
+        global $CFG;
+        if (\theme_epure\theme_use::is_epure($CFG->theme ?? '')) {
+            return null;
+        }
+        $url = has_capability('moodle/site:config', \context_system::instance())
+            ? (new \moodle_url('/admin/settings.php', ['section' => 'themesettingepure']))->out(false) : '';
+        return ['url' => $url];
+    }
+
+    /**
+     * The check of the contrast of the header painted by the saved custom CSS of the company.
+     *
+     * @param int $companyid Company edited, 0 for a new company.
+     * @return string Plain text, empty when there is nothing to check.
+     */
+    protected static function css_report(int $companyid): string {
+        // The theme does not add the custom CSS of the companies: then it paints nothing.
+        if (get_config('theme_epure', 'iomadcompanycss') === '0') {
+            return '';
+        }
+        // The table of the companies, whose name changed in IOMAD 5.1.
+        $css = (string) (\theme_epure\iomad::company($companyid)->customcss ?? '');
+        return $css === '' ? '' : \theme_epure\custom_header::report($css, true);
     }
 
     /** @var array Options of the file area of the logo for the brand-coloured header. */

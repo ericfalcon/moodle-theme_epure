@@ -53,6 +53,18 @@ class behat_theme_epure extends behat_base {
     }
 
     /**
+     * Skips the scenario before Moodle 5.3, without its own bar of the previous and next activities at the bottom of the
+     * pages of the activities (« linear navigation » of the course formats).
+     *
+     * @Given /^Moodle has its own bar of the previous and next activities$/
+     */
+    public function moodle_has_linear_navigation(): void {
+        if (!class_exists('\\core_courseformat\\local\\linearnavigationsettings')) {
+            throw new SkippedException('Moodle has no linear navigation before 5.3.');
+        }
+    }
+
+    /**
      * Skips the scenario with IOMAD.
      *
      * @Given /^IOMAD is not installed$/
@@ -171,43 +183,76 @@ class behat_theme_epure extends behat_base {
     }
 
     /**
-     * The pre-audit: each page in the four displays (light and dark on a computer, light on phones of 390 and 320
-     * pixels), with the axe audit of Moodle (WCAG 2.2 A and AA) and, on phones, no scroll across the page (WCAG
-     * 1.4.10). All the pages are checked before the step fails, with the list of what failed.
+     * The pre-audit: each page in every display (light, dark, yellow on black and cream on a computer, light on phones
+     * of 390 and 320 pixels, and with the text at 200 % on 320 pixels), with the axe audit of Moodle (WCAG 2.2 A and
+     * AA), the contrast under the cream overlay and, on phones, no scroll across the page (WCAG 1.4.10). All the pages
+     * are checked before the step fails, with the list of what failed.
      *
      * A path can name a course by its short name, {course SAFE}, an activity by its ID number, {cm page1} (or its
      * instance, {instance forum1}), a user by their username, {user learner1}, a discussion by its name and the last
      * attempt at a quiz by the ID number of the quiz, {attempt quiz1}. The column « except » takes « wide table »:
      * a table in two dimensions, which may scroll across (WCAG 1.4.10).
      *
-     * @Then /^the following pages should meet accessibility standards in the four displays:$/
+     * @Then /^the following pages should meet accessibility standards in every display:$/
      * @param TableNode $data Columns path and, optionally, except.
      */
     public function the_following_pages_should_meet_accessibility_standards_in_the_four_displays(TableNode $data): void {
-        $displays = ['light 1300' => [1300, false], 'dark 1300' => [1300, true], 'light 390' => [390, false],
-            'light 320' => [320, false]];
+        // Light, dark, the colours of « Aa » yellow on black and cream, on a computer; light on phones, and with the text
+        // at 200 % of « Aa » on the smallest one.
+        $displays = ['light 1300' => [1300, ''], 'dark 1300' => [1300, 'dark'], 'yellow 1300' => [1300, 'yellow'],
+            'cream 1300' => [1300, 'cream'], 'light 390' => [390, ''], 'light 320' => [320, ''],
+            'text 200 % 320' => [320, 'large']];
         $failures = [];
         foreach ($data->getHash() as $row) {
             $path = $this->epure_path($row['path']);
-            foreach ($displays as $label => [$width, $dark]) {
-                $this->getSession()->resizeWindow($width, 900);
+            foreach ($displays as $label => [$width, $scheme]) {
+                if (!$this->set_page_width($width)) {
+                    // A phone this browser does not show (Firefox): not measured, rather than measured wider.
+                    continue;
+                }
                 $this->getSession()->visit($this->locate_path($path));
                 $this->wait_for_pending_js();
                 // The editors (TinyMCE) ready: their status bar gets its roles once the editor is drawn.
                 $this->getSession()->wait(10000, "!document.querySelector('.tox-statusbar__resize-handle:not([role])')");
-                if ($dark) {
-                    // Without the transitions of the colours, axe reads the colours of the dark mode, not those on
-                    // the way to it.
+                if ($scheme !== '') {
+                    // Without the transitions of the colours, axe reads the colours of the scheme, not those on the way
+                    // to it. Yellow on black is a dark scheme.
+                    $classes = ['dark' => ['epure-dark'], 'yellow' => ['epure-dark', 'epure-a11y-scheme-yellow'],
+                        'cream' => ['epure-a11y-scheme-cream'], 'large' => ['epure-a11y-text-200']][$scheme];
                     $this->getSession()->executeScript(
                         "const style = document.createElement('style');" .
                         "style.textContent = '*, *::before, *::after { transition: none !important; }';" .
                         "document.head.appendChild(style);" .
-                        "document.documentElement.classList.add('epure-dark');"
+                        "document.documentElement.classList.add(" . implode(', ', array_map('json_encode', $classes)) . ");"
                     );
                     $this->getSession()->wait(500);
                 }
-                if (($axe = $this->axe_failure()) !== null) {
-                    $failures[] = "{$row['path']} ({$label}): " . $axe;
+                $this->wait_for_animations();
+                $this->without_deprecation_marks();
+                // On phones, the bars fixed at the bottom of the screen (the navigation, the buttons to save a long form)
+                // cover the bottom of the page until it is scrolled: axe counts a button there as too small, by where the
+                // page happens to stop. They are measured in the flow of the page, at its end, as a user scrolls to them.
+                if ($width < 1000) {
+                    $this->getSession()->executeScript(
+                        "const style = document.createElement('style');" .
+                        "style.id = 'epure-axe-inflow';" .
+                        "style.textContent = '.epure-mobilenav, .epure-longform-actions { position: static !important; }';" .
+                        "document.head.appendChild(style);"
+                    );
+                }
+                // The cream colours are an overlay, which axe does not see: their contrast is measured under it.
+                $axe = $scheme === 'cream' ? $this->cream_failure() : $this->axe_failure();
+                $this->getSession()->executeScript("document.getElementById('epure-axe-inflow')?.remove();");
+                if ($axe !== null) {
+                    $failures[] = "{$row['path']} ({$label}): " . $axe . $this->pink_painter($axe);
+                }
+                // Yellow on black comes first, over the colours of the brand, of a course or of a plugin: every text at
+                // 7:1 at least (WCAG 1.4.6), which only its own colours reach.
+                // The samples of other displays are left out: the live preview of the colours and the swatches of the
+                // palette show the colours of the brand in light and dark, as an image of them (at 4.5:1 above).
+                $samples = ['.epure-pl-modes', '.epure-palette-swatch', '.epure-logocolours-swatch', '.epure-management-swatch'];
+                if ($scheme === 'yellow' && ($axe = $this->axe_violations(false, ['color-contrast-enhanced'], $samples)) !== null) {
+                    $failures[] = "{$row['path']} ({$label}, 7:1): " . $axe;
                 }
                 if ($width < 1000 && ($row['except'] ?? '') !== 'wide table') {
                     $script = 'return document.scrollingElement.scrollWidth - window.innerWidth;';
@@ -253,16 +298,219 @@ class behat_theme_epure extends behat_base {
                 }
             }
         }
-        $this->getSession()->resizeWindow(1366, 900);
+        $this->set_page_width(1366);
         if ($failures) {
             throw new ExpectationException(count($failures) . " failures:\n" . implode("\n", $failures), $this->getSession());
         }
     }
 
     /**
-     * The audit of axe-core (WCAG 2.2 A and AA) of the page.
+     * The frames of the site in the page (the editor, H5P, the files shown) have the classes of the display preferences
+     * of the page, and the style sheet that applies them (amd/src/frame_preferences.js).
      *
-     * @return string|null The violations, or null when there are none.
+     * @Then /^the frames of the page should have the display preferences$/
+     */
+    public function the_frames_of_the_page_should_have_the_display_preferences(): void {
+        $script = <<<'JS'
+            return (() => {
+                const wanted = Array.from(document.documentElement.classList)
+                    .filter((name) => /^epure-(a11y-|dark$)/.test(name));
+                const frames = Array.from(document.querySelectorAll('iframe')).filter((frame) => {
+                    try {
+                        return frame.contentDocument && frame.contentDocument.head && !frame.contentWindow.M;
+                    } catch (e) {
+                        return false;
+                    }
+                });
+                if (!wanted.length || !frames.length) {
+                    return 'no preference or no frame: ' + wanted.length + ' ' + frames.length;
+                }
+                return frames.filter((frame) => {
+                    const doc = frame.contentDocument;
+                    return !doc.getElementById('epure-frame-preferences')
+                        || wanted.some((name) => !doc.documentElement.classList.contains(name));
+                }).map((frame) => frame.id || frame.src || 'frame').join(', ');
+            })();
+        JS;
+        // The editor draws its frame after the page: tried for ten seconds.
+        for ($try = 0; $try < 10; $try++) {
+            $missing = $this->getSession()->evaluateScript($script);
+            if ($missing === '') {
+                return;
+            }
+            $this->getSession()->wait(1000);
+        }
+        throw new ExpectationException('Frames without the display preferences: ' . $missing, $this->getSession());
+    }
+
+    /**
+     * Sets the width of the page, in pixels: that of the window on a computer, that of the screen of a phone below it.
+     *
+     * Chrome, in the window of Selenium, does not narrow below about 500 pixels: a window of 390 or 320 pixels showed a
+     * page of 500. Below the width of the window, the width of the page is set by the tools of Chrome for developers
+     * (Emulation.setDeviceMetricsOverride), as a phone. Where neither can (Firefox), the phone is not measured.
+     *
+     * @param int $width The width of the page, in pixels.
+     * @param int $height The height of the window, in pixels.
+     * @return bool Whether the page has this width (within the border of the window on a computer).
+     */
+    protected function set_page_width(int $width, int $height = 900): bool {
+        $session = $this->getSession();
+        $devtools = null;
+        $driver = $session->getDriver();
+        if (method_exists($driver, 'getWebDriver') && class_exists(\Facebook\WebDriver\Chrome\ChromeDevToolsDriver::class)) {
+            $webdriver = $driver->getWebDriver();
+            if (
+                $webdriver instanceof \Facebook\WebDriver\Remote\RemoteWebDriver
+                    && stripos((string) $webdriver->getCapabilities()->getBrowserName(), 'chrome') !== false
+            ) {
+                $devtools = new \Facebook\WebDriver\Chrome\ChromeDevToolsDriver($webdriver);
+                $devtools->execute('Emulation.clearDeviceMetricsOverride');
+            }
+        }
+        $session->resizeWindow($width, $height);
+        $inner = (int) $session->evaluateScript('return window.innerWidth;');
+        if ($inner > $width + 1 && $devtools) {
+            $devtools->execute(
+                'Emulation.setDeviceMetricsOverride',
+                ['width' => $width, 'height' => $height, 'deviceScaleFactor' => 1, 'mobile' => false]
+            );
+            $inner = (int) $session->evaluateScript('return window.innerWidth;');
+        }
+        // On a computer, the window keeps a border of a few pixels around the page.
+        return $inner <= $width && $inner >= $width - 16;
+    }
+
+    /**
+     * Sets the width of the page, as a phone where the window does not narrow so far ({@see set_page_width()}).
+     *
+     * @Given /^the page of Epure is (?P<width_number>\d+) pixels wide$/
+     * @param int $width The width of the page, in pixels.
+     */
+    public function the_page_of_epure_is_pixels_wide(int $width): void {
+        if (!$this->set_page_width($width)) {
+            throw new SkippedException("This browser does not narrow the page to {$width} pixels.");
+        }
+    }
+
+    /**
+     * Waits for the animations of the page to end: axe reads the colours of a text that fades in on the way (the tiles of
+     * the format Tiles appear with an animation of jQuery). The endless ones (the loading icons) are not waited for.
+     */
+    protected function wait_for_animations(): void {
+        $this->getSession()->wait(5000, <<<'JS'
+            !(window.jQuery && window.jQuery(':animated').length)
+            && !document.getAnimations().some((animation) => animation.playState === 'running'
+                && animation.effect && Number.isFinite(animation.effect.getComputedTiming().endTime))
+        JS);
+    }
+
+    /**
+     * The audit of axe (WCAG 2.2 A and AA) of the page as it is, waited for: the step of Moodle reads its results for a
+     * few seconds only, and finds « No data » on the pages that take longer (the charts of the management dashboard).
+     *
+     * @Then /^the page should meet accessibility standards, the audit waited for$/
+     */
+    public function the_page_should_meet_accessibility_standards_waited_for(): void {
+        $this->wait_for_pending_js();
+        $this->without_deprecation_marks();
+        $axe = $this->axe_failure();
+        if ($axe !== null) {
+            throw new ExpectationException($axe . $this->pink_painter($axe), $this->getSession());
+        }
+    }
+
+    /**
+     * The contrast of the texts of the page under the cream overlay of « Aa », which axe does not see: each text and its
+     * background multiplied by the colour of the overlay, as the browser draws them. What already fails without it is
+     * left to axe; a text over an image, or hidden for the eyes (read by screen readers only), is not measured.
+     *
+     * @return string|null The texts that no longer reach 4.5:1 (3:1 for a large text), or null.
+     */
+    protected function cream_failure(): ?string {
+        $failures = $this->getSession()->evaluateScript(<<<'JS'
+            return (() => {
+                // The colour of the overlay (_preferences.scss), multiplied with what is under it.
+                const cream = [246, 233, 201];
+                const parse = (value) => {
+                    const match = /rgba?\(([^)]+)\)/.exec(value || '');
+                    if (!match) {
+                        return null;
+                    }
+                    const parts = match[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+                    return {rgb: parts.slice(0, 3), alpha: parts.length > 3 ? parts[3] : 1};
+                };
+                const channel = (value) => {
+                    const c = value / 255;
+                    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+                };
+                const luminance = (rgb) => 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+                const ratio = (a, b) => {
+                    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+                    return (x + 0.05) / (y + 0.05);
+                };
+                const blend = (top, under) => top.rgb.map((v, i) => v * top.alpha + under[i] * (1 - top.alpha));
+                const multiplied = (rgb) => rgb.map((v, i) => v * cream[i] / 255);
+                // The colour behind an element: its backgrounds, from the page up to it; none known over an image.
+                const background = (element) => {
+                    const layers = [];
+                    for (let node = element; node; node = node.parentElement) {
+                        const style = getComputedStyle(node);
+                        if (style.backgroundImage && style.backgroundImage !== 'none') {
+                            return null;
+                        }
+                        const colour = parse(style.backgroundColor);
+                        if (colour && colour.alpha > 0) {
+                            layers.push(colour);
+                            if (colour.alpha >= 1) {
+                                break;
+                            }
+                        }
+                    }
+                    return layers.reverse().reduce((under, layer) => blend(layer, under), [255, 255, 255]);
+                };
+                const failures = [];
+                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                const seen = new Set();
+                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                    const element = node.parentElement;
+                    if (!node.textContent.trim() || !element || seen.has(element)) {
+                        continue;
+                    }
+                    seen.add(element);
+                    const rect = element.getBoundingClientRect();
+                    const style = getComputedStyle(element);
+                    if (rect.width <= 1 || rect.height <= 1 || style.visibility !== 'visible' || Number(style.opacity) === 0
+                            || element.closest('[aria-hidden="true"], script, style, noscript, .sr-only, .visually-hidden')) {
+                        continue;
+                    }
+                    const under = background(element);
+                    const colour = parse(style.color);
+                    if (!under || !colour) {
+                        continue;
+                    }
+                    const text = blend(colour, under);
+                    const size = parseFloat(style.fontSize);
+                    const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+                    const minimum = large ? 3 : 4.5;
+                    // What already fails in light is axe's; here, what the overlay makes fail.
+                    const after = ratio(multiplied(text), multiplied(under));
+                    if (ratio(text, under) >= minimum && after < minimum - 0.005) {
+                        const name = element.tagName.toLowerCase() + (element.className && typeof element.className === 'string'
+                            ? '.' + element.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+                        failures.push(name + ' « ' + node.textContent.trim().slice(0, 30) + ' » ' + after.toFixed(2) + ':1');
+                    }
+                }
+                return failures.slice(0, 5).join(', ');
+            })();
+        JS);
+        return $failures ? 'contrast under the cream overlay: ' . $failures : null;
+    }
+
+    /**
+     * The audit of axe-core (WCAG 2.2 A and AA) of the page, run by the step of Moodle, with its rules.
+     *
+     * @return string|null What fails, null when the page meets the standards.
      */
     protected function axe_failure(): ?string {
         // The script of axe is loaded here, and waited for: on the first page after the caches are purged, the one web
@@ -285,12 +533,137 @@ class behat_theme_epure extends behat_base {
                 return null;
             } catch (\Exception $e) {
                 if (!preg_match('/^No data$|axe is not defined/', trim($e->getMessage()))) {
-                    return trim($e->getMessage());
+                    return trim($e->getMessage()) . $this->page_error() . $this->obscured_targets($e->getMessage());
                 }
                 $this->getSession()->wait(1000);
             }
         }
         return $this->axe_violations(true);
+    }
+
+    /**
+     * What covers the targets that axe finds partially obscured: the elements over them, with their place and their
+     * position, to find the cause (Moodle's step names the target only).
+     *
+     * @param string $message The message of Moodle's step.
+     * @return string The elements over each target, or nothing.
+     */
+    protected function obscured_targets(string $message): string {
+        if (!str_contains($message, 'partially obscured')) {
+            return '';
+        }
+        $script = <<<'JS'
+            return axe.run(document, {runOnly: {type: 'rule', values: ['target-size']}}).then((r) => {
+                const name = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '')
+                    + (e.className && typeof e.className === 'string'
+                        ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+                const box = (e) => {
+                    const b = e.getBoundingClientRect();
+                    return '[' + [b.left, b.top, b.right, b.bottom].map(Math.round).join(',') + ' '
+                        + getComputedStyle(e).position + ']';
+                };
+                window.epureObscured = r.violations.flatMap((v) => v.nodes).map((n) => {
+                    const target = document.querySelector(n.target[0]);
+                    const over = [...n.any, ...n.all, ...n.none].flatMap((c) => c.relatedNodes || [])
+                        .map((related) => document.querySelector(related.target[0])).filter(Boolean)
+                        .map((e) => {
+                            const path = [];
+                            for (let node = e; node && node !== document.body && path.length < 4; node = node.parentElement) {
+                                path.push(name(node) + ' ' + box(node));
+                            }
+                            return path.join(' < ');
+                        });
+                    return (target ? name(target) + ' ' + box(target) : n.target[0]) + ' under ' + (over.join(' | ') || '?')
+                        + ' (scrolled ' + Math.round(window.scrollY) + ')';
+                }).join('; ');
+            });
+        JS;
+        $this->getSession()->executeScript('window.epureObscured = null; (() => { ' . $script . ' })();');
+        $this->getSession()->wait(30000, 'window.epureObscured !== null');
+        $found = $this->getSession()->evaluateScript('return window.epureObscured;');
+        return $found ? "\n          Obscured: " . $found : '';
+    }
+
+    /**
+     * The error that Moodle shows in the page, when its own step cannot read it (fewer boxes than it expects, with the
+     * error of a plugin): its text, to find the cause.
+     *
+     * @return string The text of the error, or nothing.
+     */
+    protected function page_error(): string {
+        $text = $this->getSession()->evaluateScript(<<<'JS'
+            return (() => {
+                const error = document.querySelector('[data-rel="fatalerror"]');
+                return error ? [error, ...document.querySelectorAll('.alert-danger, .alert-error, .notifytiny')]
+                    .map((e) => e.textContent.replace(/\s+/g, ' ').trim().slice(0, 400)).join(' | ') : '';
+            })();
+        JS);
+        return $text ? "\n  The error in the page: " . $text : '';
+    }
+
+    /**
+     * The page as on a site: on the sites of Behat, Moodle 5.x paints the classes of Bootstrap 4 it deprecates (.sr-only,
+     * .ml-1, .font-italic, .badge-success…, used by plugins and pasted by teachers) with a dotted outline and a light
+     * background over their own colours (deprecated.scss), which axe reads as theirs. The mark is a help for developers,
+     * never shown on a site, and applies under body.behat-site only: the class is taken off the page for an instant to
+     * read the colours of the marked elements as on a site, given back (the rest of the page keeps the layout of
+     * Behat), and these colours are put back on them by a style sheet.
+     */
+    protected function without_deprecation_marks(): void {
+        $this->getSession()->executeScript(<<<'JS'
+            const marked = [...document.querySelectorAll('body *')].filter((element) => {
+                const style = getComputedStyle(element);
+                return style.outlineStyle === 'dotted' && style.outlineWidth === '3px';
+            });
+            if (!marked.length || !document.body.classList.contains('behat-site')) {
+                return;
+            }
+            // Without transitions, for the colours read to be the final ones.
+            const still = document.createElement('style');
+            still.textContent = '*, *::before, *::after { transition: none !important; }';
+            document.head.appendChild(still);
+            document.body.classList.remove('behat-site');
+            const colours = marked.map((element) => getComputedStyle(element).backgroundColor);
+            document.body.classList.add('behat-site');
+            still.remove();
+            // In a style sheet, not in the style attribute: a background in the style attribute is a passage of a text
+            // on a background of its own for the dark mode of Épure, a light island.
+            const unmarked = document.createElement('style');
+            unmarked.textContent = marked.map((element, index) => {
+                element.dataset.epureUnmarked = index;
+                return `html body.behat-site [data-epure-unmarked="${index}"] { background-color: ${colours[index]} !important;`
+                    + ' outline: none !important; }';
+            }).join('\n');
+            document.head.appendChild(unmarked);
+        JS);
+    }
+
+    /**
+     * The elements that paint the pink background (#f9d5d2) that axe reads on some pages of the continuous integration
+     * only, never seen on a site: their tag, classes and position, to find what draws it.
+     *
+     * @param string $message The message of axe.
+     * @return string The elements, or nothing when the message does not name that colour.
+     */
+    protected function pink_painter(string $message): string {
+        if (stripos($message, '#f9d5d2') === false) {
+            return '';
+        }
+        $found = $this->getSession()->evaluateScript(<<<'JS'
+            return [...document.querySelectorAll('*')].filter((e) => {
+                const style = getComputedStyle(e);
+                const colour = style.backgroundColor;
+                const translucent = /^rgba\(\d+, \d+, \d+, 0?\.\d+\)$/.test(colour) && !colour.startsWith('rgba(0, 0, 0');
+                return colour.includes('249, 213, 210') || translucent;
+            }).slice(0, 8).map((e) => {
+                const r = e.getBoundingClientRect();
+                const classes = String(e.className).trim().split(/\s+/).slice(0, 4).join('.');
+                return e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + '.' + classes
+                    + ' ' + getComputedStyle(e).backgroundColor + ' ' + getComputedStyle(e).position
+                    + ' [' + [r.x, r.y, r.width, r.height].map(Math.round).join(',') + ']';
+            }).join('; ');
+        JS);
+        return "\n  The pink is painted by: " . ($found ?: 'no element (an overlay of the browser?)');
     }
 
     /**
@@ -301,16 +674,22 @@ class behat_theme_epure extends behat_base {
      * written, and axe waits for a minute for a frame without axe.
      *
      * @param bool $moodle With the rules of Moodle's step (Section 508, ARIA, visual cues, orientation too).
+     * @param string[]|null $rules These rules of axe only, instead of the tags.
+     * @param string[] $exclude Selectors of the parts of the page left out.
      * @return string|null The violations, or null when there are none.
      */
-    protected function axe_violations(bool $moodle = false): ?string {
+    protected function axe_violations(bool $moodle = false, ?array $rules = null, array $exclude = []): ?string {
         $tags = $moodle ? ['wcag2a', 'wcag21a', 'wcag22a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'section508', 'cat.aria',
             'cat.sensory-and-visual-cues', 'wcag134'] : ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-        $options = json_encode(['runOnly' => ['type' => 'tag', 'values' => $tags], 'iframes' => !$moodle]);
+        $only = $rules !== null ? ['type' => 'rule', 'values' => $rules] : ['type' => 'tag', 'values' => $tags];
+        $options = json_encode(['runOnly' => $only, 'iframes' => !$moodle]);
+        $context = $exclude ? json_encode(['exclude' => array_map(fn($selector) => [$selector], $exclude)]) : 'document';
         $this->getSession()->executeScript(
             "window.epureAxe = null;" .
-            "const run = () => axe.run(document, " . $options . ")" .
-            ".then((r) => { window.epureAxe = r.violations.map((v) => v.id + ' (' + v.nodes.length + ')').join(', '); })" .
+            "const run = () => axe.run(" . $context . ", " . $options . ")" .
+            ".then((r) => { window.epureAxe = r.violations.map((v) => v.id + ' (' + v.nodes.length + ': '" .
+            "+ v.nodes.slice(0, 5).map((n) => n.target.join(' ') + (n.any[0] && n.any[0].data && n.any[0].data.fgColor" .
+            " ? ' ' + n.any[0].data.fgColor + ' on ' + n.any[0].data.bgColor : '')).join('; ') + ')').join(', '); })" .
             // Moodle's step may still be running its audit, which axe does one at a time.
             ".catch((e) => { if (/already running/i.test(e.message)) { setTimeout(run, 500); } " .
             "else { window.epureAxe = 'axe: ' + e.message; } });" .
@@ -459,7 +838,7 @@ class behat_theme_epure extends behat_base {
         $failures = [];
         foreach ($data->getHash() as $row) {
             [$scheme, $width] = explode(' ', $row['display']);
-            $this->getSession()->resizeWindow((int) $width, 900);
+            $this->set_page_width((int) $width);
             $this->getSession()->visit($this->locate_path($this->epure_path($row['path'])));
             $this->wait_for_pending_js();
             $mask = implode(', ', array_filter(array_merge(self::VISUAL_MASK, [trim($row['mask'] ?? '')])));
@@ -637,7 +1016,9 @@ class behat_theme_epure extends behat_base {
         foreach ($data->getHash() as $row) {
             $path = $this->epure_path($row['path']);
             foreach ([1300, 390] as $width) {
-                $this->getSession()->resizeWindow($width, 900);
+                if (!$this->set_page_width($width)) {
+                    continue;
+                }
                 $this->getSession()->visit($this->locate_path($path));
                 $this->wait_for_pending_js();
                 $count = (int) $this->getSession()->evaluateScript($list);
@@ -678,7 +1059,7 @@ class behat_theme_epure extends behat_base {
                 }
             }
         }
-        $this->getSession()->resizeWindow(1366, 900);
+        $this->set_page_width(1366);
         if ($failures) {
             throw new ExpectationException(count($failures) . " failures:\n" . implode("\n", $failures), $this->getSession());
         }
@@ -846,5 +1227,186 @@ class behat_theme_epure extends behat_base {
         $this->execute_script('window.epureLongFormLoaded = [...new FormData(document.querySelector(' .
             '".epure-longform-actions").closest("form")).entries()].filter(([, value]) => typeof value === "string")' .
             '.map(([name, value]) => name + "=" + value);');
+    }
+
+    /**
+     * Skips the scenario when a course format is not installed: the course formats of other plugins are added to some
+     * jobs of the continuous integration only, those of the versions of Moodle they support.
+     *
+     * @Given /^the course format "(?P<format_string>(?:[^"]|\\")*)" is installed$/
+     * @param string $format Name of the format, without format_.
+     */
+    public function the_course_format_is_installed(string $format): void {
+        if (!\core_component::get_component_directory('format_' . $format)) {
+            throw new \Moodle\BehatExtension\Exception\SkippedException('The course format ' . $format . ' is not installed.');
+        }
+    }
+
+    /**
+     * Skips the scenario when an activity module is not installed: the activities of other plugins are added to some jobs
+     * of the continuous integration only.
+     *
+     * @Given /^the activity module "(?P<modname_string>(?:[^"]|\\")*)" is installed$/
+     * @param string $modname Name of the module, without mod_.
+     */
+    public function the_activity_module_is_installed(string $modname): void {
+        if (!\core_component::get_component_directory('mod_' . $modname)) {
+            throw new \Moodle\BehatExtension\Exception\SkippedException('The activity module ' . $modname . ' is not installed.');
+        }
+    }
+
+    /**
+     * No link, button or field inside an element can take the focus while it shows nothing on the screen (WCAG 2.4.7):
+     * each one is either shown or out of the page (display: none). The links that show when they get the focus (the
+     * « Skip to » links) and the elements out of the order of the keyboard (tabindex -1) are left out.
+     *
+     * @Then /^no control in "(?P<selector_string>(?:[^"]|\\")*)" takes the focus while hidden$/
+     * @param string $selector CSS selector of the element.
+     */
+    public function no_control_takes_the_focus_while_hidden(string $selector): void {
+        $script = 'return (function(selector) {
+            const root = document.querySelector(selector);
+            if (!root) { return "missing"; }
+            const controls = root.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, [tabindex]");
+            return [...controls].filter((control) => {
+                if (control.matches("[tabindex=\'-1\'], :disabled, .visually-hidden-focusable, .sr-only-focusable")) {
+                    return false;
+                }
+                const box = control.getBoundingClientRect();
+                if (!control.getClientRects().length) {
+                    return false;
+                }
+                let hidden = box.width <= 1 || box.height <= 1 || getComputedStyle(control).visibility === "hidden";
+                for (let parent = control.parentElement; parent && !hidden; parent = parent.parentElement) {
+                    const style = getComputedStyle(parent);
+                    const rect = parent.getBoundingClientRect();
+                    hidden = style.overflow === "hidden" && (rect.width <= 1 || rect.height <= 1);
+                }
+                return hidden;
+            }).map((control) => control.outerHTML.slice(0, 120)).join("\n");
+        })(' . json_encode($selector) . ');';
+        $hidden = $this->getSession()->evaluateScript($script);
+        if ($hidden === 'missing') {
+            throw new ExpectationException("No element {$selector} on the page.", $this->getSession());
+        }
+        if ($hidden !== '') {
+            throw new ExpectationException("Controls in {$selector} take the focus while hidden:\n{$hidden}", $this->getSession());
+        }
+    }
+
+    /**
+     * Opens a page by its path, which can name a course, an activity or a user ({@see self::epure_path()}).
+     *
+     * @When /^I visit the Épure page "(?P<path_string>(?:[^"]|\\")*)"$/
+     * @param string $path Path, with {course SHORTNAME} and {cm IDNUMBER}.
+     */
+    public function i_visit_the_epure_page(string $path): void {
+        $this->getSession()->visit($this->locate_path($this->epure_path($path)));
+        $this->wait_for_pending_js();
+    }
+
+    /**
+     * The summaries of the sections 0 and 1 of a course and the descriptions of its activities, shown on the course page,
+     * get a text with every element of the editor and the classes of Bootstrap that teachers paste
+     * (tests/fixtures/every_element.html): the greys and colours that Moodle, Bootstrap and the plugins fix for a white
+     * page are checked in every display.
+     *
+     * @Given /^the course "(?P<shortname>[^"]*)" holds a text with every element of the editor$/
+     * @param string $shortname Short name of the course.
+     */
+    public function the_course_holds_a_text_with_every_element(string $shortname): void {
+        global $CFG, $DB;
+        $text = file_get_contents($CFG->dirroot . '/theme/epure/tests/fixtures/every_element.html');
+        $courseid = $DB->get_field('course', 'id', ['shortname' => $shortname], MUST_EXIST);
+        foreach ($DB->get_records_select('course_sections', 'course = ? AND section <= 1', [$courseid]) as $section) {
+            $DB->update_record('course_sections', (object) ['id' => $section->id, 'summary' => $text,
+                'summaryformat' => FORMAT_HTML]);
+        }
+        $sql = 'SELECT cm.id, cm.instance, m.name FROM {course_modules} cm JOIN {modules} m ON m.id = cm.module
+                 WHERE cm.course = ?';
+        foreach ($DB->get_records_sql($sql, [$courseid]) as $cm) {
+            if (array_key_exists('intro', $DB->get_columns($cm->name))) {
+                $DB->set_field($cm->name, 'intro', $text, ['id' => $cm->instance]);
+                $DB->set_field($cm->name, 'introformat', FORMAT_HTML, ['id' => $cm->instance]);
+                $DB->set_field('course_modules', 'showdescription', 1, ['id' => $cm->id]);
+            }
+        }
+        rebuild_course_cache($courseid, true);
+    }
+
+    /**
+     * The description of an activity gets an image without a text alternative, for the guide « Accessibility of the
+     * course » to find (after the page of the activity is checked: the defect is the teacher's, not the theme's).
+     *
+     * @Given /^the description of the activity "(?P<idnumber>[^"]*)" has an image without a text alternative$/
+     * @param string $idnumber ID number of the activity.
+     */
+    public function the_description_has_an_image_without_a_text_alternative(string $idnumber): void {
+        global $DB;
+        $cm = $DB->get_record('course_modules', ['idnumber' => $idnumber], '*', MUST_EXIST);
+        $modname = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+        // Its description, in the column the guide reads (theme_epure\content_sources): intro, else none to change.
+        if (array_key_exists('intro', $DB->get_columns($modname))) {
+            $DB->set_field($modname, 'intro', '<p><img src="https://example.com/gloves.png"></p>', ['id' => $cm->instance]);
+        }
+        rebuild_course_cache($cm->course, true);
+    }
+
+    /**
+     * Creates an activity of a module of another plugin, with a short description: by its generator when it has one,
+     * else as Moodle stores any activity (its record, its module of the course in the
+     * section 1), the columns required by its table that the step does not know left empty.
+     *
+     * @Given /^the activity "(?P<mod>[a-z0-9_]+)" "(?P<name>[^"]*)" exists in "(?P<course>[^"]*)" as "(?P<id>[^"]*)"$/
+     * @param string $mod Name of the module, without mod_.
+     * @param string $name Name of the activity.
+     * @param string $course Short name of the course.
+     * @param string $id ID number of the activity.
+     */
+    public function the_activity_exists_in_the_course(string $mod, string $name, string $course, string $id): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/course/lib.php');
+        $courserecord = $DB->get_record('course', ['shortname' => $course], '*', MUST_EXIST);
+        $intro = '<p>Read the instructions before you start.</p>';
+        $fields = ['course' => $courserecord->id, 'name' => $name, 'intro' => $intro, 'introformat' => FORMAT_HTML,
+            'idnumber' => $id, 'showdescription' => 1, 'section' => 1];
+        if (
+            class_exists('mod_' . $mod . '_generator')
+                || file_exists(\core_component::get_component_directory('mod_' . $mod) . '/tests/generator/lib.php')
+        ) {
+            // Some generators call functions of the module without loading them (GeoGebra).
+            $dir = \core_component::get_component_directory('mod_' . $mod);
+            foreach (['lib.php', 'locallib.php'] as $file) {
+                if (file_exists($dir . '/' . $file)) {
+                    require_once($dir . '/' . $file);
+                }
+            }
+            // The fields some generators need and do not fill in (Offline Quiz).
+            $fields += ['offlinequiz' => ['pdfintro' => '', 'timeopen' => 0, 'timeclose' => 0]][$mod] ?? [];
+            $created = \testing_util::get_data_generator()->create_module($mod, $fields);
+            // The ID number, which some generators leave out (Scheduler).
+            if (!empty($created->cmid)) {
+                $DB->set_field('course_modules', 'idnumber', $id, ['id' => $created->cmid]);
+            }
+            return;
+        }
+        // Without a generator: the record of the activity, the columns it requires empty or zero.
+        $record = ['course' => $courserecord->id, 'name' => $name, 'intro' => $intro, 'introformat' => FORMAT_HTML,
+            'timemodified' => time()];
+        foreach ($DB->get_columns($mod) as $column) {
+            if ($column->name === 'id' || array_key_exists($column->name, $record)) {
+                continue;
+            }
+            if ($column->not_null && !$column->has_default) {
+                $record[$column->name] = in_array($column->meta_type, ['I', 'N', 'F'], true) ? 0 : '';
+            }
+        }
+        $record = array_intersect_key($record, $DB->get_columns($mod));
+        $instance = $DB->insert_record($mod, (object) $record);
+        $cm = (object) ['course' => $courserecord->id, 'module' => $DB->get_field('modules', 'id', ['name' => $mod], MUST_EXIST),
+            'instance' => $instance, 'section' => 1, 'idnumber' => $id, 'visible' => 1, 'showdescription' => 1];
+        $cm->id = add_course_module($cm);
+        course_add_cm_to_section($courserecord, $cm->id, 1);
+        rebuild_course_cache($courserecord->id, true);
     }
 }

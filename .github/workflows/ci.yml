@@ -1,9 +1,23 @@
 name: Moodle plugin CI
 
+# The documentation (Markdown: docs/, README, CHANGES…) does not run the tests: a change made only of it is published
+# without them. A change with any other file runs them all.
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
   pull_request:
+    paths-ignore: ['**.md']
+  # Every Saturday, after the weekly releases of Moodle (Friday): the stable branches and the development version (6.0)
+  # change without any change of the theme, and what breaks is seen the same week.
+  schedule:
+    - cron: '17 5 * * 6'
+  workflow_dispatch:
+
+# A new push to a pull request cancels the runs of its previous commits, still waiting or running.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -21,7 +35,9 @@ jobs:
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 3
       # MariaDB 11.4 meets the requirements of Moodle 4.5 to 5.3 (5.3 requires 11.4).
       mariadb:
-        image: mariadb:11.4
+        # 11.4.13: the image of 11.4.14 (28 November 2026) refuses its own health check (« Access denied for user
+        # 'healthcheck' »), and the job stops before it starts. To move to the next 11.4 once fixed.
+        image: mariadb:11.4.13
         env:
           MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
           MARIADB_CHARACTER_SET_SERVER: utf8mb4
@@ -34,15 +50,23 @@ jobs:
       fail-fast: false
       matrix:
         include-moodle:
-          - { branch: MOODLE_405_STABLE, php: '8.1' }
+          # The course formats (formats) and the activities (activities) of other plugins: the formats of
+          # tests/behat/course_formats_plugins.feature and the 47 activities most installed that the guide reads
+          # (tests/behat/activity_plugins.feature), each on a version of Moodle it supports, at its branch for it:
+          # repository@branch, separated by spaces.
+          - { branch: MOODLE_405_STABLE, php: '8.1', formats: 'gjb2048/moodle-format_grid@MOODLE_405 gjb2048/moodle-format_topcoll@MOODLE_405 ericfalcon/moodle-format_sectiontabs@main davidherney/moodle-format_onetopic@MOODLE_405_STABLE jrangelardila/moodle-format_buttons@4.5', activities: 'CinecaElearning/moodle-mod_attendanceregister@MOODLE_45_STABLE danmarsden/moodle-mod_dialogue@MOODLE_405_STABLE catalyst/moodle-mod_facetoface@MOODLE_403_STABLE catalyst/moodle-mod_reengagement@MOODLE_405_STABLE center-for-learning-management/moodle-mod_msteams@master' }
           # The visual regression runs on this job only (tests/behat/visual.feature).
           - { branch: MOODLE_405_STABLE, php: '8.3', certificate: MOODLE_400_STABLE, visual: true }
-          - { branch: MOODLE_500_STABLE, php: '8.3', certificate: MOODLE_500_STABLE }
-          - { branch: MOODLE_501_STABLE, php: '8.3', certificate: MOODLE_500_STABLE }
-          - { branch: MOODLE_502_STABLE, php: '8.3', certificate: MOODLE_500_STABLE }
-          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', certificate: MOODLE_500_STABLE }
-          - { branch: MOODLE_405_STABLE, php: '8.3', db: mariadb }
-          - { branch: MOODLE_503_STABLE, php: '8.4', db: mariadb }
+          - { branch: MOODLE_500_STABLE, php: '8.3', certificate: MOODLE_500_STABLE, activities: 't6nis/moodle-mod_mindmap@master rwthmoodle/moodle-mod_pdfannotator@main bdecentgmbh/moodle-mod_pulse@main' }
+          # Behat in Firefox on this job; Chrome on the others.
+          - { branch: MOODLE_501_STABLE, php: '8.3', certificate: MOODLE_500_STABLE, browser: firefox, activities: 'open-lms-open-source/moodle-mod_hsuforum@MOODLE_501_STABLE bycs-lp/mod_learningmap@master bozoh/moodle-mod_simplecertificate@MOODLE_501_STABLE oliviervalentin/moodle-mod_stickynotes@MOODLE_501_STABLE studentquiz/moodle-mod_studentquiz@main' }
+          # The pages in WebKit (Safari, iPhone) and in forced colours on this job (tests/browsers).
+          - { branch: MOODLE_502_STABLE, php: '8.3', certificate: MOODLE_500_STABLE, browsers: true, formats: 'gjb2048/moodle-format_topcoll@MOODLE_502 marinaglancy/moodle-format_flexsections@MOODLE_500_STABLE ericfalcon/moodle-format_tiles@MOODLE_502_STABLE ericfalcon/moodle-format_sectiontabs@main davidherney/moodle-format_onetopic@MOODLE_502_STABLE jrangelardila/moodle-format_buttons@5.x bdecentgmbh/moodle-format_designer@main', activities: 'projectestac/moodle-mod_geogebra@master h5p/h5p-moodle-plugin@stable academic-moodle-cooperation/moodle-mod_offlinequiz@MOODLE_502_STABLE academic-moodle-cooperation/moodle-mod_organizer@MOODLE_502_STABLE academic-moodle-cooperation/moodle-mod_publication@MOODLE_502_STABLE learnweb/moodle-mod_scheduler@MOODLE_502_STABLE bdecentgmbh/moodle-mod_videotime@master' }
+          - { branch: MOODLE_503_STABLE, php: '8.4', pg: '17', certificate: MOODLE_500_STABLE, formats: 'marinaglancy/moodle-format_flexsections@MOODLE_500_STABLE ericfalcon/moodle-format_sectiontabs@main davidherney/moodle-format_onetopic@master jrangelardila/moodle-format_buttons@5.x james-cnz/moodle-format_multitopic@master', activities: 'danmarsden/moodle-mod_attendance@MOODLE_503_STABLE brickfield/moodle-mod_board@main EduardoKrausME/moodle-mod_certificatebeautiful@master davosmith/moodle-checklist@master ndunand/moodle-mod_choicegroup@master mdjnelson/moodle-mod_customcert@MOODLE_503_STABLE drachels/moodle-mod_diary@master bdaloukas/moodle-mod_game@MOODLE_20_STABLE gbateson/moodle-mod_hotpot@master drachels/moodle-mod_icontent@master sokunthearithmakara/mod_interactivevideo@main sergiocomeron/moodle-mod_jitsi@master elearningsoftware/moodle-mod_journal@master PoetOS/moodle-mod_questionnaire@MOODLE_503_STABLE grabs/moodle-mod_unilabel@main' }
+          # Questionnaire and Unilabel on PostgreSQL: on MariaDB, some of their tables are missing from the database of
+          # PHPUnit. Edwiser (format_remuiformat), from the Moodle Marketplace only: its archive is in .github/plugins (archives).
+          - { branch: MOODLE_405_STABLE, php: '8.3', db: mariadb, archives: 'format_remuiformat_2026111800.zip' }
+          - { branch: MOODLE_503_STABLE, php: '8.4', db: mariadb, archives: 'format_remuiformat_2026111800.zip', activities: 'open-lms-open-source/moodle-mod_lightboxgallery@master netspotau/moodle-mod_mediagallery@master EduardoKrausME/moodle-mod_pdfprotect@master davosmith/moodle-realtimequiz@master catalyst/moodle-mod_subcourse@MOODLE_503_STABLE EduardoKrausME/moodle-mod_supervideo@master junpataleta/moodle-mod_threesixo@501_STABLE turnitin/moodle-mod_turnitintooltwo@master jcrodriguez-dis/moodle-mod_vpl@master jrchamp/moodle-mod_zoom@main Wunderbyte-GmbH/moodle-local_wunderbyte_table@main Wunderbyte-GmbH/moodle-mod_booking@main' }
           # IOMAD, whose tables and classes were renamed in 5.1 (theme_epure\iomad knows both).
           - { branch: IOMAD_405_STABLE, php: '8.3', repo: 'https://github.com/iomad/iomad.git', certificate: MOODLE_400_STABLE }
           - { branch: IOMAD_500_STABLE, php: '8.3', repo: 'https://github.com/iomad/iomad.git', certificate: MOODLE_500_STABLE }
@@ -141,8 +165,57 @@ jobs:
         if: ${{ matrix.include-moodle.certificate && matrix.include-moodle.branch != 'MOODLE_503_STABLE' }}
         run: moodle-plugin-ci add-plugin --branch ${{ matrix.include-moodle.certificate }} ericfalcon/moodle-mod_coursecertificate
 
+      # The course formats of other plugins, on the jobs that list them (formats).
+      - name: Add the course formats of other plugins
+        if: ${{ matrix.include-moodle.formats }}
+        run: |
+          for spec in ${{ matrix.include-moodle.formats }}; do
+            moodle-plugin-ci add-plugin --branch "${spec#*@}" "${spec%@*}"
+          done
+
+      # The activities of other plugins read by the guide, on the jobs that list them (activities).
+      - name: Add the activities of other plugins
+        if: ${{ matrix.include-moodle.activities }}
+        run: |
+          for spec in ${{ matrix.include-moodle.activities }}; do
+            moodle-plugin-ci add-plugin --branch "${spec#*@}" "${spec%@*}"
+          done
+          # Some keep part of their code in submodules (mod_hvp: the library of H5P), which add-plugin does not fetch.
+          for dir in moodle-plugin-ci-plugins/*/; do
+            if [ -f "$dir.gitmodules" ]; then
+              git -C "$dir" submodule update --init --recursive --depth 1
+            fi
+          done
+
+      # The plugins of the Moodle Marketplace without a repository of their code: their archives, in .github/plugins, with
+      # the other plugins added, which the installation copies into Moodle.
+      - name: Add the plugins of other archives
+        if: ${{ matrix.include-moodle.archives }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/moodle-plugin-ci-plugins"
+          for archive in ${{ matrix.include-moodle.archives }}; do
+            unzip -q "repo/.github/plugins/$archive" -d "$GITHUB_WORKSPACE/moodle-plugin-ci-plugins"
+          done
+          echo "EXTRA_PLUGINS_DIR=$GITHUB_WORKSPACE/moodle-plugin-ci-plugins" >> "$GITHUB_ENV"
+
+      # The scenarios of the formats and activities of other plugins are not run: left out, as gherkinlint refuses those
+      # of some (names used twice). Moodle is not there yet: they are the plugins added whose component starts with
+      # format_, mod_ or local_.
+      - name: Leave out the scenarios of the other plugins
+        if: ${{ matrix.include-moodle.formats || matrix.include-moodle.activities || matrix.include-moodle.archives }}
+        run: |
+          find . -maxdepth 4 -name version.php -not -path './repo/*' -not -path './ci/*' | while read -r file; do
+            if grep -qE "component *= *['\"](format|mod|local)_" "$file"; then
+              find "$(dirname "$file")/tests/behat" -name '*.feature' -print -delete 2>/dev/null || true
+            fi
+          done
+
       - name: Install Moodle and the plugin
-        run: moodle-plugin-ci install --plugin ./repo --db-host=127.0.0.1
+        # Without the history of git: moodle-plugin-ci 4.5.12 copies the plugin back after grunt, and cannot write
+        # over the read-only packs of git.
+        run: |
+          rm -rf ./repo/.git
+          moodle-plugin-ci install --plugin ./repo --db-host=127.0.0.1
         env:
           DB: ${{ matrix.include-moodle.db || 'pgsql' }}
           MOODLE_BRANCH: ${{ matrix.include-moodle.branch }}
@@ -178,6 +251,30 @@ jobs:
         if: ${{ !cancelled() && !matrix.include-moodle.repo }}
         run: moodle-plugin-ci grunt --max-lint-warnings 0
 
+      # veraPDF, the validator of the PDF/UA, from Maven Central: the PDF of « My summary » is checked against PDF/UA-1 by
+      # the PHPUnit tests (EPURE_VERAPDF), where it is tagged (PHP 8.2 and later). Maven gets it in a repository of its
+      # own (not the cache of the runner), with five tries; when Maven Central does not answer this runner, the job says
+      # so and its tests run without veraPDF: the other jobs check the PDF.
+      - name: veraPDF
+        if: ${{ !cancelled() && matrix.include-moodle.php != '8.1' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/verapdf"
+          cd "$RUNNER_TEMP/verapdf"
+          printf '%s' '<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>local</groupId><artifactId>verapdf</artifactId><version>1</version><dependencies><dependency><groupId>org.verapdf.apps</groupId><artifactId>greenfield-apps</artifactId><version>1.28.2</version></dependency></dependencies></project>' > pom.xml
+          for try in 1 2 3 4 5; do
+            if mvn -B -q -U -Dmaven.repo.local="$RUNNER_TEMP/m2" \
+                org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DoutputDirectory=lib; then
+              printf '#!/bin/sh\nexec java -cp "%s/lib/*" org.verapdf.apps.GreenfieldCliWrapper "$@"\n' "$RUNNER_TEMP/verapdf" > verapdf
+              chmod +x verapdf
+              ./verapdf --version
+              echo "EPURE_VERAPDF=$RUNNER_TEMP/verapdf/verapdf" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            rm -rf "$RUNNER_TEMP/m2"
+            sleep 30
+          done
+          echo "::warning::veraPDF could not be downloaded from Maven Central: the PDF/UA is not checked on this job."
+
       - name: PHPUnit tests
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci phpunit --fail-on-warning
@@ -186,12 +283,99 @@ jobs:
       # on every job: every version of Moodle and IOMAD, every version of PHP, PostgreSQL and MariaDB. All the scenarios
       # on IOMAD, all but those of IOMAD on Moodle. The page of a failed step in full in the log (--dump): a failure that
       # comes now and then, on one job, is read from it.
+      # The servers of Behat started here, as moodle-plugin-ci starts them (Selenium in Docker, the web server of PHP),
+      # but with the log of the web server kept: it stopped twice in the middle of a job (every next step « connection
+      # refused »), after a page with the editor, without a word. If it stops, its last lines and those of the kernel
+      # (a process killed for lack of memory) are printed.
       - name: Behat tests
         if: ${{ !cancelled() }}
-        run: moodle-plugin-ci behat --profile chrome --dump --tags '${{ matrix.include-moodle.repo && '@theme_epure' || '@theme_epure&&~@theme_epure_iomad' }}'
+        run: |
+          set -o pipefail
+          root=moodle/public; [ -d "$root" ] || root=moodle
+          image=selenium/standalone-chrome:4
+          [ "${{ matrix.include-moodle.browser }}" = firefox ] && image=selenium/standalone-firefox:4
+          docker run -d --rm --name=selenium --network=host --shm-size=2g -v "$PWD/moodle:$PWD/moodle" "$image" > /dev/null
+          (cd moodle && php -d opcache.enable=0 -d opcache.enable_cli=0 -S localhost:8000 -t "$GITHUB_WORKSPACE/$root" > "$RUNNER_TEMP/webserver.log" 2>&1 & echo $! > "$RUNNER_TEMP/webserver.pid")
+          sleep 5
+          status=0
+          moodle-plugin-ci behat --profile ${{ matrix.include-moodle.browser || 'chrome' }} --dump --tags '${{ matrix.include-moodle.repo && '@theme_epure' || '@theme_epure&&~@theme_epure_iomad' }}' 2>&1 | tee "$RUNNER_TEMP/behat.log" || status=$?
+          if ! kill -0 "$(cat "$RUNNER_TEMP/webserver.pid")" 2> /dev/null; then
+            echo "----- The web server of Behat stopped. Its last lines:"
+            tail -60 "$RUNNER_TEMP/webserver.log"
+            echo "----- The kernel:"
+            sudo dmesg | tail -20 || true
+          fi
+          docker stop selenium > /dev/null || true
+          exit $status
         env:
+          # The servers are started above.
+          MOODLE_START_BEHAT_SERVERS: 'NO'
           # The visual regression: its images (new pages, differences) in this folder, on one job only.
           EPURE_VISUAL: ${{ matrix.include-moodle.visual && format('{0}/visual', github.workspace) || '' }}
+
+      # The pages of a learner in WebKit (Safari on a computer and on an iPhone), which Behat does not drive, and in the
+      # forced colours of the Windows contrast themes: no error of JavaScript, no violation of axe, nothing wider than the
+      # screen (tests/browsers/check.js). On the site of the tests, served by PHP; its images kept 30 days.
+      - name: WebKit and forced colours
+        if: ${{ !cancelled() && matrix.include-moodle.browsers }}
+        run: |
+          # From Moodle 5.1, the files served are in public/.
+          root=moodle/public; [ -d "$root" ] || root=moodle
+          sed -i "s#^\$CFG->wwwroot *=.*#\$CFG->wwwroot = 'http://localhost:8010';#" moodle/config.php
+          # The site itself installed first: moodle-plugin-ci installs the sites of PHPUnit and Behat only. Its scripts of
+          # the command line stay in moodle/admin/cli from Moodle 5.1.
+          cli=moodle/admin/cli; [ -f "$cli/install_database.php" ] || cli=moodle/public/admin/cli
+          php "$cli/install_database.php" --agree-license --adminpass='Browsers-2026!' --fullname='Browsers' \
+            --shortname='Browsers' --adminemail='admin@example.com' | tail -3
+          course=$(php "$root/theme/epure/tests/browsers/setup.php" | tail -1)
+          (php -d opcache.enable=0 -d opcache.enable_cli=0 -S localhost:8010 -t "$root" > "$RUNNER_TEMP/php.log" 2>&1 &)
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm install --no-save --no-audit --no-fund playwright@1.49.1 axe-core@4.10.2
+          npx playwright install --with-deps webkit chromium
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node "$GITHUB_WORKSPACE/$root/theme/epure/tests/browsers/check.js" \
+            http://localhost:8010 "$course" || { tail -40 "$RUNNER_TEMP/php.log"; grep -n "wwwroot" "$GITHUB_WORKSPACE/moodle/config.php"; exit 1; }
+        env:
+          EPURE_BROWSERS: ${{ github.workspace }}/browsers
+
+      - name: Images of WebKit and forced colours
+        if: ${{ !cancelled() && matrix.include-moodle.browsers }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: browsers
+          path: browsers/
+
+      # The display preferences « Aa » in the Moodle app itself (the image of the app served on https, connected to the
+      # site above), on a phone: the classes and the style sheet of the theme, nothing cut at 200 %, the contrasts of
+      # yellow on black, the reading guide, the page « Display preferences » up to date (tests/app/check.js).
+      - name: Moodle app
+        if: ${{ !cancelled() && matrix.include-moodle.browsers }}
+        run: |
+          root=moodle/public; [ -d "$root" ] || root=moodle
+          docker run -d --rm --name moodleapp -p 8100:443 moodlehq/moodleapp:5.2.1-test
+          timeout 120 bash -c 'until curl -skf https://localhost:8100/ > /dev/null; do sleep 2; done'
+          cd "$RUNNER_TEMP/pw"
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node "$GITHUB_WORKSPACE/$root/theme/epure/tests/app/check.js" \
+            https://localhost:8100/ http://localhost:8010 || { tail -40 "$RUNNER_TEMP/php.log"; exit 1; }
+        env:
+          EPURE_APP: ${{ github.workspace }}/app
+
+      - name: Images of the Moodle app
+        if: ${{ !cancelled() && matrix.include-moodle.browsers }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: app/
+
+      # The failed steps of Behat at the very end of the log, without the pages dumped: read first.
+      - name: Summary of the failures of Behat
+        if: ${{ failure() }}
+        run: |
+          [ -f "$RUNNER_TEMP/behat.log" ] || exit 0
+          grep -vE '^\s*\|' "$RUNNER_TEMP/behat.log" | grep -E '^[0-9]{3} (Scenario|Example)|^\s+(And|Then|When|Given) |failures:|\((light|dark|yellow|cream|text)[^)]*\)|violations of rule|^\s+[.#a-z\[][^ ]*$|contrast of|scrolls across|painted by|error in the page|Exception|Warning|does not exist|not found' \
+            | cut -c1-700 | awk '!seen[$0]++' | head -400
+          # Each failed step with the lines of its message, whatever they say.
+          echo '----- The failed steps and their messages'
+          grep -A4 -E '^\s+(And|Then|When|Given) .*# ' "$RUNNER_TEMP/behat.log" | grep -vE '^\s*\|' | cut -c1-500 | head -150
 
       # The images of the visual regression: the pages without a reference, and those that differ, with their
       # differences in red. Kept 30 days.
@@ -215,3 +399,72 @@ jobs:
             echo
             echo "EPURE-VISUAL-END"
           fi
+
+  # The versions of Moodle and IOMAD, on Saturday: a new stable branch upstream that the matrix does not test yet
+  # (IOMAD_503_STABLE, MOODLE_600_STABLE…) fails the run, so that it is seen the same week (for Moodle 6.0, the release
+  # must reach the Moodle Plugins directory quickly). The IOMAD branches tested are listed with their last change, and
+  # the fork of IOMAD (translation, workflows) is compared with them: a fork behind is a warning, to merge upstream.
+  # On a push or a pull request, a new version is a warning only: a change of the theme does not fail for it.
+  versions:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/workflows/ci.yml
+          sparse-checkout-cone-mode: false
+      - name: New versions of Moodle and IOMAD, and the IOMAD fork
+        env:
+          STRICT: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+          FORK: https://github.com/${{ github.repository_owner }}/iomad.git
+        shell: python
+        run: |
+          import os, re, subprocess
+          def heads(url, prefix):
+              out = subprocess.run(['git', 'ls-remote', '--heads', url, prefix + '_*_STABLE'], check=True,
+                                   capture_output=True, text=True).stdout
+              return {line.split('\trefs/heads/')[1]: line.split('\t')[0] for line in out.splitlines()}
+          number = lambda branch: int(branch.split('_')[1])
+          ci = open('.github/workflows/ci.yml', encoding='utf-8').read()
+          tested = set(re.findall(r'branch: ((?:MOODLE|IOMAD)_\d+_STABLE)', ci))
+          strict = os.environ['STRICT'] == 'true'
+          summary = ['## Versions of Moodle and IOMAD', '']
+          new = []
+          upstream = {'MOODLE': heads('https://github.com/moodle/moodle.git', 'MOODLE'),
+                      'IOMAD': heads('https://github.com/iomad/iomad.git', 'IOMAD')}
+          for name, branches in upstream.items():
+              ours = [number(b) for b in tested if b.startswith(name)]
+              for branch in sorted(branches, key=number):
+                  if number(branch) > max(ours) and branch not in tested:
+                      new.append(branch)
+          for branch in new:
+              print(f"::{'error' if strict else 'warning'}::New stable branch upstream, not tested by the CI: {branch}")
+          summary.append('New stable branches: ' + (', '.join(new) if new else 'none') + '.')
+          summary += ['', '| IOMAD | Last change upstream | Fork |', '|---|---|---|']
+          subprocess.run(['git', 'init', '-q', 'iomad'], check=True)
+          git = lambda *args: subprocess.run(['git', '-C', 'iomad', *args], capture_output=True, text=True)
+          fork = heads(os.environ['FORK'], 'IOMAD')
+          for branch in sorted((b for b in tested if b.startswith('IOMAD')), key=number):
+              sha = upstream['IOMAD'].get(branch)
+              if not sha:
+                  print(f'::warning::{branch} is no longer upstream')
+                  continue
+              git('fetch', '-q', '--depth=300', 'https://github.com/iomad/iomad.git', f'{branch}:refs/up/{branch}')
+              when = git('log', '-1', '--format=%cs %s', f'refs/up/{branch}').stdout.strip().replace('@', '')[:80]
+              if branch not in fork:
+                  state = 'missing'
+              elif fork[branch] == sha:
+                  state = 'up to date'
+              else:
+                  git('fetch', '-q', '--depth=300', os.environ['FORK'], f'{branch}:refs/fork/{branch}')
+                  ahead = git('merge-base', '--is-ancestor', f'refs/up/{branch}', f'refs/fork/{branch}').returncode == 0
+                  state = 'up to date (with its own commits)' if ahead else 'behind upstream'
+              if state in ('missing', 'behind upstream'):
+                  print(f'::warning::The IOMAD fork is {state} on {branch}: merge upstream into it')
+              summary.append(f'| {branch} | {when} | {state} |')
+          for branch in new:
+              if branch.startswith('IOMAD') and branch not in fork:
+                  summary.append(f'| {branch} (new) | | missing |')
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8').write('\n'.join(summary) + '\n')
+          print('\n'.join(summary))
+          if new and strict:
+              raise SystemExit(1)

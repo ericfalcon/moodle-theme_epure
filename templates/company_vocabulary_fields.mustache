@@ -29,10 +29,14 @@
     * brandcolor, sitebrandcolor, headerstyles, fonts, coursebanners, learnerdashboards, mobilenavs, darkmodes,
       activityicons - appearance of the company
     * accentcolor, siteaccentcolor - accent colour of the company and the one used while it has none
+    * palettelive - live preview of its colours (theme_epure/palette_live), HTML
     * shapes, navigation, pages, emails, login - other settings of the site (see theme_epure/company_select)
     * fontname, fontfiles - name and files (name, label, html, draftid) of the font uploaded for the company
     * logintexts - texts of the login page: name, label, value, multiline, placeholder (value of the site)
     * footer - footer fields of the company: name, label, value, multiline, placeholder (value of the site)
+    * a11ystatement - the own accessibility statement of an existing company: url of its guided form, status
+    * sitenotepure - when the site does not use Épure: url of the settings of Épure of the site, for who can change them
+    * cssreport - the check of the contrast of the header painted by the saved custom CSS of the company, plain text
     * logocolours - context of theme_epure/logo_colours
     * guided, setupfield - the form opened as the getting started of the company, and the field that says so
 
@@ -50,6 +54,7 @@
         "certificateframe": {"preview": "data:image/png;base64,"},
         "footer": [{"name": "footerlegalurl", "label": "Legal notice", "value": "", "multiline": false, "placeholder": ""}],
         "logocolours": {"id": "epure-company-logocolours", "inputid": "id_epure_brandcolor", "logourl": null},
+        "palettelive": "",
         "languages": [{"lang": "fr", "name": "Français", "concepts": [{
             "name": "epure_vocab_fr_company", "label": "Les entreprises s'appellent",
             "options": [{"value": "", "label": "Comme la plateforme (entreprises)", "selected": true},
@@ -65,6 +70,13 @@
     <section class="epure-company-section" data-epure-company-section="theme" aria-labelledby="epure-company-section-theme">
         <h3 class="epure-company-section-title" id="epure-company-section-theme">{{#str}}companysectiontheme, theme_epure{{/str}}</h3>
         <p class="epure-company-section-desc">{{#str}}companysectiontheme_desc, theme_epure{{/str}}</p>
+        {{#sitenotepure}}
+        <div class="alert alert-info epure-company-sitenote">
+            <p class="mb-1">{{#str}}companysitenotepure, theme_epure{{/str}}</p>
+            {{#url}}<a href="{{url}}">{{#str}}companysitenotepure_link, theme_epure{{/str}}</a>{{/url}}
+            {{^url}}<p class="mb-0">{{#str}}companysitenotepure_admin, theme_epure{{/str}}</p>{{/url}}
+        </div>
+        {{/sitenotepure}}
     </section>
     <section class="epure-company-section" data-epure-company-section="brand" aria-labelledby="epure-company-section-brand">
         <h3 class="epure-company-section-title" id="epure-company-section-brand">{{#str}}settingsbrand, theme_epure{{/str}}</h3>
@@ -129,6 +141,14 @@
                     </select>
                 </div>
             </div>
+            {{#palettelive}}
+            <div class="form-group mb-3 row fitem">
+                <div class="col-md-3 col-form-label d-flex pb-0 pr-md-0 pe-md-0">
+                    <p class="mb-0 fw-bold font-weight-bold">{{#str}}palette, theme_epure{{/str}}</p>
+                </div>
+                <div class="col-md-9">{{{palettelive}}}</div>
+            </div>
+            {{/palettelive}}
             <div class="form-group mb-3 row fitem">
                 <div class="col-md-3 col-form-label d-flex pb-0 pr-md-0 pe-md-0">
                     <label class="mb-0" for="id_epure_activityicons">{{#str}}activityicons, theme_epure{{/str}}</label>
@@ -274,8 +294,9 @@
                 </div>
                 <div class="col-md-9 felement">
                     {{#multiline}}
-                        <textarea class="form-control" id="id_epure_{{name}}" name="epure_{{name}}" rows="3"
-                            placeholder="{{placeholder}}">{{value}}</textarea>
+                        <textarea class="form-control" id="id_epure_{{name}}" name="epure_{{name}}" rows="{{#editor}}8{{/editor}}{{^editor}}3{{/editor}}"
+                            {{^editor}}placeholder="{{placeholder}}"{{/editor}}>{{value}}</textarea>
+                        {{#editor}}<p class="form-text text-muted">{{#str}}companyfootertext_help, theme_epure{{/str}}</p>{{/editor}}
                     {{/multiline}}
                     {{^multiline}}
                         <input type="text" class="form-control" id="id_epure_{{name}}" name="epure_{{name}}" value="{{value}}"
@@ -305,6 +326,12 @@
                 </div>
             </div>
         {{/footer}}
+        {{#a11ystatement}}
+            <p class="epure-company-a11ystatement">
+                {{#str}}companya11ystatement, theme_epure, {{status}}{{/str}}
+                <a href="{{url}}">{{#str}}companya11ystatement_edit, theme_epure{{/str}}</a>
+            </p>
+        {{/a11ystatement}}
     </section>
     <section class="epure-company-section" data-epure-company-section="vocabulary" aria-labelledby="epure-company-section-vocabulary">
         <h3 class="epure-company-section-title" id="epure-company-section-vocabulary">{{#str}}companyformvocabulary, theme_epure{{/str}}</h3>
@@ -361,5 +388,11 @@
     <section class="epure-company-section" data-epure-company-section="advanced" aria-labelledby="epure-company-section-advanced">
         <h3 class="epure-company-section-title" id="epure-company-section-advanced">{{#str}}companysectionadvanced, theme_epure{{/str}}</h3>
         <p class="epure-company-section-desc">{{#str}}companysectionadvanced_desc, theme_epure{{/str}}</p>
+        {{#cssreport}}
+        <div class="epure-company-cssreport small" data-epure-company-slot="cssreport">
+            <p class="mb-1">{{cssreport}}</p>
+            <p class="mb-0 text-muted">{{#str}}customheadercsssaved, theme_epure{{/str}}</p>
+        </div>
+        {{/cssreport}}
     </section>
 </div>

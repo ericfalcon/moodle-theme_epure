@@ -51,7 +51,7 @@ final class management_test extends \advanced_testcase {
         $now = time();
         $generator = $this->getDataGenerator();
         $tracked = $generator->create_course(['enablecompletion' => 1, 'fullname' => 'Safety at work']);
-        $other = $generator->create_course(['fullname' => 'Managing a team']);
+        $other = $generator->create_course(['fullname' => 'Managing a team & a project', 'shortname' => 'MGT & 1']);
         $learners = [];
         for ($i = 0; $i < 4; $i++) {
             $learners[] = $generator->create_user();
@@ -86,7 +86,18 @@ final class management_test extends \advanced_testcase {
         $this->assertSame(4, $export['courses'][0]['enrolled']);
         $this->assertSame(2, $export['courses'][0]['active']);
         $this->assertSame(1, $export['courses'][0]['completed']);
-        $this->assertSame('Managing a team', $export['courses'][1]['name']);
+        // The names are escaped once, by the template: not « &amp; » on the page.
+        $this->assertSame('Managing a team & a project', $export['courses'][1]['name']);
+        $this->assertSame('MGT & 1', $export['courses'][1]['shortname']);
+        // The campus of the courses on the whole platform, with IOMAD only.
+        $this->assertSame(iomad::installed(), $export['showcampus']);
+        $this->assertSame('', $export['courses'][1]['campus']);
+        $this->assertSame(management::category_path((int) $other->category), $export['courses'][1]['category']);
+        // The path of a category tells apart two categories of the same name.
+        $parent = $generator->create_category(['name' => 'Bachelor & Co']);
+        $child = $generator->create_category(['name' => 'Bloc 2', 'parent' => $parent->id]);
+        $this->assertSame('Bachelor & Co / Bloc 2', management::category_path((int) $child->id));
+        $this->assertSame('', management::category_path(-1));
 
         // Only the tracked course counts for the completion.
         $completion = $export['completion'];
@@ -118,9 +129,13 @@ final class management_test extends \advanced_testcase {
         $this->resetAfterTest();
         $generator = $this->getDataGenerator();
         $companies = [];
+        // Each company with its category, as IOMAD creates them: IOMAD 4.5 writes a debugging message when it filters the
+        // categories and several companies have none.
+        $column = iomad::renamed() ? 'coursecategoryid' : 'category';
         foreach (['Clinique du Parc', 'Hôtel du Lac'] as $name) {
             $companies[] = (int) $DB->insert_record(iomad::table('company'), ['name' => $name,
-                'shortname' => substr(md5($name), 0, 8), 'city' => 'Lyon', 'country' => 'FR']);
+                'shortname' => substr(md5($name), 0, 8), 'city' => 'Lyon', 'country' => 'FR',
+                $column => $generator->create_category(['name' => $name])->id]);
         }
         $course = $generator->create_course(['enablecompletion' => 1, 'fullname' => 'Safety at work']);
         $other = $generator->create_course(['fullname' => 'Hotel course']);
@@ -146,6 +161,28 @@ final class management_test extends \advanced_testcase {
         $this->assertSame(['Safety at work'], array_column($export['courses'], 'name'));
         $this->assertSame(1, $export['courses'][0]['enrolled']);
         $this->assertSame(1, $export['completion']['total']);
+
+        // On the whole platform, the campus of each course: the company of the course, none for a course of no company.
+        $export = management::export(time());
+        $this->assertTrue($export['showcampus']);
+        $campuses = array_column($export['courses'], 'campus', 'name');
+        $this->assertSame('Clinique du Parc', $campuses['Safety at work']);
+        $this->assertSame('', $campuses['Hotel course']);
+        // A course of the two companies gives their two names.
+        $DB->insert_record(iomad::table('company_course'), ['companyid' => $companies[1], 'courseid' => $course->id,
+            'departmentid' => 0]);
+        $this->assertSame(
+            [(int) $course->id => 'Clinique du Parc, Hôtel du Lac'],
+            iomad::course_companies([$course->id, $other->id])
+        );
+        // The campus of a category: the company of the category or of one of its parents.
+        $parent = $generator->create_category(['name' => 'Clinique']);
+        $child = $generator->create_category(['name' => 'Bloc 2', 'parent' => $parent->id]);
+        $alone = $generator->create_category(['name' => 'Bloc 2']);
+        $DB->set_field(iomad::table('company'), $column, $parent->id, ['id' => $companies[0]]);
+        $categories = iomad::category_companies([$child->id, $parent->id, $alone->id]);
+        ksort($categories);
+        $this->assertSame([(int) $parent->id => 'Clinique du Parc', (int) $child->id => 'Clinique du Parc'], $categories);
 
         $this->assertTrue(management::visible_to($companies[0], (int) $users['manager']->id));
         $this->assertFalse(management::visible_to($companies[0], (int) $users['learner']->id));

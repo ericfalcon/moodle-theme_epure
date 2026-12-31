@@ -17,6 +17,13 @@ Feature: Accessibility of the Épure theme
     When I am on homepage
     Then the page should meet accessibility standards
 
+  Scenario: The messaging page shows its title « Messages », and its hidden header keeps no link out of sight
+    Given I log in as "learner1"
+    When I visit "/message/index.php"
+    Then "Messages" "heading" in the "#page-header" "css_element" should be visible
+    And no control in "#page-header" takes the focus while hidden
+    And the page should meet accessibility standards
+
   Scenario: Display preferences are applied and kept in the profile
     Given I log in as "learner1"
     And I am on homepage
@@ -103,8 +110,12 @@ Feature: Accessibility of the Épure theme
     And I should see "Safety at work" in the ".epure-learner-resume" "css_element"
     And the page should meet accessibility standards
 
+  # From Moodle 5.3, Moodle's own bar of the previous and next activities (« linear navigation » of the format) takes
+  # the place of the cards of Épure: turned off here, for the cards to be tested on every version.
   Scenario: The pages of the activities lead to the next one, with a reading mode
-    Given the following "courses" exist:
+    Given the following config values are set as admin:
+      | enablelinearnav | 0 | format_topics |
+    And the following "courses" exist:
       | fullname       | shortname |
       | Safety at work | SAFE      |
     And the following "activities" exist:
@@ -123,6 +134,59 @@ Feature: Accessibility of the Épure theme
     And I click on "Reading mode" "button"
     And the "class" attribute of "html" "css_element" should contain "epure-focus"
     And the page should meet accessibility standards
+
+  Scenario: « Mark as done » is in the cards of the previous and next activities, once
+    Given the following config values are set as admin:
+      | enablecompletion | 1 |
+    And the following config values are set as admin:
+      | enablelinearnav | 0 | format_topics |
+    And the following "courses" exist:
+      | fullname       | shortname | enablecompletion |
+      | Safety at work | SAFE      | 1                |
+    And the following "activities" exist:
+      | activity | course | name    | idnumber | completion |
+      | page     | SAFE   | Welcome | welcome  | 1          |
+      | page     | SAFE   | Risks   | risks    | 1          |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | learner1 | SAFE   | student |
+    When I am on the "Welcome" "page activity" page logged in as "learner1"
+    Then "Mark as done" "button" should exist in the ".epure-activity-nav-completion" "css_element"
+    And ".activity-header [data-action='toggle-manual-completion']" "css_element" should not be visible
+    And the page should meet accessibility standards
+    And I click on "Mark as done" "button" in the ".epure-activity-nav-completion" "css_element"
+    And I wait until the page is ready
+    And "Done" "button" should exist in the ".epure-activity-nav-completion" "css_element"
+    And I reload the page
+    And "Done" "button" should exist in the ".epure-activity-nav-completion" "css_element"
+    And the following pages should meet accessibility standards in every display:
+      | path                               |
+      | /mod/page/view.php?id={cm welcome} |
+
+  # Moodle 5.3 and later: its bar at the bottom of the page, with « Mark as done », instead of the cards of Épure; on a phone,
+  # the navigation bar of Épure under it.
+  Scenario: With Moodle's bar of the previous and next activities, the cards of Épure give way to it
+    Given Moodle has its own bar of the previous and next activities
+    And the following config values are set as admin:
+      | enablecompletion | 1 |
+    And the following "courses" exist:
+      | fullname       | shortname | enablecompletion |
+      | Safety at work | SAFE      | 1                |
+    And the following "activities" exist:
+      | activity | course | name    | idnumber | completion |
+      | page     | SAFE   | Welcome | welcome  | 1          |
+      | page     | SAFE   | Risks   | risks    | 1          |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | learner1 | SAFE   | student |
+    And the page of Epure is 390 pixels wide
+    When I am on the "Welcome" "page activity" page logged in as "learner1"
+    Then ".course-linear-navigation" "css_element" should be visible
+    And ".epure-activity-nav" "css_element" should not exist
+    And ".epure-mobilenav" "css_element" should be visible
+    And the following pages should meet accessibility standards in every display:
+      | path                               |
+      | /mod/page/view.php?id={cm welcome} |
 
   Scenario: The catalogue shows the courses as cards and presents a course before enrolment
     Given the following "categories" exist:
@@ -204,7 +268,7 @@ Feature: Accessibility of the Épure theme
     And I press the ? key
     And I click on "Open this help with the key « ? »" "checkbox"
     And I press the escape key
-    And I wait "1" seconds
+    And I wait until the page is ready
     And I reload the page
     And I press the ? key
     And "#epure-shortcuts" "css_element" should not be visible
@@ -228,7 +292,7 @@ Feature: Accessibility of the Épure theme
     And I press the ? key
     And I click on "Turn on the keys of navigation (N, P, J, K, G)" "checkbox"
     And I press the escape key
-    And I wait "1" seconds
+    And I wait until the page is ready
     And I reload the page
     And I press the j key
     And the focused element is "#region-main h3[data-for='section_title']" "css_element"
@@ -407,6 +471,48 @@ Feature: Accessibility of the Épure theme
     When I visit "/admin/settings.php?section=htmlsettings"
     Then the page should meet accessibility standards
 
+  Scenario: The defects of Moodle found by an audit RGAA are repaired in the page
+    Given I log in as "admin"
+    # The month of the calendar: its caption, its headers of columns.
+    When I visit "/calendar/view.php?view=month"
+    Then "table.calendarmonth caption" "css_element" should exist
+    And "table.calendarmonth thead th[scope='col']" "css_element" should exist
+    # A required field says so in its label.
+    And I visit "/course/edit.php?category=1"
+    And I should see "(required)" in the "label[for='id_fullname']" "css_element"
+    And the "aria-hidden" attribute of ".fdescription.required" "css_element" should not be set
+    # The course index has a name; the key Space presses a link made button.
+    And the following "courses" exist:
+      | fullname     | shortname | numsections |
+      | Audit course | audit     | 2           |
+    And I am on "Audit course" course homepage
+    And "nav#courseindex[aria-label='Course index']" "css_element" should exist
+    And the "aria-expanded" attribute of "li#section-1 a.icons-collapse-expand" "css_element" should contain "true"
+    And I set the focus on the "li#section-1 a.icons-collapse-expand" "css_element"
+    And I press the space key
+    And the "aria-expanded" attribute of "li#section-1 a.icons-collapse-expand" "css_element" should contain "false"
+    And the page should meet accessibility standards
+    # The participants: the letters that filter by first name and by last name, the choice of the page.
+    And I navigate to course participants
+    And "nav.initialbargroups[aria-label='First name']" "css_element" should exist
+    And "nav.initialbargroups[aria-label='Last name']" "css_element" should exist
+    And "nav.tertiary-navigation-selector[aria-label='Choice of the page']" "css_element" should exist
+    And the page should meet accessibility standards
+
+  Scenario: The title of a link starts with the text shown, without its hidden texts for screen readers
+    Given the following "courses" exist:
+      | fullname     | shortname |
+      | Rules course | RULES     |
+    And the following "activities" exist:
+      | activity | course | name         | content                                                                                                                                                               |
+      | page     | RULES  | Centre rules | <p><a id="rules" href="https://example.com/rules" title="Internal regulations of the centre">Rules <span class="accesshide">(read before the training)</span></a></p><details><summary>More</summary><a id="charter" href="https://example.com/charter" title="Rules signed by every learner">Charter <span class="accesshide">(signed at the start)</span></a></details> |
+    When I am on the "Centre rules" "page activity" page logged in as "admin"
+    Then the "title" attribute of "#rules" "css_element" should contain "Rules – Internal regulations of the centre"
+    And the "title" attribute of "#rules" "css_element" should not contain "read before"
+    # A link not shown yet (in a closed part of the page) gets its title as well.
+    And the "title" attribute of "#charter" "css_element" should contain "Charter – Rules signed by every learner"
+    And the "title" attribute of "#charter" "css_element" should not contain "signed at"
+
   Scenario: Before saving, the content checker warns of a link alone that says nothing, never of what is right
     Given the following config values are set as admin:
       | courseaccessibility | 1 | theme_epure |
@@ -460,7 +566,10 @@ Feature: Accessibility of the Épure theme
       | quiz     | HYG    | Final quiz | quiz1    | 1800      |
     When I am on the "Hygiene" course page logged in as admin
     And I turn editing mode on
-    Then I should see "Accessibility: 2 points to fix, 3 to confirm."
+    # What is left, with the score of the course.
+    Then I should see "Accessibility: 2 points to fix, 2 to confirm (score "
+    # A button to the guide above the content of the course.
+    And "Accessibility of the course" "link" should exist in the ".epure-course-buttons" "css_element"
     And I should see "2 points of accessibility" in the "Document 2" "activity"
     And I click on "2 points of accessibility" "link" in the "Document 2" "activity"
     And I should see "Images without a text alternative: 1."
@@ -468,10 +577,10 @@ Feature: Accessibility of the Épure theme
     And the page should meet accessibility standards
     And I bring "Learners who need more time can get it" "field" to the middle of the screen
     And I set the field "Learners who need more time can get it" to "1"
-    And I press "Save the confirmations"
+    And I press "Save changes"
     And I should see "The confirmations are saved."
     And I should see "Confirmed by Admin User"
-    And I should see "2 points to fix, 2 to confirm"
+    And I should see "2 points to fix, 1 to confirm"
     And I follow "The reminder to print"
     And I should see "Making my courses accessible"
     And I should see "Back to the accessibility of « Hygiene »"
@@ -493,11 +602,11 @@ Feature: Accessibility of the Épure theme
       | activity          | course | name        | idnumber | template                              |
       | coursecertificate | PRAP   | Certificate | cert1    | Certificate — Acceptance test site |
     When I log in as "learner1"
-    Then the following pages should meet accessibility standards in the four displays:
+    Then the following pages should meet accessibility standards in every display:
       | path                                            |
       | /mod/coursecertificate/view.php?id={cm cert1}   |
     And I log out
     And I log in as "teacher1"
-    And the following pages should meet accessibility standards in the four displays:
+    And the following pages should meet accessibility standards in every display:
       | path                                            | except     |
       | /mod/coursecertificate/view.php?id={cm cert1}   | wide table |

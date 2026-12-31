@@ -41,9 +41,10 @@ final class a11y_test extends \advanced_testcase {
         $this->assertSame('', a11y::html_classes());
         $this->setUser($this->getDataGenerator()->create_user());
         $this->assertSame('', a11y::html_classes());
-        $this->assertSame(['text' => 100, 'font' => '', 'scheme' => '',
+        $expected = ['text' => 100, 'font' => '', 'scheme' => '', 'guide' => '',
             'spacing' => false, 'lines' => false, 'contrast' => false, 'underline' => false,
-            'motion' => false, 'stillimages' => false, 'scrollbars' => false], a11y::preferences());
+            'motion' => false, 'stillimages' => false, 'scrollbars' => false, 'focusring' => false, 'speech' => false];
+        $this->assertSame($expected, a11y::preferences());
     }
 
     /**
@@ -106,6 +107,9 @@ final class a11y_test extends \advanced_testcase {
         set_user_preference('theme_epure_a11y_stillimages', 1);
         set_user_preference('theme_epure_a11y_scrollbars', 1);
         $this->assertSame('epure-a11y-font-atkinson epure-a11y-stillimages epure-a11y-scrollbars', a11y::html_classes());
+        // The stronger keyboard focus.
+        set_user_preference('theme_epure_a11y_focusring', 1);
+        $this->assertStringEndsWith(' epure-a11y-focusring', a11y::html_classes());
 
         $this->assertTrue(a11y::panel_enabled());
         set_config('prefpanel', 0, 'theme_epure');
@@ -311,5 +315,116 @@ final class a11y_test extends \advanced_testcase {
         $preferences = $writer->get_user_preferences('theme_epure');
         $this->assertSame('130', $preferences->theme_epure_a11y_text->value);
         $this->assertFalse(isset($preferences->theme_epure_a11y_font));
+    }
+
+    /**
+     * The text up to 200 %, Lexend, the colours yellow on black (a dark scheme) and cream, the reading guide: classes of
+     * the html element; the profiles each set known choices.
+     */
+    public function test_new_preferences(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        set_user_preference('theme_epure_a11y_text', 200);
+        set_user_preference('theme_epure_a11y_font', 'lexend');
+        set_user_preference('theme_epure_a11y_guide', 'mask');
+        set_user_preference('theme_epure_a11y_scheme', 'yellow');
+        $this->assertSame(
+            'epure-a11y-text-200 epure-a11y-font-lexend epure-a11y-guide-mask epure-dark epure-a11y-scheme-yellow',
+            a11y::html_classes()
+        );
+        set_user_preference('theme_epure_a11y_scheme', 'cream');
+        set_user_preference('theme_epure_a11y_guide', 'telescope');
+        $this->assertSame('epure-a11y-text-200 epure-a11y-font-lexend epure-a11y-scheme-cream', a11y::html_classes());
+
+        foreach (a11y::PROFILES as $profile) {
+            $this->assertContains($profile['text'], a11y::TEXT_SIZES);
+            $this->assertContains($profile['font'], array_merge([''], a11y::FONTS));
+            $this->assertContains($profile['guide'], array_merge([''], a11y::GUIDES));
+            $this->assertEmpty(array_diff($profile['switches'], a11y::SWITCHES));
+        }
+        $context = a11y::panel_context();
+        $this->assertCount(count(a11y::PROFILES), $context['profiles']);
+        $this->assertCount(3, $context['guides']);
+        $this->assertSame([], a11y::other_panels());
+
+        // Without the button « Aa », the choices of the user no longer apply: the display of the site.
+        set_config('prefpanel', 0, 'theme_epure');
+        $this->assertSame('', a11y::html_classes());
+    }
+
+    /**
+     * The visitors: their choices in the cookie of their browser, checked as those of a profile; a user logged in gets
+     * them for what they never chose; the reading aloud, a preference of each.
+     */
+    public function test_visitor_cookie(): void {
+        $this->resetAfterTest();
+        $_COOKIE[a11y::COOKIE] = json_encode(['text' => '150', 'font' => 'nonsense', 'guide' => 'ruler', 'speech' => '1',
+            'motion' => '1', 'evil' => '<script>']);
+        $this->assertTrue(a11y::visitor());
+        $expected = 'epure-a11y-text-150 epure-a11y-motion epure-a11y-guide-ruler epure-a11y-speech';
+        $this->assertSame($expected, a11y::html_classes());
+        $this->assertTrue(a11y::panel_context()['visitor']);
+
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->assertFalse(a11y::visitor());
+        set_user_preference('theme_epure_a11y_text', 100);
+        set_user_preference('theme_epure_a11y_speech', 0);
+        $this->assertSame('epure-a11y-motion epure-a11y-guide-ruler', a11y::html_classes());
+
+        // A switch is 0 or 1, nothing else; a size, a font, a colour, a guide one of theirs.
+        $this->setUser();
+        $_COOKIE[a11y::COOKIE] = json_encode(['motion' => 'yes', 'contrast' => 2, 'underline' => '1', 'speech' => [1],
+            'text' => '400', 'scheme' => 'yellow', 'guide' => 'telescope']);
+        $this->assertSame('epure-a11y-underline epure-dark epure-a11y-scheme-yellow', a11y::html_classes());
+
+        $_COOKIE[a11y::COOKIE] = 'not json';
+        $this->assertSame('', a11y::html_classes());
+        unset($_COOKIE[a11y::COOKIE]);
+    }
+
+    /**
+     * The button « Aa » says when the display is the one the user chose: not with the display of the site (its own
+     * defaults included), as soon as a preference differs from it; never without the button.
+     */
+    public function test_customised(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->assertFalse(a11y::customised());
+        $this->assertFalse(a11y::panel_context()['customised']);
+
+        // The site shows its text at 115 %: a user who chose 115 % sees the display of the site.
+        set_config('preftext', 115, 'theme_epure');
+        set_user_preference('theme_epure_a11y_text', 115);
+        $this->assertFalse(a11y::customised());
+        set_user_preference('theme_epure_a11y_text', 150);
+        $this->assertTrue(a11y::customised());
+        $this->assertTrue(a11y::panel_context()['customised']);
+        set_user_preference('theme_epure_a11y_text', 115);
+        set_user_preference('theme_epure_a11y_scheme', 'cream');
+        $this->assertTrue(a11y::customised());
+        $site = json_decode(a11y::panel_context()['sitedisplay'], true);
+        $this->assertSame(115, $site['text']);
+        $this->assertFalse($site['switches']['speech']);
+
+        // Without the button, the display of the site: nothing to say.
+        set_config('prefpanel', '0', 'theme_epure');
+        $this->assertFalse(a11y::customised());
+    }
+
+    /**
+     * The guide « Which profile to choose? »: each profile with whom it is for and what it changes, one by one.
+     */
+    public function test_profiles_guide(): void {
+        $this->resetAfterTest();
+        $guide = a11y::profiles_guide();
+        $this->assertTrue($guide['enabled']);
+        $this->assertSame(array_keys(a11y::PROFILES), array_column($guide['profiles'], 'name'));
+        $dyslexia = $guide['profiles'][0];
+        $this->assertContains(get_string('profilesguide_text', 'theme_epure', 115), $dyslexia['changes']);
+        $this->assertContains(get_string('a11yguide_ruler', 'theme_epure'), $dyslexia['changes']);
+        $this->assertContains(get_string('a11yspacing', 'theme_epure'), $dyslexia['changes']);
+        $this->assertNotEmpty($dyslexia['who']);
+        $this->assertCount(5, $guide['alone']);
+        $this->assertStringContainsString('profiles.php', a11y::profiles_guide_url()->out(false));
     }
 }

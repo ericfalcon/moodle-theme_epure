@@ -274,6 +274,12 @@ const arrange = (form, region, help) => {
     move('colours', ['headingcolor', 'maincolor', 'linkcolor'], region.querySelector('[data-epure-company-slot="iomadcolours"]'));
     // Advanced: the custom CSS and the custom menu, with the explanation of the menu.
     move('advanced', ['customcss', 'custommenuitems']);
+    // The check of the contrast of the header painted by the custom CSS, right under its field.
+    const cssreport = region.querySelector('[data-epure-company-slot="cssreport"]');
+    const customcss = row('customcss');
+    if (cssreport && customcss && region.contains(customcss)) {
+        customcss.after(cssreport);
+    }
     if (help.length) {
         let box = region.querySelector('.epure-company-menuhelp');
         if (!box) {

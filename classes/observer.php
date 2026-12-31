@@ -137,13 +137,26 @@ class observer {
     }
 
     /**
-     * Deletes the confirmations of a course deleted, in the guide « Accessibility of the course ».
+     * Deletes the confirmations of a course deleted, in the guide « Accessibility of the course », and its scores.
      *
      * @param \core\event\course_deleted $event Event.
      */
     public static function course_deleted(\core\event\course_deleted $event): void {
         global $DB;
         $DB->delete_records(course_accessibility::TABLE, ['courseid' => $event->objectid]);
-        course_accessibility::forget((int) $event->objectid);
+        $DB->delete_records(accessibility_scores::TABLE, ['courseid' => $event->objectid]);
+        // What was read of it, without asking for its score again (forget()): it is gone.
+        \cache::make('theme_epure', 'courseaccessibility')->delete((int) $event->objectid);
+    }
+
+    /**
+     * The appearance of a course category deleted, and its logos, are deleted with it.
+     *
+     * @param \core\event\course_category_deleted $event Event.
+     */
+    public static function course_category_deleted(\core\event\course_category_deleted $event): void {
+        if (entity::exists((int) $event->objectid)) {
+            entity::delete((int) $event->objectid);
+        }
     }
 }

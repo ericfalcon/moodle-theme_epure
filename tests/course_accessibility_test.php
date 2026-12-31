@@ -50,7 +50,8 @@ final class course_accessibility_test extends \core_privacy\tests\provider_testc
         );
         $this->assertSame(
             ['images' => 1, 'imagelinks' => 0, 'links' => 2, 'tables' => 1, 'contrast' => 0, 'headings' => 1, 'noheadings' => 0,
-                'frames' => 1, 'videos' => 1],
+                'frames' => 1, 'videos' => 1, 'emptyheadings' => 0, 'moving' => 0, 'tabindex' => 0, 'duplicateids' => 0,
+                'fakelists' => 0, 'urllinks' => 0, 'capitals' => 0],
             $found['issues']
         );
         $this->assertEqualsCanonicalizing(['captions', 'captions', 'transcript'], array_column($found['checks'], 'kind'));
@@ -60,6 +61,75 @@ final class course_accessibility_test extends \core_privacy\tests\provider_testc
         $clean = course_accessibility::check_html('<h2>Titre</h2><h3>Sous-titre</h3><p>Texte <a href="#">du règlement</a>.</p>');
         $this->assertSame(0, array_sum($clean['issues']));
         $this->assertSame([], $clean['checks']);
+    }
+
+    /**
+     * Each mistake has a severity; a part loses the weight of each kind of mistake once; the score of the course is the
+     * average of its parts; the parts with a blocking mistake are to fix first, those corrected on the page before.
+     */
+    public function test_severity_and_score(): void {
+        global $PAGE;
+        foreach (course_accessibility::ISSUES as $issue) {
+            $this->assertArrayHasKey($issue, course_accessibility::SEVERITIES, $issue);
+        }
+        $part = ['issues' => ['images' => 3, 'frames' => 1, 'tables' => 2, 'name' => 1, 'links' => 0]];
+        $this->assertSame(100 - 40 - 40 - 15 - 5, course_accessibility::score($part));
+        $this->assertSame('blocking', course_accessibility::level($part));
+        $this->assertSame('minor', course_accessibility::level(['issues' => ['name' => 1]]));
+        $this->assertSame('', course_accessibility::level(['issues' => ['images' => 0]]));
+        $this->assertSame(0, course_accessibility::score(['issues' => ['images' => 1, 'frames' => 1, 'videos' => 1]]));
+
+        [$course, , $page] = $this->course();
+        $export = course_accessibility::export($course, $PAGE->get_renderer('core'));
+        $this->assertGreaterThan(0, $export['score']);
+        $this->assertLessThan(100, $export['score']);
+        $this->assertSame(['blocking', 'serious', 'minor'], array_column($export['levels'], 'level'));
+        $this->assertSame('#epure-a11y-cm-' . $page->cmid, $export['first'][0]['url']);
+        // Its image is described on the page.
+        $this->assertTrue($export['first'][0]['here']);
+        $this->assertSame(['', 'blocking', 'serious', 'minor', 'toconfirm'], array_column($export['filters'], 'value'));
+    }
+
+    /**
+     * A title without text, a text that scrolls or blinks, an order of the key Tab of its own, an id used twice; not a
+     * title with a described image, a tabindex of 0 or -1, ids each once.
+     */
+    public function test_check_html_structure(): void {
+        $found = course_accessibility::check_html(
+            '<h2>Plan</h2><h3> </h3><h3><img src="a.png" alt="Logo"></h3>'
+            . '<marquee>Info</marquee><blink>!</blink>'
+            . '<a href="#a" tabindex="2">A</a><button tabindex="0">B</button><span tabindex="-1">C</span>'
+            . '<p id="x">1</p><p id="x">2</p><p id="y">3</p>'
+        )['issues'];
+        $this->assertSame(1, $found['emptyheadings']);
+        $this->assertSame(2, $found['moving']);
+        $this->assertSame(1, $found['tabindex']);
+        $this->assertSame(1, $found['duplicateids']);
+    }
+
+    /**
+     * The lists written by hand, as paragraphs or as lines of a paragraph; the long addresses as the text of their link;
+     * the texts written in capitals. Not a real list, a line alone, a short address, an address with a name, acronyms.
+     */
+    public function test_check_html_writing(): void {
+        $long = 'https://example.org/a/very/long/path/to/a/document.pdf';
+        $found = course_accessibility::check_html(
+            '<p>Matériel :</p><p>- un crayon</p><p>- une gomme</p><p>- une règle</p>'
+            . '<p>Étapes :<br>1. Lire<br>2) Écrire</p>'
+            . '<p>• seul</p><ul><li>vraie liste</li><li>bien faite</li></ul><p>-5 °C la nuit</p>'
+            . '<p><a href="' . $long . '">' . $long . '</a></p>'
+            . '<p><a href="https://example.org">https://example.org</a></p>'
+            . '<p><a href="https://example.org/a/very/long/path/to/a/document.pdf" aria-label="Consignes">'
+            . 'https://example.org/a/very/long/path/to/a/document.pdf</a></p>'
+            . '<p>ATTENTION À BIEN RENDRE CE DEVOIR avant lundi.</p><h2>LE PLAN DU COURS COMPLET</h2>'
+            . '<p>La CNIL et le RGPD, selon l’ANSSI et la DGFIP.</p>'
+        )['issues'];
+        $this->assertSame(2, $found['fakelists']);
+        $this->assertSame(1, $found['urllinks']);
+        $this->assertSame(2, $found['capitals']);
+        $this->assertSame(0, $found['links']);
+        $this->assertTrue(course_accessibility::shouts('NE PAS OUBLIER LE DEVOIR'));
+        $this->assertFalse(course_accessibility::shouts('Le RGPD et la CNIL, la DGFIP'));
     }
 
     /**
@@ -174,7 +244,9 @@ final class course_accessibility_test extends \core_privacy\tests\provider_testc
     }
 
     /**
-     * The images of an H5P content without a text alternative, but the decorative ones; its videos, to confirm.
+     * The images of an H5P content without a text alternative, but the decorative ones; its videos given with it without
+     * subtitles (a mistake), with subtitles (nothing), hosted elsewhere (to confirm); its sounds (a transcript to
+     * confirm); its texts read as those of the course; a type that some learners cannot use (to confirm).
      */
     public function test_read_h5p_content(): void {
         $part = ['type' => 'cm', 'id' => 1, 'section' => 0, 'issues' => [], 'checks' => []];
@@ -182,10 +254,67 @@ final class course_accessibility_test extends \core_privacy\tests\provider_testc
             ['params' => ['file' => ['path' => 'a.png', 'mime' => 'image/png'], 'alt' => '']],
             ['params' => ['file' => ['path' => 'b.png', 'mime' => 'image/png'], 'alt' => 'Un casque']],
             ['params' => ['file' => ['path' => 'c.png', 'mime' => 'image/png'], 'decorative' => true]],
-            ['params' => ['files' => [['path' => 'v.mp4', 'mime' => 'video/mp4']]]],
-        ]]);
-        $this->assertSame(['h5pimages' => 1], $part['issues']);
-        $this->assertSame(['captions'], array_column($part['checks'], 'kind'));
+            ['params' => ['files' => [['path' => 'videos/v.mp4', 'mime' => 'video/mp4']]]],
+            ['params' => ['sources' => [['path' => 'videos/w.mp4', 'mime' => 'video/mp4']],
+                'textTracks' => ['videoTrack' => [['label' => 'Français', 'track' => ['path' => 'videos/w.vtt']]]]]],
+            ['params' => ['files' => [['path' => 'https://www.youtube.com/watch?v=abc', 'mime' => 'video/YouTube']]]],
+            ['params' => ['files' => [['path' => 'audios/s.mp3', 'mime' => 'audio/mpeg']]]],
+            ['params' => ['text' => '<p><a href="https://example.org">ici</a></p>']],
+        ]], 'H5P.ImageHotspotQuestion', 'Trouver le danger');
+        $this->assertSame(['h5pimages' => 1, 'h5pvideos' => 1, 'h5ptexts' => 1], $part['issues']);
+        $this->assertSame(['captions', 'transcript', 'h5p_hard'], array_column($part['checks'], 'kind'));
+        $this->assertSame('Trouver le danger', $part['checks'][2]['label']);
+
+        // A content of a type without difficulty, without mistakes: nothing.
+        $clean = ['type' => 'cm', 'id' => 2, 'section' => 0, 'issues' => [], 'checks' => []];
+        course_accessibility::read_h5p_content(
+            $clean,
+            ['text' => '<p>Le règlement est <a href="#">ici</a>.</p>'],
+            'H5P.Accordion',
+            'Règles'
+        );
+        $this->assertSame([], $clean['issues']);
+        $this->assertSame([], $clean['checks']);
+    }
+
+    /**
+     * A section without a name of its own, whose name says nothing, or that another shares: a mistake, to rename in the
+     * guide; not the first section, nor a section with a clear name of its own.
+     */
+    public function test_section_names(): void {
+        global $CFG, $DB, $PAGE;
+        require_once($CFG->dirroot . '/course/lib.php');
+        [$course] = $this->course();
+        $byindex = array_column($DB->get_records('course_sections', ['course' => $course->id], 'section'), null, 'section');
+        $DB->set_field('course_sections', 'name', 'Agir en cas d’urgence', ['id' => $byindex[1]->id]);
+        $DB->set_field('course_sections', 'name', 'Partie 2', ['id' => $byindex[2]->id]);
+        $DB->set_field('course_sections', 'name', 'Agir en cas d’urgence', ['id' => $byindex[3]->id]);
+        $DB->set_field('course_sections', 'name', null, ['id' => $byindex[4]->id]);
+        // Sections that hold something: an activity, or a presentation; the empty fifth section is not read.
+        foreach ([1, 2, 3] as $index) {
+            $this->getDataGenerator()->create_module('label', ['course' => $course->id, 'section' => $index]);
+        }
+        $DB->set_field('course_sections', 'summary', '<p>Les gestes qui sauvent.</p>', ['id' => $byindex[4]->id]);
+        $DB->set_field('course_sections', 'name', null, ['id' => $byindex[5]->id]);
+        rebuild_course_cache($course->id, true);
+        course_accessibility::forget((int) $course->id);
+        $issues = [];
+        foreach (course_accessibility::analyse($course) as $part) {
+            if ($part['type'] === 'section' && $part['section'] <= 5) {
+                $issues[$part['section']] = $part['issues']['sectionname'] ?? 0;
+            }
+        }
+        $this->assertSame([0 => 0, 1 => 1, 2 => 1, 3 => 1, 4 => 1, 5 => 0], $issues);
+
+        // Renamed in the guide: the mistakes go.
+        $this->assertSame(3, course_accessibility::rename_sections($course, [$byindex[1]->id => 'Les premiers gestes',
+            $byindex[2]->id => 'Partie 2', $byindex[3]->id => 'Alerter les secours', $byindex[4]->id => 'Mettre en sécurité']));
+        $this->assertSame(1, count(array_filter(
+            course_accessibility::analyse($course),
+            fn($part) => !empty($part['issues']['sectionname'])
+        )));
+        $export = course_accessibility::export($course, $PAGE->get_renderer('core'));
+        $this->assertStringContainsString('sectionrename', json_encode($export));
     }
 
     /**
@@ -194,11 +323,18 @@ final class course_accessibility_test extends \core_privacy\tests\provider_testc
      * @return array Course, teacher and activities.
      */
     protected function course(): array {
+        global $DB;
         $this->resetAfterTest();
         $this->setAdminUser();
         set_config('courseaccessibility', 1, 'theme_epure');
         $generator = $this->getDataGenerator();
-        $course = $generator->create_course(['summary' => '<p>Bienvenue.</p>', 'summaryformat' => FORMAT_HTML]);
+        $course = $generator->create_course(['summary' => '<p>Bienvenue. <span style="color: #b42318">En rouge</span>, '
+            . 'les parties obligatoires.</p>', 'summaryformat' => FORMAT_HTML]);
+        // Sections with a clear name of their own: their names are read too (test_section_names).
+        foreach ($DB->get_records_select('course_sections', 'course = ? AND section > 0', [$course->id]) as $section) {
+            $DB->set_field('course_sections', 'name', 'Le thème ' . chr(64 + (int) $section->section), ['id' => $section->id]);
+        }
+        rebuild_course_cache($course->id, true);
         $teacher = $generator->create_and_enrol($course, 'editingteacher');
         $page = $generator->create_module('page', ['course' => $course->id, 'name' => 'Document 2',
             'content' => '<img src="a.png"><iframe src="https://www.youtube.com/embed/abc"></iframe>']);
@@ -207,6 +343,8 @@ final class course_accessibility_test extends \core_privacy\tests\provider_testc
                 'content' => '<p>Bien.</p>']);
         }
         $quiz = $generator->create_module('quiz', ['course' => $course->id, 'name' => 'Évaluation finale', 'timelimit' => 1800]);
+        // Without instructions (the generator writes one).
+        $DB->set_field('quiz', 'intro', '', ['id' => $quiz->id]);
         $resource = $generator->create_module('resource', ['course' => $course->id, 'name' => 'Fiche de sécurité']);
         $fs = get_file_storage();
         $context = \context_module::instance($resource->cmid);
@@ -236,10 +374,12 @@ final class course_accessibility_test extends \core_privacy\tests\provider_testc
 
         $figures = course_accessibility::figures(course_accessibility::analyse($course), []);
         // Images, frame, name, two duplicates, PDF untagged and without a language;
-        // the video, the time of the quiz, the instructions and the colours.
+        // the video, the time of the quiz and the colours of the presentation (the quiz gives no instructions).
         $this->assertSame(7, $figures['issues']);
-        $this->assertSame(4, $figures['toconfirm']);
-        $this->assertSame(['issues' => 3, 'toconfirm' => 1], $figures['cms'][$page->cmid]);
+        $this->assertSame(3, $figures['toconfirm']);
+        $this->assertSame(['issues' => 3, 'toconfirm' => 1, 'level' => 'blocking'], $figures['cms'][$page->cmid]);
+        // Images and frame blocking, the name minor; the PDF serious; two duplicates, minor.
+        $this->assertSame(['blocking' => 2, 'serious' => 2, 'minor' => 3], $figures['levels']);
     }
 
     /**
@@ -330,18 +470,21 @@ final class course_accessibility_test extends \core_privacy\tests\provider_testc
         $this->assertTrue($DB->record_exists(course_accessibility::TABLE, ['checkkey' => 'deadlines']));
         $this->assertFalse($DB->record_exists(course_accessibility::TABLE, ['checkkey' => 'colour']));
 
+        // The bar of the edit mode: what is left, with the score of the course, as on the guide.
         $editmode = course_accessibility::edit_mode($course);
-        $this->assertSame(
-            get_string('courseaccessibility_issuesn', 'theme_epure', 7) . ', '
-                . get_string('courseaccessibility_toconfirmn', 'theme_epure', 3),
-            $editmode['text']
-        );
+        $data = course_accessibility::export($course, $GLOBALS['PAGE']->get_renderer('core'));
+        $summary = get_string('courseaccessibility_issuesn', 'theme_epure', 7) . ', '
+            . get_string('courseaccessibility_toconfirmn', 'theme_epure', 2);
+        $this->assertSame($summary, $data['summary']);
+        $expected = get_string('courseaccessibility_editbar_score', 'theme_epure', (object) [
+            'text' => $summary,
+            'score' => $data['score'],
+        ]);
+        $this->assertSame($expected, $editmode['text']);
         $cms = array_column($editmode['cms'], null, 'cmid');
         $this->assertArrayNotHasKey($quiz->cmid, $cms);
         $this->assertSame(get_string('courseaccessibility_pointsn', 'theme_epure', 4), $cms[$page->cmid]['text']);
 
-        $data = course_accessibility::export($course, $GLOBALS['PAGE']->get_renderer('core'));
-        $this->assertSame($editmode['text'], $data['summary']);
         $this->assertNotEmpty($data['sections']);
 
         // Off for the site: no guide.
@@ -353,6 +496,118 @@ final class course_accessibility_test extends \core_privacy\tests\provider_testc
         set_config('courseaccessibility', 1, 'theme_epure');
         $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'student'));
         $this->assertFalse(course_accessibility::can_use($context));
+    }
+
+    /**
+     * The colours and the instructions are to confirm where they are: a text that uses colours, an activity where the
+     * learners act and that gives instructions; a course without them has nothing of the kind to confirm.
+     */
+    public function test_confirm_where_needed(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('courseaccessibility', 1, 'theme_epure');
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['summary' => '', 'summaryformat' => FORMAT_HTML]);
+        $plain = $generator->create_module('page', ['course' => $course->id, 'name' => 'Règlement',
+            'content' => '<p>Texte en <strong>gras</strong>, <span style="color: #000000">noir</span>.</p>']);
+        $coloured = $generator->create_module('page', ['course' => $course->id, 'name' => 'Planning',
+            'content' => '<p><mark>Cette semaine</mark> : le module 2.</p>']);
+        $assign = $generator->create_module('assign', ['course' => $course->id, 'name' => 'Dossier final',
+            'intro' => '<p>Déposez votre dossier avant vendredi.</p>']);
+        $empty = $generator->create_module('assign', ['course' => $course->id, 'name' => 'Brouillon']);
+        $DB->set_field('assign', 'intro', '', ['id' => $empty->id]);
+        course_accessibility::forget((int) $course->id);
+        $parts = array_column(course_accessibility::analyse($course), null, 'id');
+        $kinds = fn($cm) => array_column($parts[$cm->cmid]['checks'], 'kind');
+
+        $all = course_accessibility::analyse(get_course($course->id));
+        $course = array_values(array_filter($all, fn($part) => $part['type'] === 'course'))[0];
+        $this->assertSame([], $course['checks']);
+        $this->assertNotContains('colour', $kinds($plain));
+        $this->assertSame(['colour'], $kinds($coloured));
+        $this->assertContains('instructions', $kinds($assign));
+        $this->assertNotContains('instructions', $kinds($empty));
+        $this->assertNotContains('instructions', $kinds($plain));
+        // An assignment without instructions: a mistake, not a point to confirm.
+        $this->assertSame(['noinstructions' => 1], $parts[$empty->cmid]['issues']);
+        $this->assertSame('serious', course_accessibility::SEVERITIES['noinstructions']);
+        $this->assertArrayNotHasKey('noinstructions', $parts[$assign->cmid]['issues']);
+    }
+
+    /**
+     * The instructions written in the guide go into the instructions of the activity that had none (an assignment, a
+     * workshop), as paragraphs; never over instructions written meanwhile, nor for whoever may not change it.
+     */
+    public function test_write_instructions(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('courseaccessibility', 1, 'theme_epure');
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $assign = $generator->create_module('assign', ['course' => $course->id, 'name' => 'Dossier']);
+        $DB->set_field('assign', 'intro', '', ['id' => $assign->id]);
+        $workshop = $generator->create_module('workshop', ['course' => $course->id, 'name' => 'Relecture']);
+        $DB->set_field('workshop', 'intro', '', ['id' => $workshop->id]);
+        $DB->set_field('workshop', 'instructauthors', '', ['id' => $workshop->id]);
+        $written = $generator->create_module('assign', ['course' => $course->id, 'name' => 'Bilan',
+            'intro' => '<p>Déjà écrite.</p>']);
+        course_accessibility::forget((int) $course->id);
+        $parts = array_column(course_accessibility::analyse(get_course($course->id)), null, 'id');
+        $this->assertArrayHasKey('noinstructions', $parts[$workshop->cmid]['issues']);
+
+        $done = course_accessibility::write_instructions(get_course($course->id), [
+            $assign->cmid => "Déposez votre dossier <b>avant</b> vendredi.\nUn seul fichier PDF.\n\nIl est noté sur 20.",
+            $workshop->cmid => 'Relisez deux travaux.',
+            $written->cmid => 'Remplacée ?',
+            '999999' => 'Inconnue',
+        ]);
+        $this->assertSame(2, $done);
+        $expected = '<p>Déposez votre dossier avant vendredi.<br>Un seul fichier PDF.</p><p>Il est noté sur 20.</p>';
+        $this->assertSame($expected, $DB->get_field('assign', 'activity', ['id' => $assign->id]));
+        $this->assertSame('<p>Relisez deux travaux.</p>', $DB->get_field('workshop', 'instructauthors', ['id' => $workshop->id]));
+        $this->assertSame('', (string) $DB->get_field('assign', 'activity', ['id' => $written->id]));
+        $parts = array_column(course_accessibility::analyse(get_course($course->id)), null, 'id');
+        $this->assertArrayNotHasKey('noinstructions', $parts[$assign->cmid]['issues']);
+        $this->assertContains('instructions', array_column($parts[$assign->cmid]['checks'], 'kind'));
+
+        // A learner writes nothing.
+        $DB->set_field('assign', 'activity', '', ['id' => $assign->id]);
+        $this->setUser($generator->create_and_enrol($course, 'student'));
+        $this->assertSame(0, course_accessibility::write_instructions(get_course($course->id), [$assign->cmid => 'Non.']));
+    }
+
+    /**
+     * The capabilities of the guide: by default for those who change the course; the confirmations can be kept to a
+     * role, and the guide opened to a role that does not change the course.
+     */
+    public function test_capabilities(): void {
+        global $DB;
+        [$course, $teacher] = $this->course();
+        $context = \context_course::instance($course->id);
+        $this->setUser($teacher);
+        $this->assertTrue(course_accessibility::can_use($context));
+        $this->assertTrue(course_accessibility::can_confirm($context));
+        $this->assertTrue(course_accessibility::export($course, $GLOBALS['PAGE']->get_renderer('core'))['canconfirm']);
+
+        // The confirmations kept to another role: the teacher still reads the guide, without its boxes.
+        $role = $DB->get_field('role', 'id', ['shortname' => 'editingteacher']);
+        assign_capability('theme/epure:confirmaccessibility', CAP_PROHIBIT, $role, $context->id, true);
+        accesslib_clear_all_caches_for_unit_testing();
+        $this->assertTrue(course_accessibility::can_use($context));
+        $this->assertFalse(course_accessibility::can_confirm($context));
+        $this->assertFalse(course_accessibility::export($course, $GLOBALS['PAGE']->get_renderer('core'))['canconfirm']);
+
+        // A non-editing teacher given the guide reads it.
+        $reader = $this->getDataGenerator()->create_and_enrol($course, 'teacher');
+        $this->setUser($reader);
+        $this->assertFalse(course_accessibility::can_use($context));
+        $teacherrole = $DB->get_field('role', 'id', ['shortname' => 'teacher']);
+        assign_capability('theme/epure:useaccessibilityguide', CAP_ALLOW, $teacherrole, $context->id, true);
+        accesslib_clear_all_caches_for_unit_testing();
+        $this->assertTrue(course_accessibility::can_use($context));
+        $this->assertFalse(course_accessibility::can_confirm($context));
     }
 
     /**
@@ -477,5 +732,18 @@ final class course_accessibility_test extends \core_privacy\tests\provider_testc
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
         $this->setUser($student);
         $this->assertSame(0, course_accessibility::rename($course, [$page->cmid => 'Consignes du chantier']));
+    }
+
+    /**
+     * The score of a course is rounded down: one serious mistake among 45 parts makes 99 %, never 100 %.
+     */
+    public function test_score_rounded_down(): void {
+        $part = ['type' => 'cm', 'id' => 0, 'issues' => [], 'checks' => []];
+        $parts = array_fill(0, 44, $part);
+        $parts[] = ['issues' => ['links' => 1]] + $part;
+        $figures = course_accessibility::figures($parts, []);
+        $this->assertSame(99, $figures['score']);
+        $this->assertSame(1, $figures['levels']['serious']);
+        $this->assertSame(100, course_accessibility::figures(array_fill(0, 45, $part), [])['score']);
     }
 }

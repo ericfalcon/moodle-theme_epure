@@ -62,7 +62,7 @@
 
 .epure-a11yguide-summary-text {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1rem;
     font-weight: 600;
 }
 
@@ -202,6 +202,39 @@
     margin-top: .5rem;
 }
 
+// A table to mark: its first row, then the three choices (header, layout, as it is).
+fieldset.epure-a11yguide-check {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+// Its three choices, targets of 24 px at least (WCAG 2.2, 2.5.8), each label beside its box.
+fieldset.epure-a11yguide-check .form-check {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 1.5rem;
+    margin-top: .25rem;
+    padding-left: 0;
+
+    .form-check-input {
+        position: static;
+        flex: 0 0 auto;
+        width: 1.5rem;
+        height: 1.5rem;
+        margin: 0;
+    }
+}
+
+.epure-a11yguide-check-legend {
+    float: none;
+    width: auto;
+    margin-bottom: .25rem;
+    font-size: inherit;
+}
+
 .epure-a11yguide-check-help,
 .epure-a11yguide-check-link {
     margin: 0;
@@ -238,6 +271,13 @@
 
     .btn + .btn {
         margin-left: .5rem;
+    }
+}
+
+// On phones, within the margins of the page: past them, it made the page scroll across (WCAG 1.4.10).
+@media (max-width: 575.98px) {
+    .epure-a11yguide-save {
+        margin: 0;
     }
 }
 
@@ -446,4 +486,317 @@ html:has(.epure-a11yguide-save) {
 
 .epure-a11yguide-download {
     margin-top: .75rem;
+}
+
+// Severity of the mistakes: blocking, serious, minor, each said in words, its colour repeating it.
+.epure-a11yguide-score {
+    margin-bottom: .5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.epure-a11yguide-levels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    margin: .75rem 0 .5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.epure-a11yguide-level {
+    display: inline-block;
+    padding: .0625rem .5rem;
+    font-size: .8125rem;
+    font-weight: 600;
+    border: 1px solid currentColor;
+    border-radius: var(--epure-radius-pill);
+}
+
+.epure-a11yguide-level-blocking {
+    color: var(--epure-state-late);
+    background-color: var(--epure-state-late-soft);
+}
+
+.epure-a11yguide-level-serious {
+    color: var(--epure-state-soon);
+    background-color: var(--epure-state-soon-soft);
+}
+
+.epure-a11yguide-level-minor {
+    color: var(--epure-ink-muted);
+    background-color: var(--epure-surface-muted);
+}
+
+.epure-a11yguide-help {
+    color: var(--epure-ink-muted);
+    font-size: .875rem;
+}
+
+// To fix first: the parts with a blocking mistake, those corrected here marked.
+.epure-a11yguide-first {
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    background-color: var(--epure-state-late-soft);
+    border: 1px solid var(--epure-border);
+    border-left: 4px solid var(--epure-state-late);
+    border-radius: var(--epure-radius-lg);
+
+    h3 {
+        font-size: 1.125rem;
+    }
+
+    ol {
+        margin: 0;
+    }
+
+    // Among the words of the list, the links are told by more than their colour (WCAG 1.4.1).
+    a {
+        text-decoration: underline;
+    }
+}
+
+.epure-a11yguide-first-section {
+    color: var(--epure-ink-muted);
+}
+
+.epure-a11yguide-here {
+    display: inline-block;
+    margin-left: .25rem;
+    padding: 0 .375rem;
+    color: var(--epure-state-done);
+    font-size: .8125rem;
+    font-weight: 600;
+    border: 1px solid currentColor;
+    border-radius: var(--epure-radius-pill);
+}
+
+// The filter of the parts by severity, as choices in pills.
+.epure-a11yguide-filter {
+    margin: 1rem 0;
+
+    legend {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+}
+
+.epure-a11yguide-filter-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+}
+
+.epure-a11yguide-filter-choice {
+    position: relative;
+    margin: 0;
+
+    input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    span {
+        display: inline-block;
+        padding: .25rem .75rem;
+        border: 1px solid var(--epure-border);
+        border-radius: var(--epure-radius-pill);
+        cursor: pointer;
+    }
+
+    input:checked + span {
+        color: var(--epure-on-brand);
+        background-color: var(--epure-brand);
+        border-color: var(--epure-brand);
+    }
+
+    input:focus-visible + span {
+        outline: 2px solid var(--epure-focus);
+        outline-offset: 2px;
+    }
+}
+
+.epure-a11yguide-filter-status {
+    margin: .5rem 0 0;
+    color: var(--epure-ink-muted);
+    font-size: .875rem;
+}
+
+// In edit mode, the pill of an activity in the colour of its worst mistake.
+.epure-a11y-pill-blocking {
+    border-left: 3px solid var(--epure-state-late);
+}
+
+.epure-a11y-pill-serious {
+    border-left: 3px solid var(--epure-state-soon);
+}
+
+// The page « What Épure covers » (coverage.php): the referentials side by side, then each point in a card, with its
+// criteria below, quieter; a page break does not cut a card.
+.epure-coverage {
+    max-width: 76rem;
+
+    > p,
+    > section > p,
+    > section > ul,
+    > nav,
+    > section:not(.epure-coverage-grid) {
+        max-width: 52rem;
+    }
+}
+
+.epure-coverage-models {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    padding-left: 0;
+    list-style: none;
+
+    [aria-current] {
+        font-weight: 600;
+    }
+}
+
+.epure-coverage-items {
+    padding-left: 0;
+    list-style: none;
+
+    > li {
+        padding: .75rem 1rem;
+        margin-bottom: .75rem;
+        background-color: var(--epure-surface);
+        border: 1px solid var(--epure-border);
+        border-radius: var(--epure-radius-lg);
+        break-inside: avoid;
+    }
+
+    h3 {
+        margin-top: 0;
+    }
+}
+
+.epure-coverage-references {
+    margin-bottom: 0;
+    font-size: .875rem;
+    color: var(--epure-ink-muted);
+}
+
+// The grid of the referential: every criterion in a row, the themes of the RGAA as headers of their group, the state
+// in words in a badge of its colour (the colour repeats the word).
+.epure-coverage-table {
+    font-size: .875rem;
+
+    // Criterion, title, who, state, remark: the two texts share the width.
+    @include media-breakpoint-up(md) {
+        table-layout: fixed;
+
+        thead th:nth-child(1) {
+            width: 7rem;
+        }
+
+        thead th:nth-child(3) {
+            width: 10rem;
+        }
+
+        thead th:nth-child(4) {
+            width: 9rem;
+        }
+    }
+
+    .epure-coverage-topic th {
+        padding-top: 1rem;
+        font-size: 1rem;
+        background-color: var(--epure-surface-muted);
+    }
+}
+
+.epure-coverage-wcag {
+    display: block;
+    font-weight: 400;
+    color: var(--epure-ink-muted);
+}
+
+.epure-coverage-state {
+    display: inline-block;
+    padding: .125rem .5rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border-radius: var(--epure-radius-pill, 999px);
+}
+
+.epure-coverage-state-c {
+    color: var(--epure-state-done);
+    background-color: var(--epure-state-done-soft);
+}
+
+.epure-coverage-state-nc {
+    color: var(--epure-state-late);
+    background-color: var(--epure-state-late-soft);
+}
+
+.epure-coverage-state-v {
+    color: var(--epure-state-soon);
+    background-color: var(--epure-state-soon-soft);
+}
+
+.epure-coverage-state-na {
+    color: var(--epure-ink-muted);
+    background-color: var(--epure-surface-muted);
+}
+
+// The page « Épure and personal data » (dataprotection.php): as the page « What Épure covers », with the table of the
+// data and the extract for the record in a card, its terms in bold.
+.epure-dataprot-record {
+    padding: 1rem 1.25rem;
+    margin-top: 1.5rem;
+    background-color: var(--epure-surface);
+    border: 1px solid var(--epure-border);
+    border-radius: var(--epure-radius-lg);
+    break-inside: avoid;
+
+    dt {
+        font-weight: 600;
+    }
+
+    dd {
+        margin-bottom: .75rem;
+    }
+}
+
+// The table of the data: on a narrow screen (a phone, or the text enlarged), each data in a block, its columns one under
+// the other, each with its name, rather than a table to scroll sideways (WCAG 1.4.10).
+@include media-breakpoint-down(md) {
+    .epure-dataprot-data {
+        thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+        }
+
+        tr,
+        th,
+        td {
+            display: block;
+        }
+
+        tr {
+            padding: .75rem 0;
+            border-bottom: 1px solid var(--epure-border);
+        }
+
+        th,
+        td {
+            padding: .25rem 0;
+            border: 0;
+        }
+
+        td::before {
+            display: block;
+            font-weight: 600;
+            content: attr(data-label);
+        }
+    }
 }

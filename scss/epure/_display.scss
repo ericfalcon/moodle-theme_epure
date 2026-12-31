@@ -49,3 +49,10 @@ body.epure-breadcrumb-hide #page-navbar {
         }
     }
 }
+
+// The logo left out of the header on phones when it would be narrower than a target (theme_epure/menu_fit).
+@media (max-width: 767.98px) {
+    body.epure-has-mobilelogo .navbar .navbar-brand.epure-brand-squeezed {
+        display: none !important; // stylelint-disable-line declaration-no-important
+    }
+}

@@ -162,18 +162,46 @@ class custom_header {
     }
 
     /**
+     * The text of the header for the custom CSS of an IOMAD company (Company › Appearance), which IOMAD adds to the
+     * pages after the theme: light (white) or dark (the ink), whichever reads on the least favourable colour of the
+     * backgrounds it gives the header. Null when it does not paint the header, or with a background the theme cannot
+     * read (a variable, a transparent colour), left as it is.
+     *
+     * @param \stdClass|null $company Company record.
+     * @return string|null light, dark or null.
+     */
+    public static function company_on(?\stdClass $company): ?string {
+        if (!$company || empty($company->customcss) || get_config('theme_epure', 'iomadcompanycss') === '0') {
+            return null;
+        }
+        $colours = [];
+        foreach (self::rules((string) $company->customcss) as $rule) {
+            if ($rule['unsure']) {
+                return null;
+            }
+            $colours = array_merge($colours, $rule['colours']);
+        }
+        if (!$colours) {
+            return null;
+        }
+        return palette::on_stops(array_values(array_unique($colours)))['on'] === palette::SURFACE_LIGHT ? 'light' : 'dark';
+    }
+
+    /**
      * What the setting of the custom SCSS says of the header: the colours found, the text chosen and the contrast it
      * reaches, with a warning below 4.5:1.
      *
-     * @param string $scss Custom SCSS.
+     * @param string $scss Custom SCSS, or the custom CSS of an IOMAD company.
+     * @param bool $company Whether it is the custom CSS of a company: the texts then speak of this CSS.
      * @return string Plain text, empty without such a rule.
      */
-    public static function report(string $scss): string {
+    public static function report(string $scss, bool $company = false): string {
+        $prefix = $company ? 'customheadercss' : 'customheader';
         $lines = [];
         foreach (self::rules($scss) as $rule) {
             if ($rule['unsure']) {
                 // A background the theme cannot know for sure: a partial check, never a promise of contrast.
-                $lines[] = get_string('customheaderpartial', 'theme_epure', (object) [
+                $lines[] = get_string($prefix . 'partial', 'theme_epure', (object) [
                     'selector' => $rule['selector'],
                     'reasons' => implode(', ', array_map(fn($reason) => get_string(
                         'customheader_' . $reason,
@@ -193,7 +221,7 @@ class custom_header {
                 'contrast' => format_float($best['contrast'], 1),
             ];
             $lines[] = get_string(
-                $best['contrast'] >= palette::AA_TEXT ? 'customheaderok' : 'customheaderlow',
+                $prefix . ($best['contrast'] >= palette::AA_TEXT ? 'ok' : 'low'),
                 'theme_epure',
                 $a
             );

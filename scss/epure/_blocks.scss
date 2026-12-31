@@ -164,3 +164,21 @@
 .epure-addblock-link:focus-visible {
     outline: 0 !important; // stylelint-disable-line declaration-no-important
 }
+
+// The title of a block made of one long word (« Announcements », « Administration ») ran past the edge of the drawer of
+// a phone with the text at 200 % (WCAG 1.4.10): it breaks, with a hyphen where the language allows it.
+.block .card-title {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+}
+
+// Inside a block, the texts stand below the title of the block, at the size of the text: the name of the user of the block « Logged in
+// user » (1.5em in Moodle) and the month of the calendar block (1.25rem on phones, for the page of the calendar).
+.block.block_myprofile .myprofileitem.fullname {
+    font-size: inherit;
+    font-weight: 600;
+}
+
+.block .maincalendar .calendar-controls .current {
+    font-size: inherit;
+}

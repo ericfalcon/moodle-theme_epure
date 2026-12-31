@@ -33,6 +33,39 @@
     --bs-border-color: var(--epure-border);
     color: var(--epure-ink);
     background-color: var(--epure-surface);
+
+    // The colours of meaning, the code and the tables of the light mode: those of the dark mode (light variants) would
+    // read at 1.5:1 to 2:1 on the white of the island.
+    .text-info {
+        color: #006d7e !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .text-success {
+        color: var(--epure-state-done) !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .text-warning {
+        color: var(--epure-state-soon) !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .text-danger {
+        color: var(--epure-state-late) !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .text-primary {
+        color: var(--epure-light-brand-text) !important; // stylelint-disable-line declaration-no-important
+    }
+
+    code,
+    pre,
+    kbd {
+        color: #ad1457;
+        background-color: #f5f6f8;
+    }
+
+    .table-dark :is(th, td) {
+        color: $white;
+    }
 }
 
 @mixin epure-dark {
@@ -184,11 +217,24 @@
         color: var(--epure-ink-muted) !important; // stylelint-disable-line declaration-no-important
     }
 
+    // The active tab of the course format Section tabs (format_sectiontabs) keeps its text, chosen for its own
+    // background (the rule of the links below, with its id, would give it the brand text). Not in the Windows contrast
+    // themes: from Section tabs 1.4.6, the active tab takes the colours of the selection of the system there, its text
+    // HighlightText, which this rule, with its id, would outweigh.
+    @media (forced-colors: none) {
+        #page .gtabs a.gtabs-tab.gtabs-active {
+            color: var(--gtabs-on, var(--gtabs-active-text, #1d2125)) !important; // stylelint-disable-line declaration-no-important
+        }
+    }
+
     // Links of the page and the drawers; the header has its own colours.
     #page a:not(.btn):not(.nav-link):not(.dropdown-item):not(.list-group-item),
     .drawer a:not(.btn):not(.nav-link):not(.dropdown-item):not(.list-group-item):not(.courseindex-link),
     .modal-body a:not(.btn):not(.nav-link):not(.dropdown-item):not(.list-group-item),
     .epure-a11y-mention a,
+    // The links of the text of the footer, outside the page; the links in pills (tree of the data registry).
+    .epure-footer-text a:not(.btn),
+    #page .nav-pills .nav-link:not(.active),
     .btn-link {
         color: var(--epure-brand-text);
     }
@@ -217,9 +263,10 @@
         background-color: var(--epure-surface-raised);
     }
 
-    // Surfaces.
+    // Surfaces. The light badges keep their light background, with their dark text (below); the dark grey boxes of
+    // Bootstrap written in the texts (jumbotron, bg-secondary) take the muted surface.
     .bg-white,
-    .bg-light,
+    .bg-light:not(.badge),
     .bg-body,
     .card,
     .block,
@@ -248,6 +295,12 @@
         color: var(--epure-ink);
         background-color: var(--epure-surface) !important; // stylelint-disable-line declaration-no-important
         border-color: var(--epure-border);
+    }
+
+    .jumbotron,
+    :is(.no-overflow, .text_to_html, .book_content, .summarytext, .quizinfo) .bg-secondary:not(.badge) {
+        color: var(--epure-ink);
+        background-color: var(--epure-surface-muted) !important; // stylelint-disable-line declaration-no-important
     }
 
     .breadcrumb,
@@ -494,7 +547,8 @@
     // Buttons other than the brand ones.
     .btn-secondary,
     .btn-light,
-    .btn-outline-secondary {
+    .btn-outline-secondary,
+    .btn-outline-dark {
         color: var(--epure-ink);
         background-color: var(--epure-surface-raised);
         border-color: #707a8a;
@@ -503,7 +557,8 @@
     .btn-secondary:hover,
     .btn-secondary:focus,
     .btn-light:hover,
-    .btn-outline-secondary:hover {
+    .btn-outline-secondary:hover,
+    .btn-outline-dark:hover {
         color: var(--epure-ink);
         background-color: #2c333f;
         border-color: #5a6475;
@@ -618,6 +673,91 @@
         text-decoration: underline;
     }
 
+    // Other boxes and rows that Moodle paints in the pale colours of its states, written at build time: a plugin
+    // missing or downgraded, the rows of the upload of users, the state of a badge, the files of a restore that
+    // failed, an error of a setting. The soft colours of the states of Épure, their text in the colour of the page.
+    #plugins-control-panel .status-missing td,
+    #plugins-check .status-missing td,
+    #plugins-check .status-downgrade td,
+    .path-admin-tool-uploaduser .uuwarning,
+    .path-admin-tool-uploaduser .uuerror,
+    .path-admin-tool-uploaduser .uuinfo,
+    .statusbox.active,
+    .statusbox.inactive,
+    #page-backup-restore .filealiasesfailures,
+    #adminsettings span.error {
+        color: var(--epure-ink);
+    }
+
+    #plugins-control-panel .status-missing td,
+    .path-admin-tool-uploaduser .uuwarning,
+    .statusbox.inactive {
+        background-color: var(--epure-state-soon-soft);
+    }
+
+    #plugins-check .status-missing td,
+    #plugins-check .status-downgrade td,
+    .path-admin-tool-uploaduser .uuerror,
+    #page-backup-restore .filealiasesfailures,
+    #adminsettings span.error {
+        background-color: var(--epure-state-late-soft);
+    }
+
+    .path-admin-tool-uploaduser .uuinfo,
+    .statusbox.active {
+        background-color: var(--epure-state-done-soft);
+    }
+
+    // Rows and boxes that Moodle and its plugins paint white or light grey: the rows of the activity report of a
+    // course, the actions of the user tours, the tables of YUI (list of the events).
+    #page-report-outline-index .generaltable tbody tr {
+        background-color: transparent;
+    }
+
+    .tour-actions > ul > li {
+        background-color: var(--epure-surface-raised);
+        border-color: var(--epure-border);
+    }
+
+    .yui3-skin-sam .yui3-datatable-header {
+        color: var(--epure-ink);
+        background: var(--epure-surface-raised);
+    }
+
+    .yui3-skin-sam .yui3-datatable-even .yui3-datatable-cell {
+        color: var(--epure-ink);
+        background-color: var(--epure-surface);
+    }
+
+    .yui3-skin-sam .yui3-datatable-odd .yui3-datatable-cell {
+        color: var(--epure-ink);
+        background-color: var(--epure-surface-raised);
+    }
+
+    // The update of a plugin available (Plugins overview, Plugins check): Moodle paints it in the pale colours of
+    // its alerts, written at build time, under the light text of the dark mode. The colours of the alerts above.
+    #plugins-check-page,
+    #plugins-control-panel {
+        .pluginupdateinfo {
+            color: #bfe6f1;
+            background-color: #0f2e38;
+            border: 1px solid #1f5566;
+
+            &.maturity50 {
+                color: #f6c9cc;
+                background-color: #3a1519;
+                border-color: #6b2a31;
+            }
+
+            &.maturity100,
+            &.maturity150 {
+                color: #f5e2b8;
+                background-color: #352a10;
+                border-color: #63501f;
+            }
+        }
+    }
+
     // Descriptions of the activities and other boxes of Moodle.
     .activity-description,
     .box.generalbox,
@@ -626,6 +766,11 @@
         color: var(--epure-ink);
         background-color: var(--epure-surface-muted) !important; // stylelint-disable-line declaration-no-important
         border-color: var(--epure-border);
+    }
+
+    // Moodle 5.x writes the description of the activities in its grey (5.x), more precisely than above.
+    .activity .activity-altcontent.activity-description {
+        color: var(--epure-ink);
     }
 
     // Toolbar of the Atto editor (Moodle 4.5); TinyMCE keeps the look of its own skin.
@@ -747,7 +892,8 @@
     // Grey badges.
     .badge-secondary:not([role="option"]),
     .badge.bg-secondary:not([role="option"]) {
-        color: var(--epure-ink) !important; // stylelint-disable-line declaration-no-important
+        // A fixed light grey on the fixed dark grey (8.5:1): the ink of a light island (Edwiser) would be dark there.
+        color: #e9ecef !important; // stylelint-disable-line declaration-no-important
         background-color: #3a4250 !important; // stylelint-disable-line declaration-no-important
     }
 
@@ -1027,6 +1173,12 @@
         }
     }
 
+    // Designer (format_designer): the header of the pages of its activities, painted white whatever the mode, under the
+    // title and the breadcrumb in the light text of the dark mode.
+    .format-designer .header-maxwidth {
+        background-color: transparent;
+    }
+
     // Its summary of the course and its link « Show more », on the page: in the colours of the mode (#page
     // #region-main: above the two identifiers of its rules).
     #page #region-main #section-0 .generalsectioninfo .coursesummary {
@@ -1141,5 +1293,25 @@
 @media screen and (prefers-color-scheme: dark) {
     html.epure-dark-auto {
         @include epure-dark;
+    }
+}
+
+// The colours of meaning of Bootstrap for texts (info, success, danger, warning), dark on the light surfaces: light
+// variants on the dark ones (Organizer), at 4.5:1 at least.
+html.epure-dark {
+    .text-info {
+        color: #7dd3e8 !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .text-success {
+        color: #86d6a8 !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .text-danger {
+        color: var(--epure-state-late) !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .text-warning {
+        color: #ffd866 !important; // stylelint-disable-line declaration-no-important
     }
 }

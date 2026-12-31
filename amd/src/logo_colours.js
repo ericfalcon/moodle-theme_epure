@@ -25,6 +25,7 @@
  */
 
 import {getString} from 'core/str';
+import {isLight} from 'theme_epure/light_logos';
 
 /** Size of the downscaled image used for the analysis, in pixels: large enough to keep thin lettering. */
 const SAMPLE_SIZE = 256;
@@ -340,7 +341,13 @@ export const init = (selector) => {
     const start = async() => {
         const img = logo();
         try {
-            await renderSwatches(region, extractColours(img));
+            const colours = extractColours(img);
+            const light = isLight(img);
+            // A light logo, made for a coloured header: shown on a dark background, with where it belongs.
+            img.classList.toggle('epure-logocolours-logo-light', light);
+            await renderSwatches(region, colours);
+            region.querySelector('[data-region="status"]').textContent = light
+                ? await getString('logocolours_light', 'theme_epure') : '';
         } catch (error) {
             // An image the browser cannot read (for example a cross-origin file) proposes no colour.
             region.querySelector('[data-region="status"]').textContent = await getString('logocolours_error', 'theme_epure');

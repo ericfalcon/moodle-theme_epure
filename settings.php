@@ -24,8 +24,16 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// The settings of Épure, for the administrators and the people given theme/epure:configure (in charge of the appearance,
+// without the rest of the administration).
+$configure = ['moodle/site:config', 'theme/epure:configure'];
+
 if ($ADMIN->fulltree) {
-    $settings = new theme_boost_admin_settingspage_tabs('themesettingepure', get_string('configtitle', 'theme_epure'));
+    $settings = new theme_boost_admin_settingspage_tabs(
+        'themesettingepure',
+        get_string('configtitle', 'theme_epure'),
+        $configure
+    );
 
     // Adds a file setting of the theme, whose change rebuilds the theme.
     $file = function (admin_settingpage $page, string $name, array $types) {
@@ -53,7 +61,7 @@ if ($ADMIN->fulltree) {
 
     // Identity: the logos first, as the colours of the logo are proposed for the brand colour, then the colours, the
     // e-mails and the vocabulary.
-    $page = new admin_settingpage('theme_epure_brand', get_string('settingsbrand', 'theme_epure'));
+    $page = new admin_settingpage('theme_epure_brand', get_string('settingsbrand', 'theme_epure'), $configure);
 
     $heading($page, 'logos', get_string('settingslogos_desc', 'theme_epure'));
     $images = ['.svg', '.png', '.webp', '.jpg', '.jpeg'];
@@ -109,15 +117,11 @@ if ($ADMIN->fulltree) {
     $setting->set_updatedcallback('theme_epure\\mobile_app::appearance_updated');
     $page->add($setting);
 
-    // The palette the theme computes from these colours, as saved: swatches and their codes, to read only.
-    $page->add(new admin_setting_heading(
+    // The palette the theme computes from these colours, in a live preview that follows them before they are saved.
+    $page->add(new theme_epure\admin\setting_palette_live(
         'theme_epure/palettepreview',
         get_string('palette', 'theme_epure'),
-        theme_epure\admin\palette_preview::html(theme_epure\palette::preview(
-            get_config('theme_epure', 'brandcolor') ?: null,
-            get_config('theme_epure', 'accentcolor') ?: null,
-            (string) (get_config('theme_epure', 'headerstyle') ?: 'light')
-        ))
+        ''
     ));
 
     $heading($page, 'emails');
@@ -145,7 +149,7 @@ if ($ADMIN->fulltree) {
     $settings->add($page);
 
     // Navigation: the header, the search, the breadcrumb, the user menu.
-    $page = new admin_settingpage('theme_epure_navigation', get_string('settingsnavigation', 'theme_epure'));
+    $page = new admin_settingpage('theme_epure_navigation', get_string('settingsnavigation', 'theme_epure'), $configure);
 
     $heading($page, 'primarynav', get_string('settingsprimarynav_desc', 'theme_epure', $adminlink('themesettingsadvanced')));
 
@@ -187,7 +191,7 @@ if ($ADMIN->fulltree) {
     $settings->add($page);
 
     // Courses: the cards, the progress, the activities and the previous and next activities.
-    $page = new admin_settingpage('theme_epure_courses', get_string('settingscourses', 'theme_epure'));
+    $page = new admin_settingpage('theme_epure_courses', get_string('settingscourses', 'theme_epure'), $configure);
 
     $heading($page, 'cards');
 
@@ -206,6 +210,14 @@ if ($ADMIN->fulltree) {
             get_string('iomadallcourses', 'theme_epure'),
             get_string('iomadallcourses_desc', 'theme_epure'),
             0
+        ));
+
+        // The custom CSS of the companies, which their managers write: applied, made safe, or not at all.
+        $page->add(new admin_setting_configcheckbox(
+            'theme_epure/iomadcompanycss',
+            get_string('iomadcompanycss', 'theme_epure'),
+            get_string('iomadcompanycss_desc', 'theme_epure'),
+            1
         ));
     }
 
@@ -278,14 +290,20 @@ if ($ADMIN->fulltree) {
 
     // Accessibility: the display preferences of the users and the default of the site, then the statement of the
     // platform, in the French format (RGAA).
-    $page = new admin_settingpage('theme_epure_a11y', get_string('a11ysettings', 'theme_epure'));
+    $page = new admin_settingpage('theme_epure_a11y', get_string('a11ysettings', 'theme_epure'), $configure);
 
     $heading($page, 'preferences', get_string('settingspreferences_desc', 'theme_epure'));
 
+    // Another plugin with a panel of display preferences on every page: the administrator chooses one of the two.
+    $others = theme_epure\a11y::other_panels();
+    $otherpanels = $others ? \html_writer::div(
+        get_string('prefpanel_other', 'theme_epure', implode(', ', $others)),
+        'alert alert-warning mt-2 mb-0'
+    ) : '';
     $page->add(new admin_setting_configcheckbox(
         'theme_epure/prefpanel',
         get_string('prefpanel', 'theme_epure'),
-        get_string('prefpanel_desc', 'theme_epure'),
+        get_string('prefpanel_desc', 'theme_epure') . $otherpanels,
         1
     ));
 
@@ -337,7 +355,11 @@ if ($ADMIN->fulltree) {
         . ' ' . get_string('a11ywizard_link', 'theme_epure', html_writer::link(
             new moodle_url('/theme/epure/a11ystatement.php'),
             get_string('a11ywizard', 'theme_epure')
-        )));
+        ))
+        . ' ' . html_writer::link(
+            theme_epure\accessibility_coverage::url(),
+            get_string('coverage_link', 'theme_epure')
+        ));
 
     $statuses = ['' => get_string('a11ystatus_unpublished', 'theme_epure')];
     foreach (theme_epure\accessibility_statement::STATUSES as $status) {
@@ -374,7 +396,7 @@ if ($ADMIN->fulltree) {
     $settings->add($page);
 
     // Appearance: the typography, the shapes, the dark mode and the density.
-    $page = new admin_settingpage('theme_epure_display', get_string('settingsdisplay', 'theme_epure'));
+    $page = new admin_settingpage('theme_epure_display', get_string('settingsdisplay', 'theme_epure'), $configure);
 
     $heading($page, 'typography');
 
@@ -448,7 +470,7 @@ if ($ADMIN->fulltree) {
     $settings->add($page);
 
     // Mobile: the phones, the Moodle app and the installable web app.
-    $page = new admin_settingpage('theme_epure_mobile', get_string('settingsmobile', 'theme_epure'));
+    $page = new admin_settingpage('theme_epure_mobile', get_string('settingsmobile', 'theme_epure'), $configure);
 
     $heading($page, 'phones');
 
@@ -518,7 +540,7 @@ if ($ADMIN->fulltree) {
     $settings->add($page);
 
     // Login tab.
-    $page = new admin_settingpage('theme_epure_login', get_string('loginsettings', 'theme_epure'));
+    $page = new admin_settingpage('theme_epure_login', get_string('loginsettings', 'theme_epure'), $configure);
 
     $setting = new admin_setting_configselect(
         'theme_epure/loginlayout',
@@ -559,7 +581,7 @@ if ($ADMIN->fulltree) {
     $settings->add($page);
 
     // Footer tab: text, legal links and links of the administrator.
-    $page = new admin_settingpage('theme_epure_footer', get_string('footersettings', 'theme_epure'));
+    $page = new admin_settingpage('theme_epure_footer', get_string('footersettings', 'theme_epure'), $configure);
 
     $page->add(new admin_setting_configcheckbox(
         'theme_epure/footer',
@@ -568,7 +590,8 @@ if ($ADMIN->fulltree) {
         1
     ));
 
-    $page->add(new admin_setting_configtextarea(
+    // In the editor of Moodle: columns, links, images, as in any text of the site.
+    $page->add(new theme_epure\admin\setting_htmleditor(
         'theme_epure/footertext',
         get_string('footertext', 'theme_epure'),
         get_string('footertext_desc', 'theme_epure'),
@@ -597,7 +620,7 @@ if ($ADMIN->fulltree) {
     $settings->add($page);
 
     // Advanced tab: raw SCSS.
-    $page = new admin_settingpage('theme_epure_advanced', get_string('advancedsettings', 'theme_epure'));
+    $page = new admin_settingpage('theme_epure_advanced', get_string('advancedsettings', 'theme_epure'), $configure);
 
     $setting = new admin_setting_scsscode(
         'theme_epure/scsspre',
@@ -625,7 +648,7 @@ if ($ADMIN->fulltree) {
 } else {
     // Outside the full tree (the lists of the administration), Moodle gives a hidden page, left out of its list
     // « Custom theme settings »: the page of the settings of Épure is listed there too, with its other pages.
-    $settings = new admin_settingpage('themesettingepure', get_string('configtitle', 'theme_epure'));
+    $settings = new admin_settingpage('themesettingepure', get_string('configtitle', 'theme_epure'), $configure);
 }
 // The page of the settings first in « Custom theme settings », before the other pages of Épure; Moodle does not add it
 // a second time.
@@ -636,14 +659,16 @@ $settings = null;
 $ADMIN->add('themes', new admin_externalpage(
     'theme_epure_setup',
     new lang_string('setup', 'theme_epure'),
-    new moodle_url('/theme/epure/setup.php')
+    new moodle_url('/theme/epure/setup.php'),
+    $configure
 ));
 
 // Accessibility statement, filled step by step: a page of its own, with the same settings as the Accessibility tab.
 $ADMIN->add('themes', new admin_externalpage(
     'theme_epure_a11ystatement',
     new lang_string('a11ywizard', 'theme_epure'),
-    new moodle_url('/theme/epure/a11ystatement.php')
+    new moodle_url('/theme/epure/a11ystatement.php'),
+    $configure
 ));
 
 // A template of certificate in the colours of the brand, for the plugin Certificate (tool_certificate).
@@ -661,9 +686,53 @@ $ADMIN->add('reports', new admin_externalpage(
     \theme_epure\management::CAPABILITY
 ));
 
+// The reports of accessibility of the theme in a category of their own of « Reports », apart from the others: the
+// accessibility of the courses (in the management dashboard), what the theme covers, the statement, the checklist of the
+// teachers and the guide of the profiles of the learners.
+$ADMIN->add('reports', new admin_category(
+    'theme_epure_a11yreports',
+    new lang_string('a11yreports', 'theme_epure')
+));
+$ADMIN->add('theme_epure_a11yreports', new admin_externalpage(
+    'theme_epure_a11ycourses',
+    new lang_string('a11yscores', 'theme_epure'),
+    new moodle_url('/theme/epure/management.php', [], 'epure-management-a11y'),
+    \theme_epure\management::CAPABILITY,
+    !\theme_epure\accessibility_scores::active()
+));
+$a11ypages = ['coverage' => 'coverage', 'accessibility' => 'a11ystatement', 'checklist' => 'checklist',
+    'profiles' => 'profilesguide'];
+foreach ($a11ypages as $file => $string) {
+    $ADMIN->add('theme_epure_a11yreports', new admin_externalpage(
+        'theme_epure_report_' . $file,
+        new lang_string($string, 'theme_epure'),
+        new moodle_url('/theme/epure/' . $file . '.php'),
+        \theme_epure\management::CAPABILITY
+    ));
+}
+
+// The page « Épure and personal data », for the data protection officer, with the other pages of Épure. Not in
+// « Privacy and policies »: Moodle reads these settings with the appearance, before it makes that category.
+$ADMIN->add('themes', new admin_externalpage(
+    'theme_epure_dataprotection',
+    new lang_string('dataprot', 'theme_epure'),
+    \theme_epure\data_protection::url()
+));
+
 // Vocabulary of the platform: a page of its own, as applying it rewrites the language strings.
 $ADMIN->add('themes', new admin_externalpage(
     'theme_epure_vocabulary',
     new lang_string('vocabulary', 'theme_epure'),
-    new moodle_url('/theme/epure/vocabulary.php')
+    new moodle_url('/theme/epure/vocabulary.php'),
+    $configure
+));
+
+// Entities of a site without IOMAD: categories with their own appearance, for their courses and the members of their
+// cohorts, without a copy of the theme (theme_epure\entity). With IOMAD, the companies are the entities.
+$ADMIN->add('themes', new admin_externalpage(
+    'theme_epure_entities',
+    new lang_string('entities', 'theme_epure'),
+    new moodle_url('/theme/epure/entities.php'),
+    $configure,
+    \theme_epure\iomad::installed()
 ));

@@ -163,6 +163,37 @@ function xmldb_theme_epure_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026110903, 'theme', 'epure');
     }
 
+    // The scores of accessibility of the courses, week by week, for the management dashboard (1.38.0).
+    if ($oldversion < 2026120105) {
+        $dbman = $DB->get_manager();
+        $table = new xmldb_table('theme_epure_a11yscore');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('courseid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('weekstart', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('cacherev', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('score', XMLDB_TYPE_INTEGER, '3', null, XMLDB_NOTNULL, null, '100');
+        $table->add_field('parts', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('blocking', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('serious', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('minor', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timecomputed', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('courseid', XMLDB_KEY_FOREIGN, ['courseid'], 'course', ['id']);
+        $table->add_index('courseweek', XMLDB_INDEX_UNIQUE, ['courseid', 'weekstart']);
+        $table->add_index('weekstart', XMLDB_INDEX_NOTUNIQUE, ['weekstart']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+        upgrade_plugin_savepoint(true, 2026120105, 'theme', 'epure');
+    }
+
+    // The text of the footer, of the site and of the IOMAD companies, written in the editor from 1.51.0: from Markdown
+    // to HTML.
+    if ($oldversion < 2026120200) {
+        \theme_epure\footer::markdown_to_html();
+        upgrade_plugin_savepoint(true, 2026120200, 'theme', 'epure');
+    }
+
     // The strings of Épure take the vocabulary too (« Search my courses »), but those describing it, and change with
     // its versions: after each upgrade, it is applied again in the languages it is used in.
     foreach (\theme_epure\vocabulary\manager::languages() as $lang) {
@@ -170,6 +201,9 @@ function xmldb_theme_epure_upgrade($oldversion) {
             \theme_epure\vocabulary\manager::apply($lang);
         }
     }
+
+    // At each update: the style sheet of the Moodle app at a new revision, for the apps to download what changed in it.
+    \theme_epure\mobile_app::refresh();
 
     // At each update: the release installed before, from which the home of the administration tells what is new.
     \theme_epure\whatsnew::upgraded((int) $oldversion);

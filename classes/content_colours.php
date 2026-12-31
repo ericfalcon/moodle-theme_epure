@@ -83,6 +83,34 @@ class content_colours {
     }
 
     /**
+     * Whether a text puts colours on its words: a colour of text other than black, a background other than white, a
+     * highlight (mark), a colour of font, the classes of colour of Bootstrap. A colour may carry a meaning that only
+     * a person can tell (« in red, what is required »): without any, there is nothing to confirm (WCAG 1.4.1, RGAA 3.1).
+     *
+     * @param \DOMXPath $xpath Document of the text.
+     * @return bool
+     */
+    public static function uses_colour(\DOMXPath $xpath): bool {
+        $classes = '/(?:^|\s)(?:text-(?:danger|success|warning|info|primary|secondary|muted)|bg-[a-z-]+|highlight)(?:\s|$)/';
+        foreach ($xpath->query('//mark | //*[@class]') as $element) {
+            $coloured = $element->nodeName === 'mark' || preg_match($classes, $element->getAttribute('class'));
+            if ($coloured) {
+                return true;
+            }
+        }
+        foreach ($xpath->query('//*[@style] | //font[@color]') as $element) {
+            $text = $element->nodeName === 'font' ? $element->getAttribute('color') : self::declared($element, 'color');
+            $fill = self::declared($element, 'background(?:-color)?');
+            $text = $text === null ? null : self::colour($text);
+            $fill = $fill === null ? null : self::colour($fill);
+            if (($text !== null && $text !== '#000000') || ($fill !== null && $fill !== '#ffffff')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * The texts whose colour does not stand out enough from their background: counted once for each element whose
      * colour (of the text or of the background) makes them so.
      *
@@ -90,6 +118,17 @@ class content_colours {
      * @return int
      */
     public static function low_contrast(\DOMXPath $xpath): int {
+        return count(self::low_contrast_elements($xpath));
+    }
+
+    /**
+     * The elements whose colour (of the text or of the background) makes a text too little contrasted, in their order:
+     * each with the colour of its text and of its background, and the text.
+     *
+     * @param \DOMXPath $xpath Document of the text.
+     * @return array[] By path of the element: element, fg, bg, text.
+     */
+    public static function low_contrast_elements(\DOMXPath $xpath): array {
         $found = [];
         foreach ($xpath->query('//body//text()[normalize-space()]') as $node) {
             $fg = null;
@@ -121,10 +160,11 @@ class content_colours {
                 continue;
             }
             if (self::low($fg ?? palette::INK, $bg ?? palette::SURFACE_LIGHT, $large)) {
-                $found[$owner->getNodePath()] = true;
+                $found[$owner->getNodePath()] ??= ['element' => $owner, 'fg' => $fg ?? palette::INK,
+                    'bg' => $bg ?? palette::SURFACE_LIGHT, 'text' => trim(preg_replace('/\s+/u', ' ', $owner->textContent))];
             }
         }
-        return count($found);
+        return $found;
     }
 
     /**

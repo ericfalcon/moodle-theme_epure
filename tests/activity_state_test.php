@@ -173,6 +173,12 @@ final class activity_state_test extends \advanced_testcase {
             get_string('detail_failed_one', 'theme_epure', 1),
         ]), activity_state::detail(3, $pending, $now));
         $this->assertSame('', activity_state::detail(0, [['todo', null]], $now));
+        // In parts for the templates: overdue and not passed as alerts, with the icon of their state.
+        $parts = activity_state::detail_parts(3, $pending, $now);
+        $this->assertSame([false, false, true, true], array_column($parts, 'alert'));
+        $this->assertSame([false, true, true, true], array_column($parts, 'separator'));
+        $this->assertSame(activity_state::ICONS['late'], $parts[2]['icon']);
+        $this->assertSame([], activity_state::detail_parts(0, [['todo', null]], $now));
     }
 
     /**

@@ -313,6 +313,19 @@ class activity_state {
      * @return string Empty when nothing is completed nor started.
      */
     public static function detail(int $completed, array $pending, ?int $now = null): string {
+        return implode(' · ', array_column(self::detail_parts($completed, $pending, $now), 'text'));
+    }
+
+    /**
+     * The parts of the detail of the progress ({@see self::detail()}), for the templates: the activities late and not
+     * passed shown in the colour and with the icon of their state, as the label « Overdue » beside them.
+     *
+     * @param int $completed Activities completed.
+     * @param array[] $pending Activities still to do, each as [base state, deadline].
+     * @param int|null $now Time, now by default.
+     * @return array[] Each with text, alert (late or not passed), icon (of an alert) and separator (not the first).
+     */
+    public static function detail_parts(int $completed, array $pending, ?int $now = null): array {
         $counts = ['done' => $completed, 'progress' => 0, 'late' => 0, 'failed' => 0];
         foreach ($pending as [$base, $due]) {
             // Due soon is still in progress, or to do: only late changes the count.
@@ -321,16 +334,19 @@ class activity_state {
                 $counts[$state]++;
             }
         }
-        if (!$counts['done'] && !$counts['progress'] && !$counts['late'] && !$counts['failed']) {
-            return '';
-        }
         $parts = [];
         foreach ($counts as $state => $count) {
             if ($count) {
-                $parts[] = get_string('detail_' . $state . ($count === 1 ? '_one' : ''), 'theme_epure', $count);
+                $alert = $state === 'late' || $state === 'failed';
+                $parts[] = [
+                    'text' => get_string('detail_' . $state . ($count === 1 ? '_one' : ''), 'theme_epure', $count),
+                    'alert' => $alert,
+                    'icon' => $alert ? self::ICONS[$state] : '',
+                    'separator' => (bool) $parts,
+                ];
             }
         }
-        return implode(' · ', $parts);
+        return $parts;
     }
 
     /**

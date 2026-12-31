@@ -2,16 +2,25 @@
 .epure-mycourses-toolbar {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: .75rem 1.5rem;
     margin-bottom: 1.5rem;
 }
 
 .epure-mycourses-search {
-    position: relative;
     flex: 1 1 18rem;
     max-width: 26rem;
+}
+
+// The label of the search stays visible (RGAA 11.2): the field is below it, the magnifier inside the field.
+.epure-mycourses-search .form-label {
+    margin-bottom: .25rem;
+    font-weight: 600;
+}
+
+.epure-mycourses-search-field {
+    position: relative;
 }
 
 .epure-mycourses-search-icon {
@@ -78,7 +87,8 @@
 
 .epure-mycourses-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    // stylelint-disable-next-line csstree/validator -- min() in minmax(), valid CSS that the validator does not know.
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
     gap: 1.25rem;
     margin: 0;
     padding: 0;
@@ -146,7 +156,9 @@
 }
 
 .epure-course-card-star {
-    color: #8a6100;
+    // The amber of the states, darker or lighter with the mode: 3:1 and more on the card (WCAG 1.4.11); a fixed amber
+    // read at 2.7:1 on the cards of the dark mode.
+    color: var(--epure-state-soon);
 }
 
 .epure-course-card-hidden {
@@ -186,7 +198,9 @@
 
 .epure-course-card-figures {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    // Three side by side; fewer per line on a narrow screen with a large text (WCAG 1.4.10).
+    // stylelint-disable-next-line csstree/validator -- min() in minmax(), valid CSS that the validator does not know.
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
     gap: .5rem;
     margin: .25rem 0 0;
 }
@@ -312,6 +326,9 @@
 
 .epure-mycourses-views {
     display: inline-flex;
+    // With a large text on a narrow screen, its two buttons go on two lines rather than past the edge (WCAG 1.4.10).
+    flex-wrap: wrap;
+    max-width: 100%;
     padding: .1875rem;
     background-color: var(--epure-surface-muted);
     border: 1px solid var(--epure-border);
@@ -340,7 +357,13 @@
     }
 }
 
-// The selector of the format of the download, on one line.
+// The selector of the format of the download, on one line; on several on a narrow screen, with a large text, its list
+// as wide as the screen at most (WCAG 1.4.10).
+.epure-mycourses-download {
+    min-width: 0;
+    max-width: 100%;
+}
+
 .epure-mycourses-download form {
     display: flex;
     flex-wrap: wrap;
@@ -349,6 +372,12 @@
 
     label {
         margin: 0;
+    }
+
+    > *,
+    select {
+        min-width: 0;
+        max-width: 100%;
     }
 }
 
@@ -384,11 +413,17 @@
 }
 
 .epure-mycourses-table-category,
-.epure-mycourses-table-date {
+// Under the next deadline its date; under the score of accessibility its blocking mistakes, in the red of the theme.
+.epure-mycourses-table-date,
+.epure-mycourses-a11y-blocking {
     display: block;
     color: var(--epure-ink-muted);
     font-size: .8125rem;
     font-weight: 400;
+}
+
+.epure-mycourses-a11y-blocking {
+    color: var(--epure-state-late);
 }
 
 .epure-mycourses-alert a {

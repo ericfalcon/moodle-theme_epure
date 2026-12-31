@@ -80,6 +80,29 @@ class quick_search {
         if (\core_text::strlen(implode('', $words)) < 2) {
             return [];
         }
+        // The service is open without logging in: the same query, asked again and again (a robot going through the
+        // catalogue), is answered from the cache for five minutes rather than searched each time. The language and
+        // whether the visitor is a guest change the answer (the pages to log in and to create an account); the query as
+        // typed too, which the link to all the courses found repeats.
+        $cache = \cache::make('theme_epure', 'publicsearch');
+        $key = sha1(implode('|', [current_language(), isloggedin() ? 'guest' : 'visitor',
+            preg_replace('/\s+/u', ' ', trim($query))]));
+        $groups = $cache->get($key);
+        if ($groups === false) {
+            $groups = self::find_public($query, $words);
+            $cache->set($key, $groups);
+        }
+        return $groups;
+    }
+
+    /**
+     * The groups of results for a visitor, searched.
+     *
+     * @param string $query Query.
+     * @param string[] $words Words of the query, normalised.
+     * @return array[]
+     */
+    protected static function find_public(string $query, array $words): array {
         $groups = [];
         // With IOMAD, the courses and the categories are those of a company, and a visitor belongs to none (IOMAD's
         // lists of categories fail without a company).
