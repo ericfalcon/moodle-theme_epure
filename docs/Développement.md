@@ -18,6 +18,33 @@ vendor/bin/behat --config <behat_dataroot>/behatrun/behat/behat.yml --tags @them
 
 Les tests Behat passent l'audit axe-core de Moodle (« the page should meet accessibility standards ») sur le tableau de bord, les préférences d'affichage, la déclaration d'accessibilité et son formulaire pas à pas, la page de cours, les pages d'activité, le catalogue, la recherche rapide, les formulaires longs, la fenêtre « Ajouter un bloc », Ma synthèse et le réglage des émoticônes. Le pré-audit de la version courante (Moodle 4.5, Moodle 5.3 et IOMAD, par rôle, en clair, en sombre et sur téléphone, contrôles au clavier) est dans la documentation ([Pré-audit d'accessibilité](Pr%C3%A9-audit-d%E2%80%99accessibilit%C3%A9.md)).
 
+## Déclarer le contenu d'un module dans le guide d'accessibilité
+
+Un module tiers peut fournir les textes rédigés par les formateurs au guide « Accessibilité du cours » en déclarant, dans son `lib.php`, la fonction suivante :
+
+```php
+/**
+ * Texts written by teachers in this activity.
+ *
+ * @param cm_info $cm Activity.
+ * @return array<int, array{text: string, format?: int, name?: string, url?: string}>
+ */
+function mod_example_epure_accessibility_texts(cm_info $cm): array {
+    return [
+        [
+            'text' => '<h2>Instructions</h2><p>Read this first.</p>',
+            'format' => FORMAT_HTML,
+            'name' => 'Instructions',
+            'url' => (new moodle_url('/mod/example/edit.php', ['id' => $cm->id]))->out(false),
+        ],
+    ];
+}
+```
+
+Chaque entrée doit fournir un champ `text` de type chaîne non vide. `format` est une constante de format Moodle (par défaut `FORMAT_HTML`), `name` est facultatif et `url` pointe vers l'endroit où le formateur peut corriger le contenu. Les URL acceptées sont les chemins relatifs à la racine du site (commençant par un seul `/`) et les URL absolues HTTP ou HTTPS. Toute URL invalide est remplacée par le lien de modification de l'activité. Les entrées mal formées sont ignorées individuellement.
+
+Le callback ne doit retourner que le contenu pédagogique rédigé par les formateurs. Les contributions des apprenants (réponses, dépôts, messages, enregistrements) ne doivent pas être transmises. Une exception du callback est interceptée : elle est signalée en mode débogage développeur et ne doit pas empêcher l'ouverture du guide.
+
 ## Compatibilité testée
 
 Le numéro de version suit le format de Moodle, `AAAAMMJJXX` : il doit seulement croître. Il a pris de l'avance sur le calendrier (2026120800 pour la 1.56.0, publiée le 27 novembre 2026) ; les versions suivantes ont gardé la date du 8 décembre 2026 en augmentant les deux derniers chiffres (2026120801 à 2026120807 pour la 1.58.4), puis la 1.59.0 a pris le 9 décembre (2026120900). Chaque version garde la date de la précédente et augmente les deux derniers chiffres jusqu'à ce que le calendrier la rattrape, puis reprend la date du jour.
